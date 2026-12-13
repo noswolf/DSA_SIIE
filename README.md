@@ -1,5 +1,6 @@
+# 01526121 Data Structures and Algorithms - FE
 # 01546203 Data Structures and Algorithms - AIEE
-Teaching materials (lectures and code examples) for 2nd year AIEE students at SIIE KMITL
+Teaching materials (lectures and code examples) for 1st year FE and 2nd year AIEE students at SIIE KMITL
 
 ## Contact
 

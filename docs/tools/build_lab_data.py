@@ -20,7 +20,8 @@ heading in labNN.md (the comment does not show when the .md is read):
 
     <!-- stars: 2 · due: 2026-12-17 23:59 -->
 
-stars: 0 to 5, halves allowed (2.5). due: YYYY-MM-DD HH:MM, Thai time.
+stars: 0 to 5, halves allowed (2.5). due: optional, YYYY-MM-DD HH:MM, Thai time
+(leave it out: no deadline is shown).
 """
 
 import html
@@ -213,7 +214,7 @@ def convert(md):
 
 PROBLEM_HEAD = re.compile(r"^##\s+Problem\s+(\d+)\s*[—–-]\s*(.*)$")
 # "· speed" at the end marks a problem with a big test that only fast (good Big-O) code passes in time.
-META = re.compile(r"<!--\s*stars:\s*([\d.]+)\s*·\s*due:\s*(\d{4}-\d\d-\d\d \d\d:\d\d)\s*(·\s*speed\s*)?-->")
+META = re.compile(r"<!--\s*stars:\s*([\d.]+)(?:\s*·\s*due:\s*(\d{4}-\d\d-\d\d \d\d:\d\d))?\s*(·\s*speed\s*)?-->")
 
 
 def split_sheet(md, lab):
@@ -241,13 +242,14 @@ def split_sheet(md, lab):
         body = "\n".join(p.pop("lines"))
         meta = META.search(body)
         if not meta:
-            sys.exit("%s problem %d: add <!-- stars: N · due: YYYY-MM-DD HH:MM --> under the heading"
+            sys.exit("%s problem %d: add <!-- stars: N --> (optional: · due: YYYY-MM-DD HH:MM) under the heading"
                      % (lab, p["num"]))
         stars = float(meta.group(1))
         if not (0 <= stars <= 5 and stars * 2 == int(stars * 2)):
             sys.exit("%s problem %d: stars must be 0-5 in steps of 0.5" % (lab, p["num"]))
         p["stars"] = stars
-        p["due"] = meta.group(2)
+        if meta.group(2):  # due date is optional
+            p["due"] = meta.group(2)
         p["speed"] = bool(meta.group(3))
         fn = re.search(r"```python\s*\ndef\s+(\w+)\s*\(([^)]*)\)", body)
         cls = re.search(r"```python\s*\nclass\s+(\w+)\s*:\s*\n\s+def\s+__init__\s*\(\s*self\s*,?([^)]*)\)", body)

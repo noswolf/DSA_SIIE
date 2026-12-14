@@ -42,7 +42,7 @@ The website names the files `p1_<studentID>.json` and `p2_<studentID>.json`.
 
 ## Problem 1 — Letter Grade *(in class)*
 
-<!-- stars: 1 · due: 2026-12-10 12:00 -->
+<!-- stars: 1 -->
 
 Your teacher gives a score from 0 to 100. Turn it into a letter grade.
 
@@ -103,7 +103,7 @@ In Python, "else if" is written `elif`.
 
 ## Problem 2 — Quadrant *(in class)*
 
-<!-- stars: 1.5 · due: 2026-12-10 12:00 -->
+<!-- stars: 1.5 -->
 
 A point `(x, y)` is on a graph. Tell where it is.
 
@@ -159,7 +159,7 @@ else if x > 0 and y > 0: return "Q1"
 
 ## Problem 3 — Point in Circle *(homework)*
 
-<!-- stars: 2 · due: 2026-12-17 23:59 -->
+<!-- stars: 2 -->
 
 A circle has its center at `(cx, cy)` and radius `r`. Is the point `(x, y)` inside the circle or on its edge?
 
@@ -204,7 +204,7 @@ return <your comparison>
 
 ## Problem 4 — Heron's Formula *(homework)*
 
-<!-- stars: 2.5 · due: 2026-12-17 23:59 -->
+<!-- stars: 2.5 -->
 
 You know the three sides `a`, `b`, `c` of a triangle. Heron's formula gives the area:
 
@@ -255,7 +255,7 @@ Rounding: `round(10.8253, 2)` gives `10.83`.
 
 ## Problem 5 — Which Century? *(homework)*
 
-<!-- stars: 3 · due: 2026-12-17 23:59 -->
+<!-- stars: 3 -->
 
 Return the century of a year as an `int`. The 21st century is the years 2001 to 2100 AD, so 2000 AD is still in the 20th century.
 
@@ -301,7 +301,7 @@ Try these by hand: 1 → 1, 100 → 1, 101 → 2, 2000 → 20, 2001 → 21.
 
 ## Problem 6 — Progressive Tax *(homework)*
 
-<!-- stars: 3.5 · due: 2026-12-17 23:59 -->
+<!-- stars: 3.5 -->
 
 Thailand uses a **progressive** income tax. The income is cut into steps, and each step has its own rate. Only the money **inside** a step is taxed at that step's rate.
 

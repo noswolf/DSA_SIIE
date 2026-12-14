@@ -40,7 +40,7 @@ Like the other labs, you will **not** use `input()`. Each problem is a **class**
 
 ## Problem 1 — Rectangle *(in class)*
 
-<!-- stars: 1.5 · due: 2027-01-07 16:00 -->
+<!-- stars: 1.5 -->
 
 A rectangle remembers its `width` and `height`.
 
@@ -91,7 +91,7 @@ is_square(self): return width == height
 
 ## Problem 2 — Bank Account *(in class)*
 
-<!-- stars: 2 · due: 2027-01-07 16:00 -->
+<!-- stars: 2 -->
 
 A bank account has an `owner` (a name) and a balance that starts at 0.
 
@@ -143,7 +143,7 @@ get_balance():    return balance
 
 ## Problem 3 — Clock *(homework)*
 
-<!-- stars: 2.5 · due: 2027-01-14 23:59 -->
+<!-- stars: 2.5 -->
 
 A 24-hour clock remembers an hour (0–23) and a minute (0–59).
 
@@ -196,7 +196,7 @@ show():
 
 ## Problem 4 — Stack *(homework)*
 
-<!-- stars: 2.5 · due: 2027-01-14 23:59 -->
+<!-- stars: 2.5 -->
 
 A **stack** is like a pile of plates: you add on top and take from the top. The last item in is the first item out.
 
@@ -254,7 +254,7 @@ size():       return len(items)
 
 ## Problem 5 — Circular Queue *(homework)*
 
-<!-- stars: 3.5 · due: 2027-01-14 23:59 -->
+<!-- stars: 3.5 -->
 
 A **queue** is a line at a shop: the first item in is the first item out. A **circular queue** keeps the items in a **fixed** list of `capacity` places, and wraps around to index 0 when it reaches the end, with `%`.
 
@@ -312,7 +312,7 @@ dequeue():     if count == 0: return None
 
 ## Problem 6 — Hash Table *(homework)*
 
-<!-- stars: 4 · due: 2027-01-14 23:59 -->
+<!-- stars: 4 -->
 
 A **hash table** finds a value by its key in about one step, like a dictionary. It has `size` **buckets** (a list of lists). The key (a whole number) goes into bucket `key % size`. Two keys can land in the same bucket (for example 3 and 13 when size is 10), so each bucket is a **list** of `[key, value]` pairs.
 

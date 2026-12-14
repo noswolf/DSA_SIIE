@@ -680,7 +680,7 @@ function renderSheet() {
   if (current === 0) {
     const rows = lab.problems.map((p) => ({
       href: `#${lab.id}/p${p.num}`, num: p.num, title: p.title,
-      sub: `<code>${esc(p.fn)}(${esc((p.params || []).join(", "))})</code> · ${esc(p.when || "")} · due ${esc(p.due)}`,
+      sub: `<code>${esc(p.fn)}(${esc((p.params || []).join(", "))})</code> · ${esc(p.when || "")}${p.due ? ` · due ${esc(p.due)}` : ""}`,
       stars: p.stars,
       status: statusOf(p),
     }));
@@ -692,7 +692,7 @@ function renderSheet() {
     const p = lab.problems.find((x) => x.num === current);
     const inClass = /class/i.test(p.when);
     sheet.innerHTML = `<p class="kicker">Problem ${p.num} of ${lab.problems.length}</p><h1>${esc(p.title)}</h1>
-      ${p.when ? `<span class="when${inClass ? " inclass" : ""}">${esc(p.when)}</span>` : ""}<span class="duesm">${Site.starsText(p.stars)} · due ${esc(p.due)}</span>
+      ${p.when ? `<span class="when${inClass ? " inclass" : ""}">${esc(p.when)}</span>` : ""}<span class="duesm">${Site.starsText(p.stars)}${p.due ? ` · due ${esc(p.due)}` : ""}</span>
       <button type="button" class="btn jump" id="jumpsteps">↓ Go to the steps: download · upload · run</button>
       ${p.html}`;
     $("#jumpsteps").addEventListener("click", () => $("#dlbox").scrollIntoView({ block: "start" }));
@@ -733,8 +733,8 @@ function drawNext() {
   const passed = Site.pyPassed(lab.id, ic);
   const hw = lab.problems.filter((p) => !/class/i.test(p.when));
   const why = passed < ic.length
-    ? `In class: pass problems ${ic.join(" and ")} (${passed} of ${ic.length} passed).` + (hw.length ? ` Problems ${hw[0].num}–${hw[hw.length - 1].num} are homework, due ${esc(hw[0].due)}.` : "")
-    : `In-class problems passed.` + (hw.length ? ` Homework ${hw[0].num}–${hw[hw.length - 1].num} is due ${esc(hw[0].due)}.` : "");
+    ? `In class: pass problems ${ic.join(" and ")} (${passed} of ${ic.length} passed).` + (hw.length ? ` Problems ${hw[0].num}–${hw[hw.length - 1].num} are homework${hw[0].due ? `, due ${esc(hw[0].due)}` : ""}.` : "")
+    : `In-class problems passed.` + (hw.length ? ` Homework ${hw[0].num}–${hw[hw.length - 1].num} is homework${hw[0].due ? `, due ${esc(hw[0].due)}` : ""}.` : "");
   // Grey Back and green Next walk through About → problem 1 → … → last problem. Only the last one goes on to the next step.
   const total = lab.problems.length;
   const here = { kind: "python", lab: lab.id, module: lab.module };

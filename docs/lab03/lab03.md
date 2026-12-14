@@ -40,7 +40,7 @@ Like the other labs, you will **not** use `input()`. Each problem is a **functio
 
 ## Problem 1 — Count the Pairs *(in class)*
 
-<!-- stars: 1.5 · due: 2026-12-24 16:00 -->
+<!-- stars: 1.5 -->
 
 This code looks at every **pair** of positions `i` and `j` with `i < j`:
 
@@ -93,7 +93,7 @@ return count
 
 ## Problem 2 — Linear Search with Steps *(in class)*
 
-<!-- stars: 2 · due: 2026-12-24 16:00 -->
+<!-- stars: 2 -->
 
 Look for `target` in the list `nums`, from the first item to the last. Each item you look at is **one step**.
 
@@ -142,7 +142,7 @@ return (-1, steps)
 
 ## Problem 3 — Halvings *(homework)*
 
-<!-- stars: 1.5 · due: 2026-12-31 23:59 -->
+<!-- stars: 1.5 -->
 
 Start with `n`. Divide it by 2 (with `//`) again and again until it is 1. Return how many times you divided.
 
@@ -189,7 +189,7 @@ return count
 
 ## Problem 4 — Binary Search with Steps *(homework)*
 
-<!-- stars: 3 · due: 2026-12-31 23:59 -->
+<!-- stars: 3 -->
 
 `nums` is **sorted** from small to big, with no repeated numbers. Find `target` with **binary search**:
 
@@ -245,7 +245,7 @@ return (-1, steps)
 
 ## Problem 5 — Has a Duplicate? *(homework)*
 
-<!-- stars: 3 · due: 2026-12-31 23:59 · speed -->
+<!-- stars: 3 · speed -->
 
 Return `True` if some number appears **more than once** in `nums`, else `False`.
 
@@ -290,7 +290,7 @@ return False
 
 ## Problem 6 — Two Sum *(homework)*
 
-<!-- stars: 3.5 · due: 2026-12-31 23:59 · speed -->
+<!-- stars: 3.5 · speed -->
 
 Find two **different positions** `i < j` with `nums[i] + nums[j] == target`. Return the tuple `(i, j)`.
 

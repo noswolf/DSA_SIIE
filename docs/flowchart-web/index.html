@@ -2148,7 +2148,7 @@ function renderLabFlow(main, labId, num) {
     <div class="fcols">
     <div class="fleft">
     <article class="sheet"><p class="kicker">Flowchart · Problem ${num} of ${nums.length}</p><h1>${esc(p.title)}</h1>
-      ${p.when ? `<span class="when${inClass ? ' inclass' : ''}">${esc(p.when)}</span>` : ''}<span class="duesm">${Site.starsText(p.stars)} · due ${esc(p.due)}</span>
+      ${p.when ? `<span class="when${inClass ? ' inclass' : ''}">${esc(p.when)}</span>` : ''}<span class="duesm">${Site.starsText(p.stars)}${p.due ? ` · due ${esc(p.due)}` : ''}</span>
       <p>Draw <code>${esc(sig)}</code> in the flowchart box, then press <b>Check my flowchart</b>. It only needs the right answers.</p>
       <button type="button" class="btn jumpwb" id="jumpwb">↓ Go to the flowchart</button>
       ${p.html}</article>

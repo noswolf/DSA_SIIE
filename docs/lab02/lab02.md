@@ -41,7 +41,7 @@ Like Lab 01, you will **not** use `input()`. Each problem is a **function**: it 
 
 ## Problem 1 — Harshad Number *(in class)*
 
-<!-- stars: 1.5 · due: 2026-12-10 16:00 -->
+<!-- stars: 1.5 -->
 
 A **Harshad number** can be divided by the sum of its own digits with nothing left over.
 
@@ -92,7 +92,7 @@ return (n divided by total leaves 0)
 
 ## Problem 2 — To Binary *(in class)*
 
-<!-- stars: 2 · due: 2026-12-10 16:00 -->
+<!-- stars: 2 -->
 
 Turn a whole number into its **binary** (base 2) digits, as a string. Do **not** use `bin()` or `format()`.
 
@@ -152,7 +152,7 @@ return bits
 
 ## Problem 3 — FizzBuzz List *(homework)*
 
-<!-- stars: 2 · due: 2026-12-17 23:59 -->
+<!-- stars: 2 -->
 
 Return a **list** of strings for the numbers 1, 2, …, n:
 
@@ -206,7 +206,7 @@ return result
 
 ## Problem 4 — Letter Count *(homework)*
 
-<!-- stars: 2.5 · due: 2026-12-17 23:59 -->
+<!-- stars: 2.5 -->
 
 Return a **dictionary**: each character of `word` is a key, and its value is how many times the character appears.
 
@@ -252,7 +252,7 @@ A shorter way: `counts[ch] = counts.get(ch, 0) + 1`.
 
 ## Problem 5 — Rotate a List *(homework)*
 
-<!-- stars: 3 · due: 2026-12-17 23:59 -->
+<!-- stars: 3 -->
 
 Move every item of `nums` **k places to the right**. An item that falls off the end comes back at the start, like seats around a round table.
 
@@ -303,7 +303,7 @@ Another way: with `k = k % n`, the answer is `nums[n - k:] + nums[:n - k]`.
 
 ## Problem 6 — Top Word *(homework)*
 
-<!-- stars: 3.5 · due: 2026-12-17 23:59 -->
+<!-- stars: 3.5 -->
 
 `text` has words in small letters, with one space between them. Return a **tuple** `(word, count)`: the word that appears the most, and how many times.
 

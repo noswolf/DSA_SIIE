@@ -11,7 +11,6 @@ window.LAB_DATA = {
      "title": "Letter Grade",
      "when": "in class",
      "stars": 1.0,
-     "due": "2026-12-10 12:00",
      "speed": false,
      "fn": "grade",
      "params": [
@@ -104,7 +103,6 @@ window.LAB_DATA = {
      "title": "Quadrant",
      "when": "in class",
      "stars": 1.5,
-     "due": "2026-12-10 12:00",
      "speed": false,
      "fn": "quadrant",
      "params": [
@@ -183,7 +181,6 @@ window.LAB_DATA = {
      "title": "Point in Circle",
      "when": "homework",
      "stars": 2.0,
-     "due": "2026-12-17 23:59",
      "speed": false,
      "fn": "in_circle",
      "params": [
@@ -282,7 +279,6 @@ window.LAB_DATA = {
      "title": "Heron's Formula",
      "when": "homework",
      "stars": 2.5,
-     "due": "2026-12-17 23:59",
      "speed": false,
      "fn": "heron",
      "params": [
@@ -363,7 +359,6 @@ window.LAB_DATA = {
      "title": "Which Century?",
      "when": "homework",
      "stars": 3.0,
-     "due": "2026-12-17 23:59",
      "speed": false,
      "fn": "century",
      "params": [
@@ -456,7 +451,6 @@ window.LAB_DATA = {
      "title": "Progressive Tax",
      "when": "homework",
      "stars": 3.5,
-     "due": "2026-12-17 23:59",
      "speed": false,
      "fn": "tax",
      "params": [
@@ -565,7 +559,6 @@ window.LAB_DATA = {
      "title": "Harshad Number",
      "when": "in class",
      "stars": 1.5,
-     "due": "2026-12-10 16:00",
      "speed": false,
      "fn": "is_harshad",
      "params": [
@@ -640,7 +633,6 @@ window.LAB_DATA = {
      "title": "To Binary",
      "when": "in class",
      "stars": 2.0,
-     "due": "2026-12-10 16:00",
      "speed": false,
      "fn": "to_binary",
      "params": [
@@ -703,7 +695,6 @@ window.LAB_DATA = {
      "title": "FizzBuzz List",
      "when": "homework",
      "stars": 2.0,
-     "due": "2026-12-17 23:59",
      "speed": false,
      "fn": "fizzbuzz",
      "params": [
@@ -742,7 +733,6 @@ window.LAB_DATA = {
      "title": "Letter Count",
      "when": "homework",
      "stars": 2.5,
-     "due": "2026-12-17 23:59",
      "speed": false,
      "fn": "letter_count",
      "params": [
@@ -787,7 +777,6 @@ window.LAB_DATA = {
      "title": "Rotate a List",
      "when": "homework",
      "stars": 3.0,
-     "due": "2026-12-17 23:59",
      "speed": false,
      "fn": "rotate",
      "params": [
@@ -852,7 +841,6 @@ window.LAB_DATA = {
      "title": "Top Word",
      "when": "homework",
      "stars": 3.5,
-     "due": "2026-12-17 23:59",
      "speed": false,
      "fn": "top_word",
      "params": [

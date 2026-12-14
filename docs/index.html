@@ -278,16 +278,13 @@ function renderResults() {
         count[s.status]++;
         let note = "";
         if (s.status === "pass") note = "passed " + fmt(s.first);
-        else if (s.status === "late") note = `passed ${fmt(s.first)} (after the deadline)`;
         else if (s.status === "fail" || s.status === "error") note = esc(s.r.detail || "");
-        else if (s.over) note = "deadline passed";
         if (s.status !== "none" && s.r && s.r.hash && typeof code === "string" && s.r.hash !== hashOf(code)) note += (note ? " · " : "") + "code changed after the last run";
-        const due = Site.dueDate(p);
         rows.push(`<tr>
           <td class="c-st"><span class="stt ${s.status}">${LABEL[s.status]}</span></td>
           <td class="c-star">${starsHtml(p.stars)}</td>
           <td class="c-name"><a href="${Site.ROOT}lab-web/index.html#${labId}/p${p.num}">${p.num} · ${esc(p.title)}</a>${/class/i.test(p.when) ? ' <span class="tag">(in class)</span>' : ""}</td>
-          <td class="c-due dl${s.over && s.status !== "pass" && s.status !== "late" ? " over" : ""}"><span>${due ? "Due " + fmt(due) : "No deadline"}</span>${note ? `<small>${note}</small>` : ""}</td>
+          <td class="c-due dl">${note ? `<small>${note}</small>` : ""}</td>
         </tr>`);
       });
     });
@@ -299,7 +296,7 @@ function renderResults() {
     <p class="sub">Done ${done} of ${total} · Passed ${count.pass + count.late}${count.late ? ` (${count.late} late)` : ""} · Not passed ${count.fail} · Error ${count.error}</p>
     <p class="sub" style="font-size:14px;margin-top:6px">Saved in this browser only. Your TA checks your work in class: that check is your final result.</p>
     <div class="legend">${Object.keys(LABEL).map((k) => `<span class="stt ${k}">${LABEL[k]}</span>`).join("")}</div>
-    <table class="tbl"><thead><tr><th style="width:170px">Status</th><th style="width:130px">Difficulty</th><th>Problem</th><th style="width:250px">Deadline</th></tr></thead>
+    <table class="tbl"><thead><tr><th style="width:170px">Status</th><th style="width:130px">Difficulty</th><th>Problem</th><th style="width:250px">Note</th></tr></thead>
     <tbody>${rows.join("") || '<tr><td colspan="4" class="empty">No labs yet.</td></tr>'}</tbody></table>
   </main>`;
 }

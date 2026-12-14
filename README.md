@@ -17,8 +17,8 @@ Urgency Contact: sirasit.lo@kmitl.ac.th
 
 |Week| Date | Session | Lecture Slides | Interactive Guides | Lab Sheet | Challenges |
 |---|---|---|---|---|---|---|
-|Week 01| 14/12/2026 | 01 | [Intro](https://github.com/noswolf/DSA_SIIE/blob/main/2026/slides/DSA_Week1_S01_FE.pdf)  | [Guide #1: Basic Python - if/else]()| [Lab #1]()  | [Challenge #1](https://github.com/noswolf/DSA_SIIE/blob/main/2026/labs/L01/DSA_Lab_1_challenge_student.ipynb) |
-|| | 02 |  | | [Lab #2]() | |
+|Week 01| 14/12/2026 | 01 | [Intro](https://github.com/noswolf/DSA_SIIE/blob/main/2026/slides/DSA_Week1_S01_FE.pdf)  | [Guide #1: Basic Python - if/else]()| [Lab #1](https://noswolf.github.io/DSA_SIIE/flowchart-web/index.html#lesson-1)  | [Challenge #1](https://github.com/noswolf/DSA_SIIE/blob/main/2026/labs/L01/DSA_Lab_1_challenge_student.ipynb) |
+|| | 02 |  | [Guide #2: Basic Python - Loops](https://noswolf.github.io/DSA_SIIE/flowchart-web/index.html#lesson-5) | [Lab #2]() | |
 <!--|Week 02| 06/07/2026 | 03 | [S03_Algorithm Analysis](https://github.com/noswolf/DSA_SIIE/blob/main/2026/slides/DSA_Week2_S03.pdf)  | [Guide #2: Big-O and OOP](https://noswolf.github.io/DSA_SIIE/week2/week2.html)| [Lab #3](https://github.com/noswolf/DSA_SIIE/blob/main/2026/labs/L03/DSA_Lab_3_student.ipynb)  |  |
 || | 04 | [S04_Arrays](https://github.com/noswolf/DSA_SIIE/blob/main/2026/slides/DSA_Week2_S04.pdf) | | - [Lab #4](https://github.com/noswolf/DSA_SIIE/blob/main/2026/labs/L04/DSA_Lab_4_student.ipynb) <br> - [Lab #4 Tutorial](https://github.com/noswolf/DSA_SIIE/blob/main/2026/labs/L04/DSA_Lab_4_tutorial_student.ipynb) | |
 |Week 03| 13/07/2026 | 05 | [S05_Searching](https://github.com/noswolf/DSA_SIIE/blob/main/2026/slides/DSA_Week3_S05.pdf)  | [Guide #3: Searching & Sorting](https://noswolf.github.io/DSA_SIIE/week3/week3.html) | - [Lab #5](https://github.com/noswolf/DSA_SIIE/blob/main/2026/labs/L05/DSA_Lab_5_student.ipynb)  <br> - [Loop Example Codes](https://github.com/noswolf/DSA_SIIE/blob/main/2026/labs/L05/DSA_Week3_live.ipynb)|  [Challenge #5](https://github.com/noswolf/DSA_SIIE/blob/main/2026/labs/L05/DSA_Lab_5_challenge.ipynb) |

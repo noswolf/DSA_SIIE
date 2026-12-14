@@ -752,7 +752,7 @@ html[data-goals="text"] .site-goals li:not(.h)::before{content:counter(g) ".";di
             key = "lab:" + (labId || runs.length) + (flow ? ":flow" : ":py"); kicker = labNo(labId) + " · " + (flow ? "Flowchart" : "Python");
             // The second line of the Roadmap card: "Problems 1–2" or the name of the lab.
             const span = li.querySelectorAll("a > span")[1], stp = STEPS.find((x) => x.kind === (flow ? "flow" : "python") && x.lab === labId);
-            if (span && stp && exists(stp)) span.textContent = flow ? "Problems " + flowProblems(stp).join("–") : ((LABS[labId] && LABS[labId].title) || span.textContent).replace(/^Lab \d+\s*[—–-]\s*/, "");
+            if (span && stp && exists(stp)) span.textContent = flow ? "Problems " + flowNeeded(stp).join(" & ") : ((LABS[labId] && LABS[labId].title) || span.textContent).replace(/^Lab \d+\s*[—–-]\s*/, "");
           }
           const lastRun = runs[runs.length - 1];
           if (lastRun && lastRun.key === key) lastRun.items.push(li); else runs.push({ key, kicker, items: [li] });

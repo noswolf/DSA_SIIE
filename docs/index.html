@@ -201,7 +201,7 @@ function stepCard(st, moduleOpen, isNow) {
   } else if (st.kind === "flow") {
     k = Site.labNo(st.lab) + " · Flowchart";
     const ps = Site.flowProblems(st);
-    nm = `Problems ${ps.join("–")}`;
+    nm = `Problems ${Site.flowNeeded(st).join(" & ")}`;
     const need = Site.flowNeeded(st);
     if (ready) { const n = Site.flowCount(st); done = n === need.length; status = done ? "✓ Done" : `${n} of ${need.length} done`; }
   } else {

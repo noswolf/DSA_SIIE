@@ -2130,6 +2130,7 @@ function renderLabFlow(main, labId, num) {
   if (!step || !lab) { main.innerHTML = '<div class="site-lock"><h1>Not found</h1><p><a href="../index.html">Back to the roadmap</a></p></div>'; return; }
   if (!Site.isOpen(step.module)) { main.innerHTML = Site.lockedPage(step); return; }
   const nums = Site.flowProblems(step);
+  const need = Site.flowNeeded(step); // the problems students must do (a skipped one stays in nums, greyed)
   if (!nums.includes(num)) { renderLabFlowList(main, step, lab, nums); return; }
   const p = lab.problems.find(x => x.num === num);
   const flow = () => Site.get('flow', labId) || {};
@@ -2148,7 +2149,7 @@ function renderLabFlow(main, labId, num) {
   main.innerHTML = `<div class="fpage">${labTabs(labId, nums, lab, num, isDone)}
     <div class="fcols">
     <div class="fleft">
-    <article class="sheet"><p class="kicker">Flowchart · Problem ${num} of ${nums.length}</p><h1>${esc(p.title)}</h1>
+    <article class="sheet"><p class="kicker">Flowchart · Problem ${num} of ${lab.problems.length}</p><h1>${esc(p.title)}</h1>
       ${p.when ? `<span class="when${inClass ? ' inclass' : ''}">${esc(p.when)}</span>` : ''}<span class="duesm">${Site.starsText(p.stars)}${p.due ? ` · due ${esc(p.due)}` : ''}</span>
       <p>Draw <code>${esc(sig)}</code> in the flowchart box, then press <b>Check my flowchart</b>. It only needs the right answers.</p>
       <button type="button" class="btn jumpwb" id="jumpwb">↓ Go to the flowchart</button>
@@ -2198,11 +2199,11 @@ function renderLabFlow(main, labId, num) {
     const foreign = !!own && own.id !== Site.sid();
     on.hidden = !(foreign || (own && own.edited));
     on.innerHTML = foreign ? `⚠ This flowchart was made by student <b>${esc(own.id)}</b>, not you. Files you save from it still say <b>${esc(own.id)}</b>.${own.edited ? ' The file was also changed outside the website.' : ''}` : (own && own.edited ? '⚠ The file this flowchart came from was changed outside the website.' : '');
-    const done = nums.filter(isDone).length;
+    const done = need.filter(isDone).length;
     const tabs = main.querySelector('.ftabs'); if (tabs) tabs.outerHTML = labTabs(labId, nums, lab, num, isDone); // the ✓ on the chips
-    const why = done < nums.length ? `${done} of ${nums.length} flowcharts done. You can start the Python now, and come back later.` : `All ${nums.length} flowcharts done.`;
+    const why = done < need.length ? `${done} of ${need.length} flowcharts done. You can start the Python now, and come back later.` : `All ${need.length} flowcharts done.`;
     $('#labnext').innerHTML = nextNum
-      ? `<nav class="site-next">${Site.backBtn(back)}<span class="why">${done} of ${nums.length} flowcharts done.</span><a class="site-go" href="#lab/${labId}/p${nextNum}">Next: Problem ${nextNum} →</a></nav>`
+      ? `<nav class="site-next">${Site.backBtn(back)}<span class="why">${done} of ${need.length} flowcharts done.</span><a class="site-go" href="#lab/${labId}/p${nextNum}">Next: Problem ${nextNum} →</a></nav>`
       : Site.nextBar(step, { why, back });
     renderNav();
   }
@@ -2250,7 +2251,7 @@ function renderLabFlowList(main, step, lab, nums) {
       <h1>${Site.labNo(step.lab)} flowcharts</h1>
       <p class="lede">Draw a flowchart for each problem. A problem is done when your flowchart gives the right answer for every test, and you save the file (.json). Your TA will ask you to open it and run it live.</p></header>
     ${Site.problemList(rows)}
-    <nav class="site-next"><span class="why">${done < nums.length ? `${done} of ${nums.length} flowcharts done. You can start the Python now, and come back later.` : `All ${nums.length} flowcharts done.`}</span>${Site.backBtn(Site.prevStep(step))}<a class="site-go" href="#lab/${step.lab}/p${nums[0]}">Start ${nums[0]}. ${esc((lab.problems.find(x => x.num === nums[0]) || { title: '' }).title)} →</a></nav></div>`;
+    <nav class="site-next"><span class="why">${done < need.length ? `${done} of ${need.length} flowcharts done. You can start the Python now, and come back later.` : `All ${need.length} flowcharts done.`}</span>${Site.backBtn(Site.prevStep(step))}<a class="site-go" href="#lab/${step.lab}/p${nums[0]}">Start ${nums[0]}. ${esc((lab.problems.find(x => x.num === nums[0]) || { title: '' }).title)} →</a></nav></div>`;
 }
 function initSideToggle() { Site.initSide($('.app'), $('#sideHide'), $('#sideShow')); }
 function route() {

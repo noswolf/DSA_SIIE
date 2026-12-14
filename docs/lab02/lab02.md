@@ -12,7 +12,7 @@ Like Lab 01, you will **not** use `input()`. Each problem is a **function**: it 
 
 1. Read the problem. Write down the **inputs** (parameters) and the **output** (what you return). Is the output a number, a string, a list, a tuple or a dictionary?
 2. Work out 2–3 examples by hand. Write down every step you repeat: that is your loop.
-3. Problem 1: draw the flowchart in the **Lab Flowchart** page first (problem 2 is not needed). Problems 3–6 use lists, dictionaries and tuples, which a flowchart cannot hold: plan the steps on paper first.
+3. Problems 1 and 7: draw the flowchart in the **Lab Flowchart** page first (problem 2 is not needed). Problems 3–6 use lists, dictionaries and tuples, which a flowchart cannot hold: plan the steps on paper first.
 4. Write the Python. Each problem has its own file: `lab02_p1.py` for problem 1, `lab02_p2.py` for problem 2, and so on.
 5. Run the tests. **On the website:** open **Lab 02 · Python** on the Roadmap, open a problem, upload your file and press **Run problem N**. **On your computer:** put your files in the same folder as `test_lab02.py`, then run:
 
@@ -34,7 +34,7 @@ Like Lab 01, you will **not** use `input()`. Each problem is a **function**: it 
 
 | Problem | When | Submit |
 |---|---|---|
-| 1 | **In class** | Your flowchart as a **`.json` file** (**Save .json** on the website) **and** `lab02_p1.py`. (Problem 2 is not needed.) Your TA will ask you to open the `.json` and run it live. A PNG picture is optional. |
+| 1, 7 | **In class** | Your flowcharts as **`.json` files** (**Save .json** on the website) **and** `lab02_p1.py`, `lab02_p7.py`. (Problem 2 is not needed.) Your TA will ask you to open the `.json` and run it live. A PNG picture is optional. |
 | 3, 4, 5, 6 | **Homework** | `lab02_p3.py`, `lab02_p4.py`, `lab02_p5.py`, `lab02_p6.py` |
 
 ---
@@ -347,6 +347,76 @@ best = the first word
 for each w in words:
     if counts[w] > counts[best]: best = w
 return (best, counts[best])
+```
+
+</details>
+
+---
+
+## Problem 7 — 3 n + 1 *(in class)*
+
+<!-- stars: 2 -->
+
+Start with a whole number `n`. Then do this again and again:
+
+- If `n` is **even**, divide it by 2: `n // 2`.
+- If `n` is **odd**, make it `3 * n + 1`.
+- Stop when `n` is `1`.
+
+Return **how many numbers** are in the list, counting the first `n` and the last `1`.
+
+Example with 6:
+
+| Step | n | even or odd? | next |
+|---|---|---|---|
+| 1 | 6 | even | 6 // 2 = 3 |
+| 2 | 3 | odd | 3 * 3 + 1 = 10 |
+| 3 | 10 | even | 5 |
+| 4 | 5 | odd | 16 |
+| 5 | 16 | even | 8 |
+| 6 | 8 | even | 4 |
+| 7 | 4 | even | 2 |
+| 8 | 2 | even | 1 |
+| 9 | 1 | stop | |
+
+The list is 6, 3, 10, 5, 16, 8, 4, 2, 1: that is **9** numbers. `n` is 1 or more.
+
+```python
+def collatz_length(n):
+```
+
+| Call | Returns |
+|---|---|
+| `collatz_length(6)` | `9` |
+| `collatz_length(1)` | `1` |
+| `collatz_length(16)` | `5` |
+| `collatz_length(7)` | `17` |
+
+<div class="watch">Count the first number too. The list for 1 is just <code>1</code>, so <code>collatz_length(1)</code> is 1.</div>
+
+<details><summary>Hint 1 — the idea</summary>
+
+Keep a counter. Start it at 1, for the first number. Each time you make a new number, add 1.
+
+`n % 2 == 0` tells you that `n` is even.
+
+</details>
+
+<details><summary>Hint 2 — the flowchart</summary>
+
+`count = 1`, then a while loop `n != 1`. Inside it, a diamond `n % 2 == 0`: True → `n = n // 2`, False → `n = 3 * n + 1`. After the diamond, `count = count + 1`. After the loop, return `count`.
+
+</details>
+
+<details><summary>Hint 3 — pseudo-code</summary>
+
+```
+count = 1
+while n is not 1:
+    if n is even: n = n // 2
+    else: n = 3 * n + 1
+    add 1 to count
+return count
 ```
 
 </details>

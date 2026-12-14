@@ -55,7 +55,7 @@ window.SITE_CONFIG = {
       n: 2, title: "Loops",
       steps: [
         { kind: "lessons", lessons: ["lesson-5", "lesson-for", "lesson-6"] },
-        { kind: "flow", lab: "lab02", problems: [1, 2] },
+        { kind: "flow", lab: "lab02", problems: [1, 2, 7] }, // 2 is skipped (see lab02.md)
         { kind: "guides", pages: ["py-strings", "py-lists", "py-tuples", "py-dicts", "py-functions"] },
         { kind: "python", lab: "lab02" },
       ],

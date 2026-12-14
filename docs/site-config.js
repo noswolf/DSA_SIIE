@@ -27,7 +27,7 @@ window.SITE_GUIDE_TITLES = {
   "py-strings": "Strings", "py-lists": "Lists", "py-tuples": "Tuples", "py-dicts": "Dictionaries", "py-functions": "More about functions",
 };
 window.SITE_CONFIG = {
-  requireId: false,
+  requireId: true,
   openModules: 2, // published copy: only Modules 1-2 (Labs 01-02)
   modules: [
     {

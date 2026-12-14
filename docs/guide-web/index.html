@@ -141,6 +141,7 @@ table.t th{font-size:13px;color:var(--muted);font-weight:600}
 .code .bar .st{font-size:13px;color:var(--muted);margin-left:auto}
 .out{margin:0;border-top:1px solid var(--line);background:var(--panel);border-radius:0;font-size:14px;white-space:pre-wrap;word-break:break-word;min-height:44px;color:var(--ink)}
 .out .err{color:var(--bad)}
+.out .tip,.res .tip{display:inline-block;margin-top:6px;padding:4px 8px;border:1px solid var(--w-line,#e7c66b);border-radius:6px;background:var(--w-bg,#fff8e1);color:var(--ink);font-family:var(--sans);white-space:pre-wrap}
 .out .ok{color:var(--ok)}
 .out .muted{color:var(--muted)}
 .graphs{background:#fff;border-top:1px solid var(--line)}.graphs:empty{display:none}
@@ -206,7 +207,7 @@ table.t th{font-size:13px;color:var(--muted);font-weight:600}
     <div class="side-head"><div><p class="brand">Python guide</p>
     <p class="brand-sub">Python foundations · Data Structures &amp; Algorithms</p></div>
     <button type="button" class="side-hide" id="sideHide" aria-label="Hide the menu" title="Hide the menu">«</button></div>
-    <a class="xlink" href="../index.html">← Roadmap</a>
+    <a class="xlink" href="../index.html">← Back to roadmap</a>
     <div id="who"></div>
     <ul class="nav" id="nav"></ul>
     <p class="side-foot">Your work is saved in this browser only, for your student ID.</p>
@@ -234,10 +235,64 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&l
      try      {key, q, code, checks: [[call, expected]], hint}
      growth   {}                                           Big-O bars with a slider for N
      objects  {}                                           names -> Point objects (Module 4)
-     quiz     {key, q, code, options: [..], answer: index, why}   multiple choice (Big-O)
+     quiz     {key, q, code, options: [..], answer: index, why, wrong?}   multiple choice (Big-O has code; wrong = optional hint for a wrong answer)
               The student finishes the code. Check runs it, then each call, and compares with expected.
    ===================================================================== */
 const PAGES = [
+  {
+    id: "py-setup", title: "Set up Python",
+    lede: "You write the lab code on your own computer, in a .py file. Set up Python once. It takes about 10 minutes.",
+    goals: ["Install Python", "Open and save a .py file", "Upload it to the Python Lab"],
+    blocks: [
+      { type: "text", html: `
+        <p>On a lab computer, Python may be there already: look for <b>IDLE</b> in the Start menu. If you find it, go to step 2.</p>
+        <h3>1 · Install Python</h3>
+        <ol>
+          <li>Go to <a href="https://www.python.org/downloads/" target="_blank" rel="noopener">python.org/downloads</a> and press the yellow <b>Download Python 3…</b> button.</li>
+          <li>Open the file you downloaded.</li>
+          <li>On the first screen, tick <b>Add python.exe to PATH</b> (at the bottom). Then press <b>Install Now</b>.</li>
+        </ol>
+        <div class="watch">Do not skip the <b>PATH</b> box. Without it, the command <code>python</code> does not work in the terminal.</div>
+        <details class="more"><summary>On a Mac</summary>
+        <p>Download the macOS installer from the same page and open the <code>.pkg</code> file. Press Continue until it finishes. IDLE is in <b>Applications → Python 3…</b>.</p></details>
+
+        <h3>2 · Open the starter file</h3>
+        <ol>
+          <li>On a problem page of the Python Lab, press <b>Download lab01_p1.py</b> (step ①). The file goes to your <b>Downloads</b> folder.</li>
+          <li>Move it to one folder for the lab, for example <b>Documents\\lab01</b>.</li>
+          <li>Open <b>IDLE</b>, then <b>File → Open…</b> and choose the file. (In VS Code: <b>File → Open File…</b>)</li>
+        </ol>
+        <div class="watch">Do not double-click the <code>.py</code> file. A black window opens and closes at once. Right-click it and choose <b>Edit with IDLE</b>, or open it from IDLE.</div>
+
+        <h3>3 · Write and save</h3>
+        <ol>
+          <li>Write your code under the <code>"""…"""</code> line of the function.</li>
+          <li>Press <b>Ctrl + S</b> to save. Keep the same name: <code>lab01_p1.py</code>.</li>
+          <li>Want to check for typing mistakes? In IDLE press <b>F5</b>. Nothing prints, and that is OK: the function only runs when the tests call it.</li>
+        </ol>
+        <div class="watch">Do not use Notepad. It can save the file as <code>lab01_p1.py.txt</code>, and the upload will not work. To see the real name: File Explorer → <b>View → Show → File name extensions</b>.</div>
+
+        <h3>4 · Upload</h3>
+        <ol>
+          <li>Go back to the problem page. Press <b>Upload</b> (step ②) and choose your file. The tests run by themselves.</li>
+          <li>Changed your code? Save it, then upload it again.</li>
+        </ol>
+
+        <details class="more"><summary>Stuck? Common problems</summary>
+        <div class="tw"><table class="t"><thead><tr><th>Problem</th><th>What to do</th></tr></thead><tbody>
+          <tr><td>I cannot find the downloaded file.</td><td>In the browser, press <b>Ctrl + J</b> and click <b>Show in folder</b>.</td></tr>
+          <tr><td>The name is <code>lab01_p1 (1).py</code>.</td><td>You downloaded it twice. Rename it to <code>lab01_p1.py</code>.</td></tr>
+          <tr><td>The page says "That file is lab01_p2.py".</td><td>You are on the page of another problem. Open the problem with the same number.</td></tr>
+          <tr><td>A black window opens and closes.</td><td>Right-click the file → <b>Edit with IDLE</b>.</td></tr>
+          <tr><td><code>'python' is not recognized</code> in the terminal.</td><td>Run the installer again and tick <b>Add python.exe to PATH</b>. Or use IDLE: you do not need the terminal.</td></tr>
+        </tbody></table></div></details>
+
+        <details class="more"><summary>Run the tests on your computer (not needed)</summary>
+        <p>Put <code>test_lab01.py</code> in the same folder as your files. Open it in IDLE and press <b>F5</b>. You see the same PASS / FAIL lines as on the website.</p></details>` },
+      { type: "quiz", key: "q1", q: "Your file is called <code>lab01_p1.py.txt</code>. What happened?", options: ["It is fine, upload it", "It was saved from Notepad: save it again from IDLE as lab01_p1.py", "Python is not installed"], answer: 1, why: "The name must end with <code>.py</code>. Notepad adds <code>.txt</code>. Open the file in IDLE and save it as <code>lab01_p1.py</code>." },
+      { type: "quiz", key: "q2", q: "You fixed a bug and saved the file. What do you do next on the website?", options: ["Nothing, the website sees the change", "Upload the file again", "Download the starter file again"], answer: 1, why: "The website only has the copy you uploaded. Upload again after every change, and the tests run by themselves." },
+    ],
+  },
   {
     id: "py-strings", title: "Strings",
     lede: "A string is text inside quotes. Python numbers every character, so you can read one character or a part.",
@@ -469,6 +524,488 @@ print(greet(greeting="Welcome", name="Cy"))` },
         hint: "Change the first line to <code>def stats(nums, places=2):</code> and return <code>total, round(avg, places)</code>." },
     ],
   },
+  /* ===================== Module 3: matplotlib + Big-O ===================== */
+  {
+    id: "py-plots", title: "Drawing graphs with matplotlib",
+    lede: "A graph shows how a number grows. In this module you draw how the steps of a program grow.",
+    goals: ["Draw your first graph", "Put two lines on one graph", "Solve 1 exercise"],
+    blocks: [
+      { type: "text", html: `
+        <p><b>matplotlib</b> draws graphs. The part we use is called <code>pyplot</code>, and everyone imports it as <code>plt</code>:</p>
+        <pre><code>import matplotlib.pyplot as plt
+plt.plot(xs, ys)     # a line through the points (xs[0], ys[0]), (xs[1], ys[1]), ...
+plt.show()           # show the graph</code></pre>
+        <p><code>xs</code> and <code>ys</code> are two lists of the same length. Make them with a for loop, like in Module 2.</p>
+        <div class="tw"><table class="t"><thead><tr><th>Code</th><th>What it does</th></tr></thead><tbody>
+          <tr><td><code>plt.plot(xs, ys, label="n * n")</code></td><td>a line, with a name for the legend</td></tr>
+          <tr><td><code>plt.plot(xs, ys, "o")</code></td><td>dots only, no line</td></tr>
+          <tr><td><code>plt.xlabel("n")</code>, <code>plt.ylabel("steps")</code></td><td>names of the two axes</td></tr>
+          <tr><td><code>plt.title("Steps of my program")</code></td><td>a title on top</td></tr>
+          <tr><td><code>plt.legend()</code></td><td>a box with the names of the lines</td></tr>
+        </tbody></table></div>
+        <p class="muted">The first time you run matplotlib on this page, it takes 10–20 seconds to load. On your own computer, install it once with <code>pip install matplotlib</code>.</p>` },
+      { type: "run", title: "Your first graph", note: "Press Run. Then change <code>range(1, 11)</code> to <code>range(1, 31)</code> and run again.", code:
+`import matplotlib.pyplot as plt
+
+xs = []
+ys = []
+for n in range(1, 11):
+    xs.append(n)
+    ys.append(n * n)
+
+plt.plot(xs, ys)
+plt.xlabel("n")
+plt.ylabel("n * n")
+plt.title("n squared")
+plt.show()` },
+      { type: "run", title: "Two lines on one graph", note: "Call <code>plt.plot</code> two times before <code>plt.show()</code>. The legend tells the lines apart.", code:
+`import matplotlib.pyplot as plt
+
+xs = list(range(1, 21))
+line = [n for n in xs]          # the same as: for n in xs: line.append(n)
+square = [n * n for n in xs]
+
+plt.plot(xs, line, label="n")
+plt.plot(xs, square, label="n * n")
+plt.xlabel("n")
+plt.legend()
+plt.show()` },
+      { type: "text", html: `<p><code>[n * n for n in xs]</code> is a <b>list comprehension</b>: a short way to write "make an empty list, loop, append". Both ways are fine in this course.</p>` },
+      { type: "try", key: "t1", q: "<code>table(n)</code> returns two lists <code>(xs, ys)</code>: <code>xs</code> is 1, 2, …, n and <code>ys</code> holds 2 × x for each x. Then the example plots them.", code:
+`import matplotlib.pyplot as plt
+
+def table(n):
+    xs = []
+    ys = []
+    # fill the two lists here
+    return xs, ys
+
+xs, ys = table(10)
+plt.plot(xs, ys, "o")
+plt.show()
+`, checks: [['table(3)', '([1, 2, 3], [2, 4, 6])'], ['table(1)', '([1], [2])'], ['table(0)', '([], [])']],
+        hint: "<code>for x in range(1, n + 1):</code> then <code>xs.append(x)</code> and <code>ys.append(2 * x)</code>." },
+    ],
+  },
+  {
+    id: "py-steps", title: "Counting steps",
+    lede: "A faster computer does not fix a slow program. What matters is how the steps grow when the input grows.",
+    goals: ["Move the N slider", "Count and plot real steps", "Solve 1 exercise"],
+    blocks: [
+      { type: "text", html: `
+        <p>Say one <b>step</b> is one run of the inside of a loop. Then we can count steps without a clock:</p>
+        <div class="tw"><table class="t"><thead><tr><th>Code shape</th><th>Steps for input size N</th><th>N = 1,000</th></tr></thead><tbody>
+          <tr><td>no loop: <code>nums[0]</code></td><td>1</td><td>1</td></tr>
+          <tr><td>halve until 1: <code>while n &gt; 1: n = n // 2</code></td><td>about log₂ N</td><td>about 10</td></tr>
+          <tr><td>one loop: <code>for x in nums:</code></td><td>N</td><td>1,000</td></tr>
+          <tr><td>a loop inside a loop: <code>for i … for j …</code></td><td>N × N</td><td>1,000,000</td></tr>
+        </tbody></table></div>
+        <p>Move the slider and watch the bars. The longest bar sets the scale, so the small ones almost disappear when N grows.</p>` },
+      { type: "growth" },
+      { type: "run", title: "Count the steps of real code", note: "Each function returns how many times its inside ran. Change <code>n</code> to 100, then 1000.", code:
+`def one_loop(n):
+    steps = 0
+    for i in range(n):
+        steps += 1
+    return steps
+
+def loop_in_loop(n):
+    steps = 0
+    for i in range(n):
+        for j in range(n):
+            steps += 1
+    return steps
+
+def halving(n):
+    steps = 0
+    while n > 1:
+        n = n // 2
+        steps += 1
+    return steps
+
+n = 10
+print("one loop:    ", one_loop(n))
+print("loop in loop:", loop_in_loop(n))
+print("halving:     ", halving(n))` },
+      { type: "run", title: "Plot the step counts", note: "The same counts, as a graph. Which line runs away?", code:
+`import matplotlib.pyplot as plt
+
+def loop_in_loop(n):
+    steps = 0
+    for i in range(n):
+        for j in range(n):
+            steps += 1
+    return steps
+
+xs = list(range(1, 31))
+plt.plot(xs, [n for n in xs], label="one loop: N")
+plt.plot(xs, [loop_in_loop(n) for n in xs], label="loop in loop: N * N")
+plt.xlabel("N")
+plt.ylabel("steps")
+plt.legend()
+plt.show()` },
+      { type: "try", key: "t1", q: "<code>count_triples(n)</code> counts the steps of three loops inside each other, each <code>for … in range(n)</code>. Use the loops (do not just write a formula).", code:
+`def count_triples(n):
+    steps = 0
+    # three loops here
+    return steps
+`, checks: [['count_triples(1)', '1'], ['count_triples(2)', '8'], ['count_triples(5)', '125'], ['count_triples(0)', '0']],
+        hint: "<code>for i in range(n):</code>, inside it <code>for j in range(n):</code>, inside it <code>for k in range(n):</code>, inside it <code>steps += 1</code>." },
+    ],
+  },
+  {
+    id: "py-bigo", title: "Big-O",
+    lede: "Big-O is a short name for how the steps grow. It keeps only the part that matters when N is big.",
+    goals: ["Learn two rules", "Answer 6 Big-O questions"],
+    blocks: [
+      { type: "text", html: `
+        <p>Two rules make a step count into Big-O:</p>
+        <ol><li><b>Keep the part that grows fastest.</b> N² + 3N + 7 → N² (when N = 1,000,000, the 3N is tiny next to N²).</li>
+        <li><b>Drop the number in front.</b> 5N → N. Two loops one after the other (N + N = 2N) are still O(N).</li></ol>
+        <div class="tw"><table class="t"><thead><tr><th>Big-O</th><th>Name</th><th>Example</th></tr></thead><tbody>
+          <tr><td>O(1)</td><td>constant</td><td><code>nums[i]</code>, <code>len(nums)</code>, <code>nums.append(x)</code>, <code>x in a_set</code>, <code>d[key]</code></td></tr>
+          <tr><td>O(log N)</td><td>logarithmic</td><td>binary search: halve the list every step</td></tr>
+          <tr><td>O(N)</td><td>linear</td><td>one loop over the list, <code>x in a_list</code>, <code>sum(nums)</code>, <code>max(nums)</code></td></tr>
+          <tr><td>O(N log N)</td><td></td><td><code>sorted(nums)</code></td></tr>
+          <tr><td>O(N²)</td><td>quadratic</td><td>a loop inside a loop; <code>x in a_list</code> inside a loop</td></tr>
+        </tbody></table></div>
+        <div class="watch">One short line can hide a loop. <code>x in a_list</code> checks the items one by one, so it is O(N). The same <code>x in a_set</code> or <code>key in a_dict</code> is O(1). This is why problems 5 and 6 of Lab 03 need a set or a dictionary.</div>` },
+      { type: "quiz", key: "q1", q: "What is the Big-O of this function?", code:
+`def total(nums):
+    s = 0
+    for x in nums:
+        s = s + x
+    return s`, options: ["O(1)", "O(log N)", "O(N)", "O(N²)"], answer: 2, why: "One loop over the N items: N steps." },
+      { type: "quiz", key: "q2", q: "And this one?", code:
+`def has_pair(nums):
+    for i in range(len(nums)):
+        for j in range(i + 1, len(nums)):
+            if nums[i] == nums[j]:
+                return True
+    return False`, options: ["O(1)", "O(N)", "O(N log N)", "O(N²)"], answer: 3, why: "A loop inside a loop: about N × N / 2 steps. Drop the / 2: O(N²)." },
+      { type: "quiz", key: "q3", q: "And this one? (Careful: look inside the loop.)", code:
+`def count_common(a, b):
+    count = 0
+    for x in a:
+        if x in b:        # b is a list
+            count += 1
+    return count`, options: ["O(N)", "O(N²)", "O(log N)", "O(1)"], answer: 1, why: "<code>x in b</code> on a list is a hidden loop. A loop inside a loop: O(N²). With <code>b = set(b)</code> first, it is O(N)." },
+      { type: "quiz", key: "q4", q: "And this one?", code:
+`def last(nums):
+    return nums[len(nums) - 1]`, options: ["O(1)", "O(N)", "O(log N)", "O(N²)"], answer: 0, why: "Reading one index is one step, however long the list is." },
+      { type: "quiz", key: "q5", q: "And this one?", code:
+`def digits(n):
+    count = 0
+    while n > 0:
+        n = n // 10
+        count += 1
+    return count`, options: ["O(N)", "O(N²)", "O(log N)", "O(1)"], answer: 2, why: "Every step divides n by 10, so 1,000,000 needs only 7 steps. Dividing again and again is O(log N)." },
+      { type: "quiz", key: "q6", q: "Two loops <b>one after the other</b>. What is the Big-O?", code:
+`def min_and_max(nums):
+    lo = nums[0]
+    for x in nums:
+        if x < lo: lo = x
+    hi = nums[0]
+    for x in nums:
+        if x > hi: hi = x
+    return lo, hi`, options: ["O(N)", "O(N²)", "O(2)", "O(log N)"], answer: 0, why: "N + N = 2N steps. Drop the 2: O(N). Loops one <b>after</b> the other add; loops one <b>inside</b> the other multiply." },
+    ],
+  },
+  {
+    id: "py-timeit", title: "Measuring time with timeit",
+    lede: "Big-O tells you the shape. timeit measures real time, so you can check the shape on a real computer.",
+    goals: ["Time linear vs binary search", "Compare a list and a set", "Solve 1 exercise"],
+    blocks: [
+      { type: "text", html: `
+        <p>The <code>timeit</code> module runs a piece of code many times and gives the total time in <b>seconds</b>:</p>
+        <pre><code>import timeit
+t = timeit.timeit(lambda: sum(nums), number=100)   # run sum(nums) 100 times
+print(t / 100)                                     # seconds for one run</code></pre>
+        <p><code>lambda: …</code> wraps the code into a tiny function, so <code>timeit</code> can call it again and again.</p>
+        <p>Times change a little every run (the computer does other work too). Do not compare two single numbers. <b>Look at the shape of the graph</b> when N grows.</p>
+        <p class="muted">Python on this page runs inside the browser and is slower than on your computer. The shapes are the same.</p>` },
+      { type: "run", title: "Linear search vs binary search", note: "Both find a number that is not in the list (the worst case). Press Run and compare the two lines.", code:
+`import timeit
+import matplotlib.pyplot as plt
+
+def linear_search(nums, target):
+    for i in range(len(nums)):
+        if nums[i] == target:
+            return i
+    return -1
+
+def binary_search(nums, target):
+    lo, hi = 0, len(nums) - 1
+    while lo <= hi:
+        mid = (lo + hi) // 2
+        if nums[mid] == target:
+            return mid
+        if nums[mid] < target:
+            lo = mid + 1
+        else:
+            hi = mid - 1
+    return -1
+
+sizes = [1000, 2000, 4000, 8000, 16000]
+lin = []
+bin_ = []
+for n in sizes:
+    nums = list(range(n))
+    lin.append(timeit.timeit(lambda: linear_search(nums, -1), number=20) / 20)
+    bin_.append(timeit.timeit(lambda: binary_search(nums, -1), number=20) / 20)
+    print(n, "linear:", round(lin[-1] * 1000, 3), "ms   binary:", round(bin_[-1] * 1000, 4), "ms")
+
+plt.plot(sizes, lin, "o-", label="linear search O(N)")
+plt.plot(sizes, bin_, "o-", label="binary search O(log N)")
+plt.xlabel("N")
+plt.ylabel("seconds")
+plt.legend()
+plt.show()` },
+      { type: "run", title: "x in list vs x in set", note: "The same question, two collections. Run it, then try bigger sizes.", code:
+`import timeit
+import matplotlib.pyplot as plt
+
+sizes = [1000, 5000, 10000, 20000]
+t_list = []
+t_set = []
+for n in sizes:
+    a_list = list(range(n))
+    a_set = set(a_list)
+    t_list.append(timeit.timeit(lambda: -1 in a_list, number=200))
+    t_set.append(timeit.timeit(lambda: -1 in a_set, number=200))
+
+plt.plot(sizes, t_list, "o-", label="x in list: O(N)")
+plt.plot(sizes, t_set, "o-", label="x in set: O(1)")
+plt.xlabel("N")
+plt.ylabel("seconds for 200 look-ups")
+plt.legend()
+plt.show()` },
+      { type: "try", key: "t1", q: "<code>time_sum(n)</code> makes the list <code>list(range(n))</code>, then returns the seconds that <b>one</b> <code>sum()</code> of it takes, measured with <code>timeit</code> over 10 runs. The check only tests that you return a small positive number.", code:
+`import timeit
+
+def time_sum(n):
+    nums = list(range(n))
+    # measure sum(nums) 10 times and return the time of one run
+    return 0
+`, checks: [['0 < time_sum(1000) < 1', 'True'], ['isinstance(time_sum(10), float)', 'True']],
+        hint: "<code>t = timeit.timeit(lambda: sum(nums), number=10)</code> then <code>return t / 10</code>." },
+    ],
+  },
+  /* ===================== Module 4: Basic OOP ===================== */
+  {
+    id: "py-classes", title: "Classes and objects",
+    lede: "A class is a plan for a new kind of value. Each object made from it keeps its own data.",
+    goals: ["See names point to objects", "Make some objects", "Write a class"],
+    blocks: [
+      { type: "text", html: `
+        <pre><code>class Point:
+    def __init__(self, x, y):   # runs when you make a new Point
+        self.x = x              # attributes: data stored on the object
+        self.y = y
+
+a = Point(1, 2)                 # make an object: Python calls __init__(a, 1, 2)
+b = Point(5, 5)                 # another object, with its own x and y
+print(a.x, b.x)                 # 1 5</code></pre>
+        <ul><li><b>class</b>: the plan. Its name starts with a capital letter.</li>
+        <li><b>object</b>: one value made from the plan (<code>a</code> and <code>b</code>).</li>
+        <li><b><code>__init__</code></b>: sets up a new object. Two underscores on each side.</li>
+        <li><b><code>self</code></b>: the object that is being set up or used. <code>self.x = x</code> stores x <b>on this object</b>.</li></ul>` },
+      { type: "objects" },
+      { type: "run", title: "Make some objects", note: "Change the numbers, make a third point, print its attributes.", code:
+`class Point:
+    def __init__(self, x, y):
+        self.x = x
+        self.y = y
+
+a = Point(1, 2)
+b = Point(5, 5)
+print("a is at", a.x, a.y)
+print("b is at", b.x, b.y)
+
+b.x = 0              # change one attribute of one object
+print("b is now at", b.x, b.y, "and a did not change:", a.x, a.y)` },
+      { type: "try", key: "t1", q: "Write the class <code>Student</code>. <code>Student(\"Ann\", 3)</code> stores the name in <code>self.name</code> and the year in <code>self.year</code>.", code:
+`class Student:
+    def __init__(self, name, year):
+        pass   # store name and year here
+`, checks: [['Student("Ann", 3).name', '"Ann"'], ['Student("Ann", 3).year', '3'], ['s = Student("Bo", 1); s.year', '1']],
+        hint: "Replace <code>pass</code> with <code>self.name = name</code> and <code>self.year = year</code>." },
+    ],
+  },
+  {
+    id: "py-methods", title: "Methods",
+    lede: "A method is a function inside a class. It works on one object, through self.",
+    goals: ["Read and change an object", "Spot two common mistakes", "Finish a class"],
+    blocks: [
+      { type: "text", html: `
+        <pre><code>class Point:
+    def __init__(self, x, y):
+        self.x = x
+        self.y = y
+
+    def dist0(self):              # reads the object: returns an answer
+        return (self.x ** 2 + self.y ** 2) ** 0.5
+
+    def move(self, dx, dy):       # changes the object
+        self.x = self.x + dx
+        self.y = self.y + dy
+
+a = Point(3, 4)
+print(a.dist0())                  # 5.0  -> Python calls Point.dist0(a)
+a.move(1, 1)                      # a is now at (4, 5)</code></pre>
+        <p>Every method has <code>self</code> first. You do <b>not</b> pass it: <code>a.move(1, 1)</code> gives <code>self = a</code>, <code>dx = 1</code>, <code>dy = 1</code>.</p>
+        <div class="watch"><b>Return, not print.</b> Like the functions in the labs, a method gives its answer back with <code>return</code>. A method that only changes the object returns nothing (<code>None</code>).</div>
+        <p><code>__str__</code> is a special method: it gives the text that <code>print(a)</code> shows.</p>` },
+      { type: "run", title: "Methods that read and methods that change", note: "Add a method <code>flip(self)</code> that swaps x and y, then call it.", code:
+`class Point:
+    def __init__(self, x, y):
+        self.x = x
+        self.y = y
+
+    def dist0(self):
+        return (self.x ** 2 + self.y ** 2) ** 0.5
+
+    def move(self, dx, dy):
+        self.x = self.x + dx
+        self.y = self.y + dy
+
+    def __str__(self):
+        return "(" + str(self.x) + ", " + str(self.y) + ")"
+
+a = Point(3, 4)
+print(a, "is", a.dist0(), "from (0, 0)")
+a.move(-3, 0)
+print("after move:", a)` },
+      { type: "text", html: `<div class="watch"><b>Two common mistakes:</b> forgetting <code>self</code> in <code>def move(dx, dy):</code> gives "takes 2 positional arguments but 3 were given". Writing <code>x = x + dx</code> instead of <code>self.x = …</code> changes a local variable, not the object.</div>` },
+      { type: "try", key: "t1", q: "Finish <code>Counter</code>: <code>add()</code> adds 1 to the count, <code>reset()</code> sets it back to 0, <code>value()</code> returns the count. A new counter starts at 0.", code:
+`class Counter:
+    def __init__(self):
+        self.count = 0
+
+    def add(self):
+        pass
+
+    def reset(self):
+        pass
+
+    def value(self):
+        return 0
+`, checks: [['c = Counter(); c.value()', '0'], ['c = Counter(); c.add(); c.add(); c.value()', '2'], ['c = Counter(); c.add(); c.reset(); c.add(); c.value()', '1']],
+        hint: "<code>add</code>: <code>self.count = self.count + 1</code>. <code>reset</code>: <code>self.count = 0</code>. <code>value</code>: <code>return self.count</code>." },
+    ],
+  },
+  {
+    id: "py-objlists", title: "Objects that hold a list",
+    lede: "An object can keep a list inside it. A stack, a queue and a hash table are built this way.",
+    goals: ["See two names for one object", "Run two carts", "Finish Playlist"],
+    blocks: [
+      { type: "text", html: `
+        <pre><code>class Cart:
+    def __init__(self):
+        self.items = []           # each Cart gets its own new list
+
+    def add(self, name):
+        self.items.append(name)
+
+    def count(self):
+        return len(self.items)</code></pre>
+        <p>The user of <code>Cart</code> only calls <code>add</code> and <code>count</code>. How the items are kept is hidden inside. Later you can change the inside (for example to a dictionary) without changing the code that uses the cart.</p>
+        <p><b>Two names, one object.</b> <code>c2 = c1</code> does not copy the object: both names point to the <b>same</b> object, so a change through one name shows through the other. Try it in the explorer below with <code>c = a</code>.</p>` },
+      { type: "objects" },
+      { type: "run", title: "Two carts, and two names for one cart", note: "Read the output line by line. Why does <code>c1</code> change?", code:
+`class Cart:
+    def __init__(self):
+        self.items = []
+
+    def add(self, name):
+        self.items.append(name)
+
+    def count(self):
+        return len(self.items)
+
+c1 = Cart()
+c2 = Cart()
+c1.add("milk")
+print(c1.count(), c2.count())   # 1 0: each cart has its own list
+
+c3 = c1                         # not a copy: one cart, two names
+c3.add("bread")
+print(c1.count(), c1.items)` },
+      { type: "try", key: "t1", q: "Finish <code>Playlist</code>: <code>add(song)</code> adds at the end, <code>remove(song)</code> removes it and returns <code>True</code> (or <code>False</code> if it is not there), <code>songs()</code> returns the list.", code:
+`class Playlist:
+    def __init__(self):
+        self.items = []
+
+    def add(self, song):
+        pass
+
+    def remove(self, song):
+        return False
+
+    def songs(self):
+        return self.items
+`, checks: [['p = Playlist(); p.add("a"); p.add("b"); p.songs()', '["a", "b"]'], ['p = Playlist(); p.add("a"); p.remove("a")', 'True'], ['p = Playlist(); p.remove("x")', 'False'], ['p = Playlist(); p.add("a"); p.add("b"); p.remove("a"); p.songs()', '["b"]']],
+        hint: "<code>remove</code>: <code>if song in self.items:</code> then <code>self.items.remove(song)</code> and <code>return True</code>. After the if, <code>return False</code>." },
+    ],
+  },
+  {
+    id: "py-inherit", title: "Inheritance (short)",
+    lede: "A class can start from another class and keep everything it has.",
+    goals: ["Read a parent and a child class", "Add a Cat", "Write Square"],
+    blocks: [
+      { type: "text", html: `
+        <pre><code>class Animal:
+    def __init__(self, name):
+        self.name = name
+    def speak(self):
+        return "..."
+
+class Dog(Animal):                   # Dog inherits from Animal
+    def __init__(self, name, breed):
+        super().__init__(name)       # let Animal set self.name
+        self.breed = breed
+    def speak(self):                 # override: a new version for Dog
+        return "Woof"</code></pre>
+        <ul><li><code>class Dog(Animal)</code>: a Dog has every attribute and method of Animal.</li>
+        <li><code>super().__init__(name)</code> runs the <code>__init__</code> of Animal.</li>
+        <li>A method with the same name in Dog <b>overrides</b> the one in Animal.</li></ul>` },
+      { type: "run", title: "Animals", note: "Add a class <code>Cat(Animal)</code> whose <code>speak</code> returns \"Meow\".", code:
+`class Animal:
+    def __init__(self, name):
+        self.name = name
+
+    def speak(self):
+        return "..."
+
+    def intro(self):
+        return self.name + " says " + self.speak()
+
+class Dog(Animal):
+    def __init__(self, name, breed):
+        super().__init__(name)
+        self.breed = breed
+
+    def speak(self):
+        return "Woof"
+
+pets = [Animal("Thing"), Dog("Buddy", "Golden Retriever")]
+for p in pets:
+    print(p.intro())         # intro() is written once, in Animal` },
+      { type: "try", key: "t1", q: "Write <code>Square(side)</code> that inherits from <code>Rectangle</code>: it calls <code>super().__init__(side, side)</code>. Do not write a new <code>area</code>.", code:
+`class Rectangle:
+    def __init__(self, width, height):
+        self.width = width
+        self.height = height
+
+    def area(self):
+        return self.width * self.height
+
+class Square:
+    pass
+`, checks: [['Square(3).area()', '9'], ['Square(1).width', '1'], ['isinstance(Square(2), Rectangle)', 'True']],
+        hint: "<code>class Square(Rectangle):</code> and <code>def __init__(self, side): super().__init__(side, side)</code>." },
+    ],
+  },
 ];
 
 /* ---------- collection explorer ---------- */
@@ -624,7 +1161,7 @@ function makeObjects(host) {
 
 /* ---------- multiple-choice question ---------- */
 function makeQuiz(host, b, isDone, onSolved) {
-  host.innerHTML = `<pre class="qcode"><code>${esc(b.code)}</code></pre><div class="qopts" role="group" aria-label="Answers">${b.options.map((o, i) => `<button type="button" class="btn" data-i="${i}">${esc(o)}</button>`).join("")}</div><p class="qfb" aria-live="polite"></p>`;
+  host.innerHTML = `${b.code ? `<pre class="qcode"><code>${esc(b.code)}</code></pre>` : ""}<div class="qopts" role="group" aria-label="Answers">${b.options.map((o, i) => `<button type="button" class="btn" data-i="${i}">${esc(o)}</button>`).join("")}</div><p class="qfb" aria-live="polite"></p>`;
   const fb = $(".qfb", host);
   if (isDone) { fb.className = "qfb ok"; fb.innerHTML = `Solved: <b>${esc(b.options[b.answer])}</b>. ${b.why}`; }
   host.addEventListener("click", (e) => {
@@ -632,7 +1169,7 @@ function makeQuiz(host, b, isDone, onSolved) {
     const i = +btn.dataset.i;
     host.querySelectorAll(".qopts button").forEach((x) => x.classList.remove("right", "wrong"));
     if (i === b.answer) { btn.classList.add("right"); fb.className = "qfb ok"; fb.innerHTML = `Correct! ${b.why}`; onSolved(); }
-    else { btn.classList.add("wrong"); fb.className = "qfb no"; fb.textContent = "Not quite. Count the steps when N is 10, then when N is 100. How did the count grow?"; }
+    else { btn.classList.add("wrong"); fb.className = "qfb no"; fb.textContent = b.wrong || (b.code ? "Not quite. Count the steps when N is 10, then when N is 100. How did the count grow?" : "Not quite. Read the question again and try another answer."); }
   });
 }
 
@@ -770,7 +1307,9 @@ const runner = {
 };
 function paintStatus() {
   const t = runner.failed ? runner.failed : runner.job ? (runner.loading ? "Loading matplotlib… (the first time can take 10–20 seconds)" : "Running…") : runner.ready ? "Python is ready." : "Loading Python… (the first time can take 10–20 seconds)";
-  document.querySelectorAll(".pystat").forEach((el) => { el.textContent = t; el.classList.toggle("ready", !!runner.ready && !runner.job && !runner.failed); });
+  // The long "first time can take 10–20 seconds" note shows once (the first box on the page), not in every box.
+  const short = t.replace(/ \(the first time can take 10–20 seconds\)/, "");
+  document.querySelectorAll(".pystat").forEach((el, i) => { el.textContent = i === 0 ? t : short; el.classList.toggle("ready", !!runner.ready && !runner.job && !runner.failed); });
 }
 
 /* ---------- progress ---------- */
@@ -785,6 +1324,12 @@ function saveProgress(pg) {
 }
 
 /* ---------- code box ---------- */
+// A plain-English tip under an error ("line 3: NameError: name 'x' is not defined" -> Site.errorTip).
+function errTipHtml(err) {
+  const e = /\b(\w+(?:Error|Exception)): (.*)/.exec(err || "");
+  const tip = e && Site.errorTip(e[1], e[2]);
+  return tip ? `\n<span class="tip">💡 ${esc(tip)}</span>` : "";
+}
 function codeBox(host, code, opts) {
   host.innerHTML = `<div class="code"><textarea spellcheck="false" autocomplete="off" aria-label="Python code" rows="${Math.max(3, code.split("\n").length + 1)}"></textarea>
     <div class="bar"><button type="button" class="btn primary" data-run>${opts.checks ? "Run and check" : "Run"}</button><button type="button" class="btn ghost" data-reset>Reset code</button><span class="st pystat"></span></div>
@@ -800,12 +1345,15 @@ function codeBox(host, code, opts) {
     const out = $(".out", host);
     out.innerHTML = '<span class="muted">Running…</span>';
     const r = await runner.run(ta.value, opts.checks || []);
-    out.innerHTML = (r.out ? esc(r.out) : "") + (r.err ? `<span class="err">${esc(r.err)}</span>` : "") || (r.pics && r.pics.length ? '<span class="muted">(nothing printed · the graph is below)</span>' : '<span class="muted">(nothing printed)</span>');
+    out.innerHTML = (r.out ? esc(r.out) : "") + (r.err ? `<span class="err">${esc(r.err)}</span>${errTipHtml(r.err)}` : "") || (r.pics && r.pics.length ? '<span class="muted">(nothing printed · the graph is below)</span>' : '<span class="muted">(nothing printed)</span>');
     const gr = $(".graphs", host); gr.innerHTML = (r.pics || []).map((b) => `<img alt="The graph your code drew" src="data:image/png;base64,${b}">`).join("");
     if (opts.checks) {
       const ul = $(".res", host);
       if (r.err) { ul.innerHTML = `<li class="no">✗ Fix the error above first.</li>`; opts.onResult && opts.onResult(false, 0); return; }
       ul.innerHTML = r.results.map(([call, ok, got, exp]) => ok ? `<li class="ok">✓ ${esc(call)} → ${esc(got)}</li>` : `<li class="no">✗ ${esc(call)} → expected ${esc(exp)}, got ${esc(got)}</li>`).join("");
+      // A check that crashed: one plain-English tip for the first error.
+      const crash = r.results.find(([, ok, got]) => !ok && /\b\w+(?:Error|Exception): /.test(String(got)));
+      if (crash) { const t = errTipHtml(String(crash[2])); if (t) ul.insertAdjacentHTML("beforeend", `<li class="no">${t.trim()}</li>`); }
       const pass = r.results.filter((x) => x[1]).length, all = pass === r.results.length && r.results.length > 0;
       ul.insertAdjacentHTML("beforeend", `<li class="${all ? "ok" : "no"}"><b>${all ? "All " + pass + " checks pass. Well done!" : pass + " of " + r.results.length + " checks pass"}</b></li>`);
       opts.onResult && opts.onResult(all, pass);

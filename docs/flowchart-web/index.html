@@ -65,21 +65,77 @@ button{font:inherit;color:inherit}
 .app.side-off .side-show{display:inline-flex}
 .sb-page > .backlink{display:block;max-width:var(--page-w);margin:0 auto 10px}
 .app.side-off main{padding-top:64px}
-.lab-problem{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:4px 18px;margin:0 0 14px}
-.lab-problem > summary{cursor:pointer;font-weight:600;color:var(--accent);padding:10px 0}
-.lab-problem h3{font-size:16px;margin:16px 0 4px}
-.lab-problem details{margin:8px 0;padding:8px 12px;border:1px solid var(--line);border-radius:8px}
-.lab-problem summary{cursor:pointer}
-.lab-problem .tw{overflow-x:auto}
-.checklist{list-style:none;margin:0 0 10px;padding:8px 12px;background:var(--t-bg);border:1px solid var(--t-line);border-radius:10px;font-size:14px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px}
-.checklist li{padding:2px 0}
-.checklist li.h{font-weight:700}
-.lab-brief{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px 18px 4px;margin:0 0 14px}
-.lab-brief > p{margin:10px 0}
-.lab-brief .tw{overflow-x:auto}
-.lab-brief .lab-problem{border:0;padding:0;margin:0;background:none;border-radius:0;border-top:1px solid var(--line)}
-.checklist .y{color:var(--ok);font-weight:600}
-.checklist .n{color:var(--muted)}
+/* Lab Flowchart problem page: the same page as the Python Lab. Chips on top, problem sheet on the left (40%),
+   the flowchart where the Python Lab has its steps column (60%). The checklist is under the problem sheet.
+   Two columns only when the page is at least 1100px wide (the flowchart column then gets 650px or more; a finished
+   flowchart is wide, so a narrower column makes it too small). It is a container query: hiding the menu on a 1280px
+   screen, or a 1920px screen with the menu open, gives two columns. Narrower = one column. */
+.fpage{container-type:inline-size;max-width:1800px;margin:0 auto}
+.fpage > .ftabs,.fpage > .fcols,.fpage > #labnext{max-width:var(--page-w);margin-left:auto;margin-right:auto}
+.ftabs{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin:0 auto 14px}
+.ftabkey{margin-left:auto;font-size:13px;color:var(--muted);white-space:nowrap;padding-left:10px}
+.ftab{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border:1px solid var(--line);border-radius:8px;background:var(--panel);text-decoration:none;color:var(--ink);font-size:14px;cursor:pointer}
+.ftab:hover{background:var(--soft)}
+.ftab.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+.ftab .mk{font-size:12px;font-weight:700;color:var(--ok)}
+.ftab.on .mk{color:inherit}
+.ftab .flag{font-size:13px;color:var(--warn,#9a6700)}
+.ftab.on .flag{color:inherit}
+.fcols{display:grid;grid-template-columns:minmax(0,1fr);gap:16px 24px;align-items:start}
+.fleft{min-width:0;display:flex;flex-direction:column;gap:16px}
+.fright{min-width:0;display:flex;flex-direction:column;gap:16px}
+.fright > .finish{margin:0}
+#sbwb > .wb{margin-top:0}
+.sheet{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px 24px}
+.sheet .kicker{margin:0;color:var(--muted);font-size:13px;letter-spacing:.06em;text-transform:uppercase}
+.sheet h1{font-size:26px;line-height:1.25;margin:2px 0 10px;letter-spacing:-.01em}
+.sheet p{margin:10px 0}
+.sheet li{margin:4px 0}
+.sheet .tw{overflow-x:auto}
+.sheet details{margin:10px 0;padding:8px 12px;border:1px solid var(--line);border-radius:10px}
+.sheet details[open]{background:var(--bg)}
+.sheet summary{cursor:pointer;color:var(--accent);font-weight:600}
+.sheet pre{margin:12px 0}
+.when{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:2px 9px;border-radius:99px;background:var(--soft);color:var(--muted)}
+.when.inclass{background:var(--warn-soft);color:var(--ink)}
+.duesm{font-size:13px;color:var(--muted);margin-left:8px}
+.btn.jumpwb{display:none;margin:10px 0 0;width:100%;justify-content:center}
+/* the Check button, its result and the test list sit inside checklist step 2 */
+.finish .wb-tests{display:contents}
+.finish .wb-tests .tsum{flex:1 1 100%;margin:0 0 0 34px}
+.finish .wb-tests .tlist{flex:1 1 100%;margin:0 0 4px 34px;overflow-x:auto}
+.finish .wb-tests .btn.check{flex:none}
+.checklist li.y .wb-tests .tlist{display:none} /* all pass: the next thing is Save .json, not 13 ticked lines */
+@container (max-width:1099px){
+  .btn.jumpwb{display:flex}
+  /* one column: problem, then the flowchart, then the checklist (it talks about the buttons under the flowchart) */
+}
+@container (min-width:1100px){
+  .fpage > .ftabs,.fpage > .fcols,.fpage > #labnext{max-width:none}
+  .fcols{grid-template-columns:minmax(0,2fr) minmax(0,3fr)}
+}
+/* Lab Flowchart: the hand-in checklist, right under "Check my flowchart" */
+.finish{background:var(--panel);border:2px solid var(--t-line);border-radius:14px;padding:14px 18px 12px;margin:16px 0 0}
+.finish h2{font-size:17px;margin:0 0 2px}
+.finish .sub{margin:0 0 10px;color:var(--muted);font-size:14px}
+.checklist{list-style:none;margin:0;padding:0;font-size:15px}
+.checklist li{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;padding:7px 0;border-top:1px solid var(--line)}
+.checklist li:first-child{border-top:0}
+.checklist .mk{flex:none;width:24px;height:24px;border-radius:50%;display:inline-grid;place-items:center;font-size:13px;font-weight:700;border:2px solid var(--line);color:var(--muted)}
+.checklist .y .mk{background:var(--ok);border-color:var(--ok);color:#fff}
+.checklist .y .tx{color:var(--ok);font-weight:600}
+.checklist .tx{flex:1 1 200px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.ownernote{margin:0 0 10px;padding:8px 12px;border:1px solid var(--w-line,#e7c66b);background:var(--w-bg,#fff8e1);color:var(--ink);border-radius:10px;font-size:14px}
+.ownernote[hidden]{display:none}
+.finish #sbmsg{margin:6px 0 0;min-height:0}
+.finish #sbmsg:empty{display:none}
+.sb-files{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:12px 0 0;padding:12px 0 0;border-top:1px dashed var(--line);font-size:14px}
+.sb-files .lbl{flex:1 1 100%;color:var(--muted)}
+.sb-files .btn small{display:block;font-weight:400;font-size:12px;color:var(--muted);line-height:1.3}
+.sb-files .btn{text-align:left;line-height:1.25;flex-direction:column;align-items:flex-start;gap:1px}
+.sb-files .btn.restart{flex-direction:row;align-items:center;gap:6px}
+.sb-files .grow{flex:1}
 
 main{padding:40px 32px 96px;min-width:0}
 main > header,.lesson-body > .prose,.pager,.sb-page > header,.sb-page > .prose{max-width:var(--page-w);margin-left:auto;margin-right:auto}
@@ -153,8 +209,26 @@ table.t th{font-size:13px;color:var(--muted);font-weight:600}
 .wb-py > summary{cursor:pointer;padding:10px 12px;font-weight:600;font-size:14px}
 .wb-py > summary .muted{font-weight:400}
 .wb-py .py-body{padding:0 12px 12px}
+/* "Check my flowchart" is green: this is the button that checks your work (same green as Next) */
+.btn.check{display:inline-flex;align-items:center;gap:8px;background:#1f8a4c;border-color:#1f8a4c;color:#fff;font-weight:700}
+.btn.check svg{width:16px;height:16px;flex:none}
+/* "Start over" deletes your blocks: red, with a trash icon */
+.btn.restart{color:var(--bad);border-color:var(--bad);background:var(--panel)}
+.btn.restart:hover:not(:disabled){background:var(--bad-soft);color:var(--bad);border-color:var(--bad)}
+.btn.ic{display:inline-flex;align-items:center;gap:7px}
+.btn.ic svg{width:15px;height:15px;flex:none}
+.btn.check:hover:not(:disabled){background:#187a41;border-color:#187a41;color:#fff}
+@media (prefers-color-scheme: dark){.btn.check{background:#2fa564;border-color:#2fa564;color:#0b1a11}.btn.check:hover:not(:disabled){background:#38b873;border-color:#38b873;color:#0b1a11}}
+.wb-ctrl .btn{display:inline-flex;align-items:center;justify-content:center;min-height:40px;min-width:48px;padding:0 14px}
+.wb-ctrl .btn svg{width:18px;height:18px;flex:none}
+/* Back · Run/Pause · Step sit together like a video player; Reset stands apart */
+.wb-player{display:inline-flex;margin-right:8px}
+.wb-player .btn{border-radius:0;margin-left:-1px}
+.wb-player .btn:first-child{border-radius:10px 0 0 10px;margin-left:0}
+.wb-player .btn:last-child{border-radius:0 10px 10px 0}
+.wb-player .btn:focus-visible{position:relative;z-index:1}
 .speed{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);margin-left:4px}
-.speed input{width:80px;accent-color:var(--accent)}
+.speed input{width:220px;max-width:42vw;height:24px;accent-color:var(--accent);cursor:pointer}
 .wb-main{display:grid;grid-template-columns:minmax(0,1fr) 300px}
 .wb-chart{overflow-x:auto;overflow-y:hidden;min-height:260px;padding:6px;background-color:var(--chart);background-image:radial-gradient(var(--dot) 1px,transparent 1px);background-size:18px 18px}
 .wb-chart svg{display:block;margin:0 auto}
@@ -229,6 +303,11 @@ html{scrollbar-color:var(--line) transparent;accent-color:var(--accent)}
 /* dialog + add menu */
 dialog.ed{border:1px solid var(--line);border-radius:14px;padding:0;width:min(460px,calc(100vw - 32px));background:var(--panel);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.25)}
 dialog.ed::backdrop{background:rgba(15,18,24,.45)}
+dialog.notice h3{color:var(--bad);margin:0 0 8px}
+dialog#confirm h3{color:var(--ink)}
+dialog#confirm .ed-foot{justify-content:flex-end;gap:8px}
+dialog.notice #notice-body p{margin:8px 0}
+dialog.notice #notice-body code{overflow-wrap:anywhere}
 .ed-in{padding:18px 20px}
 .ed h3{margin:0 0 2px}
 .ed .help{color:var(--muted);font-size:14px;margin:0 0 14px}
@@ -280,13 +359,36 @@ dialog.ed::backdrop{background:rgba(15,18,24,.45)}
     <div class="side-head"><div><p class="brand">Flowchart Lab</p>
     <p class="brand-sub">Python foundations · Data Structures &amp; Algorithms</p></div>
     <button type="button" class="side-hide" id="sideHide" aria-label="Hide the menu" title="Hide the menu">«</button></div>
-    <a class="xlink" href="../index.html">← Roadmap</a>
+    <a class="xlink" href="../index.html">← Back to roadmap</a>
     <div id="who"></div>
     <ul class="nav" id="nav"></ul>
     <p class="side-foot">Your work is saved in this browser only, for your student ID. Use <b>Save .json</b> to keep a copy.</p>
   </aside>
   <main id="main"></main>
 </div>
+
+<dialog class="ed notice" id="notice" aria-labelledby="notice-title">
+  <form method="dialog" class="ed-form">
+    <div class="ed-in">
+      <h3 id="notice-title"></h3>
+      <div id="notice-body"></div>
+    </div>
+    <div class="ed-foot"><button class="btn primary" value="ok" autofocus>OK, I understand</button></div>
+  </form>
+</dialog>
+
+<dialog class="ed notice" id="confirm" aria-labelledby="confirm-title">
+  <form method="dialog" class="ed-form">
+    <div class="ed-in">
+      <h3 id="confirm-title"></h3>
+      <div id="confirm-body"></div>
+    </div>
+    <div class="ed-foot">
+      <button class="btn" value="cancel" autofocus>Cancel</button>
+      <button class="btn warn" value="ok" id="confirm-ok"></button>
+    </div>
+  </form>
+</dialog>
 
 <dialog class="ed" id="ed">
   <form method="dialog" class="ed-form">
@@ -1147,6 +1249,16 @@ function errText(e) { return e instanceof PyError ? `${e.kind}: ${e.message}` : 
 // ---------- workbench: chart + run controls + side panel ----------
 let wbCount = 0;
 const DELAYS = [0, 900, 520, 260, 90];
+// Icons for the Run / Step / Reset buttons (drawn in the text colour, so they follow the button).
+const _svg = (d, stroke) => `<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">${stroke ? `<path d="${d}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>` : `<path d="${d}" fill="currentColor"/>`}</svg>`;
+const ICON = {
+  play: _svg('M4 2.5v11l9-5.5z'),
+  pause: _svg('M4 2.5h3v11H4zM9 2.5h3v11H9z'),
+  step: _svg('M2.5 2.5v11l7-5.5zM11 2.5h2.5v11H11z'),
+  back: _svg('M13.5 2.5v11l-7-5.5zM5 2.5H2.5v11H5z'),
+  reset: _svg('M3 8a5 5 0 1 0 1.6-3.7M3 2.5v3h3', true),
+  trash: _svg('M2.5 4.5h11M6 4.5V3h4v1.5M4 4.5l.7 8.5h6.6l.7-8.5M6.8 7v4M9.2 7v4', true),
+};
 class Workbench {
   constructor(host, cfg) {
     this.cfg = Object.assign({ editable: false, editSig: false, python: 'show', args: [], tests: null }, cfg);
@@ -1158,9 +1270,12 @@ class Workbench {
     this.el = document.createElement('div'); this.el.className = 'wb ' + (this.wide ? 'wb-wide' : 'wb-inline');
     const status = '<div class="wb-status" aria-live="polite"></div>';
     const ctrl = `<div class="wb-ctrl" role="group" aria-label="Run controls">
-          <button type="button" class="btn primary" data-a="run">Run</button>
-          <button type="button" class="btn" data-a="step">Step</button>
-          <button type="button" class="btn" data-a="reset">Reset</button>
+          <span class="wb-player">
+            <button type="button" class="btn" data-a="back" title="Back: go back one step" aria-label="Back: go back one step" disabled>${ICON.back}</button>
+            <button type="button" class="btn primary" data-a="run" title="Run" aria-label="Run">${ICON.play}</button>
+            <button type="button" class="btn" data-a="step" title="Step: run one block" aria-label="Step: run one block">${ICON.step}</button>
+          </span>
+          <button type="button" class="btn" data-a="reset" title="Reset: start again from the top" aria-label="Reset: start again from the top">${ICON.reset}</button>
           <label class="speed">Speed <input type="range" min="1" max="5" value="3" data-a="speed" aria-label="Run speed"></label>
           ${this.wide ? status : ''}</div>`;
     const vars = '<section class="wb-vars" aria-label="Variables"><h4 class="wb-h">Variables</h4><div class="vars-body"></div></section>';
@@ -1181,10 +1296,16 @@ class Workbench {
         ${ctrl}${this.wide ? '' : status}</div>
         ${side}</div>
       ${this.wide ? '<details class="wb-py"><summary>Python code <span class="muted">· try writing it yourself first, then open this to compare</span></summary><div class="py-body"></div></details>' : ''}
-      ${this.cfg.tests ? '<div class="wb-tests"><button type="button" class="btn primary" data-a="check">Check my flowchart</button><span class="tsum"></span><ul class="tlist"></ul></div>' : ''}`;
+      ${this.cfg.tests && !this.cfg.testsHost ? '<div class="wb-tests"><button type="button" class="btn check" data-a="check"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 8.5l3.2 3.2L13 4.8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Check my flowchart</span></button><span class="tsum"></span><ul class="tlist"></ul></div>' : ''}`;
+    this.testsEl = null;
+    if (this.cfg.tests && this.cfg.testsHost) {
+      // The Check button, the result line and the test list live outside the box (the Lab page puts them inside its checklist).
+      this.testsEl = document.createElement('div'); this.testsEl.className = 'wb-tests'; this.testsEl.innerHTML = '<button type="button" class="btn check" data-a="check"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 8.5l3.2 3.2L13 4.8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Check my flowchart</span></button><span class="tsum"></span><ul class="tlist"></ul>';
+    }
     host.appendChild(this.el);
-    this.q = s => this.el.querySelector(s);
+    this.q = s => this.el.querySelector(s) || (this.testsEl ? this.testsEl.querySelector(s) : null);
     this.el.addEventListener('click', e => this.onClick(e));
+    if (this.testsEl) this.testsEl.addEventListener('click', e => this.onClick(e));
     this.el.addEventListener('keydown', e => {
       if ((e.key === 'Enter' || e.key === ' ') && e.target.closest && e.target.closest('.plus,[data-edit]') && this.el.querySelector('.wb-chart').contains(e.target)) {
         e.preventDefault(); this.onClick(e);
@@ -1192,9 +1313,12 @@ class Workbench {
     });
     // The flowchart is kept as wide as the box allows: fit it again when the box gets wider or narrower.
     if (window.ResizeObserver) {
-      let lastW = 0;
-      new ResizeObserver(() => { const w = this.q('.wb-chart').clientWidth; if (w !== lastW) { lastW = w; if (this.svgW) this.applyZoom(); } }).observe(this.q('.wb-chart'));
+      let lastW = '';
+      // (Also when the height changes: in projector mode the box has a fixed height and the flowchart has to fit it.)
+      new ResizeObserver(() => { const c = this.q('.wb-chart'), w = c.clientWidth + 'x' + (c.closest('.proj-fit') ? c.clientHeight : 0); if (w !== lastW) { lastW = w; if (this.svgW) this.applyZoom(); } }).observe(this.q('.wb-chart'));
     }
+    // Projector mode shows and hides slides: fit again whenever the window says its size may have changed.
+    window.addEventListener('resize', () => { if (this.svgW && this.el.isConnected) this.applyZoom(); });
     this.buildCall(); this.refresh();
   }
   onClick(e) {
@@ -1202,6 +1326,7 @@ class Workbench {
     if (a) {
       const act = a.dataset.a;
       if (act === 'run') this.run(); else if (act === 'step') { this.stopTimer(); this.stepCore(); this.refresh(); }
+      else if (act === 'back') this.back();
       else if (act === 'reset') this.reset(); else if (act === 'undo') this.undo(); else if (act === 'check') this.check();
       else if (act === 'zin') this.setZoom(this.zoom + 0.1); else if (act === 'zout') this.setZoom(this.zoom - 0.1);
       else if (act === 'fit') this.fit();
@@ -1242,11 +1367,11 @@ class Workbench {
   }
   stepCore() {
     if (this.state && (this.state.done || this.state.error)) return;
-    if (!this.state) { const args = this.readArgs(); if (!args) return; this.state = { gen: runProgram(this.prog, args), last: null, ctx: null }; }
+    if (!this.state) { const args = this.readArgs(); if (!args) return; this.state = { gen: runProgram(this.prog, args), last: null, ctx: null, n: 0 }; }
     try {
       const r = this.state.gen.next();
       if (r.done) this.state.done = true;
-      else { this.state.last = r.value; this.state.ctx = r.value.ctx; if (r.value.done) { this.state.done = true; this.state.result = r.value.result; } }
+      else { this.state.n++; this.state.last = r.value; this.state.ctx = r.value.ctx; if (r.value.done) { this.state.done = true; this.state.result = r.value.result; } }
     } catch (e) { this.state.error = e; if (!(e instanceof PyError)) console.error(e); }
   }
   run() {
@@ -1269,26 +1394,59 @@ class Workbench {
   isRunning() { const st = this.state; return !!st && !st.done && !st.error; }
   stopTimer() { if (this.timer) { clearInterval(this.timer); this.timer = null; } }
   reset() { this.stopTimer(); this.state = null; this.argErr = null; this.refresh(); }
+  // Go back one step. A generator cannot be rewound, but the program is the same every time:
+  // start again and run it to one step before (state.n counts the steps taken so far).
+  back() {
+    this.stopTimer();
+    const st = this.state; if (!st) return;
+    const target = st.error ? st.n : st.n - 1; // after an error, go back to the last good step
+    this.state = null;
+    for (let i = 0; i < target; i++) { this.stepCore(); if (!this.state || this.state.error || this.state.done) break; }
+    this.refresh();
+  }
   refresh() { this.note = null; this.el.classList.toggle('running', this.isRunning()); this.draw(); this.renderSide(); this.renderStatus(); this.renderButtons(); }
   // The widest zoom that still fits the box (null while the box is not on screen yet).
   maxZoom() {
     const chart = this.q('.wb-chart'); if (!chart || !this.svgW) return null;
     const cs = getComputedStyle(chart);
     const w = chart.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 4;
-    return w > 0 ? Math.min(1.6, Math.floor((w / this.svgW) * 100) / 100) : null;
+    let z = w > 0 ? Math.min(1.6, Math.floor((w / this.svgW) * 100) / 100) : null;
+    // Projector mode gives the box a fixed height: the flowchart has to fit that too (no scrolling).
+    if (z !== null && chart.closest('.proj-fit') && this.svgH) {
+      const h = chart.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - 4;
+      if (h > 0) z = Math.max(0.3, Math.min(z, Math.floor((h / this.svgH) * 100) / 100));
+    }
+    return z;
   }
   applyZoom() {
     const svg = this.q('.wb-chart svg'); if (!svg) return;
     // The flowchart is shrunk to fit the width, so the box only has to grow taller (no scrollbars).
     const maxZ = this.maxZoom();
-    this.zoom = maxZ === null ? this.userZoom : Math.max(0.3, Math.min(this.userZoom, maxZ));
+    const proj = !!svg.closest('.proj-fit');
+    // Projector mode (a lecture room, people sit far away): the diagram is never smaller than a readable size.
+    // If the whole diagram fits the box, it is shown whole. If it does not, it is shown at the readable size, as wide as the box,
+    // and the box follows the block that is running (see draw()). + / − scale this starting size.
+    let base = maxZ === null ? 1 : maxZ;
+    if (proj) {
+      const chart = svg.parentElement, cs = getComputedStyle(chart);
+      const wFit = (chart.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 4) / this.svgW;
+      const readable = 2 / (parseFloat(getComputedStyle(document.querySelector('main')).zoom) || 1); // 2x on the screen, whatever the text size
+      if (wFit > 0) base = Math.max(base, Math.min(readable, wFit, 3));
+    }
+    this.zoom = proj ? Math.round(Math.max(0.3, Math.min(3, base * (this.projMul || 1))) * 100) / 100
+      : (maxZ === null ? this.userZoom : Math.max(0.3, Math.min(this.userZoom, maxZ)));
     svg.style.width = Math.round(this.svgW * this.zoom) + 'px'; svg.style.height = Math.round(this.svgH * this.zoom) + 'px';
     const zl = this.q('.zl'); if (zl) zl.textContent = Math.round(this.zoom * 100) + '%';
     const zi = this.q('[data-a=zin]'), zo = this.q('[data-a=zout]');
-    if (zi) zi.disabled = this.zoom >= (maxZ === null ? 1.6 : maxZ) - 1e-9; if (zo) zo.disabled = this.zoom <= 0.3 + 1e-9;
+    if (zi) zi.disabled = this.zoom >= (proj ? 3 : (maxZ === null ? 1.6 : maxZ)) - 1e-9; if (zo) zo.disabled = this.zoom <= 0.3 + 1e-9;
   }
-  setZoom(z) { this.userZoom = Math.min(1.6, Math.max(0.3, Math.round(z * 10) / 10)); this.applyZoom(); }
-  fit() { this.userZoom = 1; this.applyZoom(); }
+  setZoom(z) {
+    const chart = this.q('.wb-chart');
+    // Projector mode: each + / − press changes the size by a quarter (the fitted diagram can be small, so steps of 10 points are too slow).
+    if (chart && chart.closest('.proj-fit')) { this.projMul = Math.max(0.2, Math.min(8, (this.projMul || 1) * (z > this.zoom ? 1.25 : 0.8))); this.applyZoom(); return; }
+    this.userZoom = Math.min(1.6, Math.max(0.3, Math.round(z * 10) / 10)); this.applyZoom();
+  }
+  fit() { this.userZoom = 1; this.projMul = 1; this.applyZoom(); }
   draw() {
     const st = this.state;
     const errorId = st && st.error ? st.error.blockId || null : null;
@@ -1297,7 +1455,13 @@ class Workbench {
     this.lists = r.lists; this.svgW = r.W; this.svgH = r.H;
     const chart = this.q('.wb-chart'); chart.innerHTML = r.svg; this.applyZoom();
     const act = chart.querySelector('[data-active]');
-    if (act) {
+    if (act && chart.closest('.proj-fit')) {
+      // Projector: keep the running block in the middle of the box (only the box moves, never the page).
+      const k = chart.getBoundingClientRect().height / (chart.clientHeight || 1) || 1; // screen pixels per css pixel (the page may be zoomed)
+      const a = act.getBoundingClientRect(), c = chart.getBoundingClientRect();
+      const target = chart.scrollTop + (a.top - c.top + a.height / 2) / k - chart.clientHeight / 2;
+      chart.scrollTop = Math.max(0, target);
+    } else if (act) {
       const b = act.getBoundingClientRect();
       if (b.top < 0 || b.bottom > window.innerHeight) act.scrollIntoView({ block: 'center' });
     }
@@ -1341,7 +1505,14 @@ class Workbench {
   renderButtons() {
     const st = this.state; const over = st && (st.done || st.error);
     this.q('[data-a=step]').disabled = !!over || !!this.timer;
-    this.q('[data-a=run]').textContent = this.timer ? 'Pause' : (over ? 'Run again' : (st ? 'Continue' : 'Run'));
+    this.q('[data-a=back]').disabled = !st;
+    const rb = this.q('[data-a=run]');
+    const lab = this.timer ? 'Pause' : (over ? 'Run again' : (st ? 'Continue' : 'Run'));
+    // Icon only: the name is in the tooltip and in aria-label (screen readers).
+    rb.innerHTML = this.timer ? ICON.pause : ICON.play;
+    const tip = lab + (this.timer ? '' : (over ? ': run the whole flowchart again' : (st ? ': keep running' : ': run the whole flowchart')));
+    rb.title = tip; rb.setAttribute('aria-label', tip);
+    rb.dataset.state = this.timer ? 'pause' : 'play';
     const u = this.q('[data-a=undo]'); if (u) u.disabled = !this.hist.length;
   }
   mutate(fn) {
@@ -1452,7 +1623,7 @@ const LESSONS = [
   {
     id: 'lesson-1', title: 'What is a flowchart?',
     lede: 'A flowchart is a picture of the steps a program follows. Each block becomes one line of Python.',
-    goals: ['Run a flowchart one step at a time', 'Add a Print block', 'Predict what a program prints'],
+    goals: ['Run a flowchart one step at a time', 'Predict what a program prints', 'Add a Print block'],
     blocks: [
       { type: 'text', html: `
         <p>Read a flowchart from top to bottom and follow the arrows. This lesson uses three shapes:</p>
@@ -1469,12 +1640,12 @@ const LESSONS = [
           <tr><td><span class="shape sh-for"></span></td><td>For</td><td>Repeat some blocks once for each value. (Module 2)</td><td><code>for i in range(5):</code></td></tr>
         </tbody></table></details>` },
       { type: 'example', title: 'Say hello', steps: ['Press <b>Step</b>. The yellow outline shows the block that just ran.', 'Look at the <b>Variables</b> table. It shows what is stored now.', 'Press <b>Step</b> again, then open the <b>Output</b> tab.', 'Open the <b>Python</b> tab: the same program in Python.'], program: SC([A('name', '"Mali"'), PR('"Hello,", name')]) },
+      { type: 'predict', key: 'h2', q: 'What does this program print? Work it out first, then type your answer.', program: SC([A('a', '3'), A('b', 'a + 4'), PR('a, b')]) },
       { type: 'build', key: 'h1', q: 'This program stores a name but prints nothing. Make it print <code>Hello, Mali</code>.',
         steps: ['Click the <b>+</b> on the arrow under <code>name = "Mali"</code>.', 'Choose <b>Print</b>.', 'Press <b>Check my flowchart</b>.'],
         program: SC([A('name', '"Mali"')]),
         tests: [{ out: 'Hello, Mali', need: [{ re: 'print\\(.*\\bname\\b', msg: 'print the variable name, not only the text "Mali".' }] }],
         hint: 'In the Print block, type <code>"Hello,", name</code>. A comma between two values prints them with one space between.' },
-      { type: 'predict', key: 'h2', q: 'What does this program print? Work it out first, then type your answer.', program: SC([A('a', '3'), A('b', 'a + 4'), PR('a, b')]) },
       { type: 'build', key: 'h3', q: 'Add two blocks: an Assign block <code>c = (f - 32) * 5 / 9</code>, then a Print block that prints <code>c</code>. The program should print <code>100.0</code>.',
         program: SC([A('f', '212')]),
         tests: [{ out: '100.0', need: [{ re: '\\bf\\b', msg: 'calculate c from the variable f.' }] }],
@@ -1594,11 +1765,11 @@ answer = total_price(<span class="py-n">100</span>, <span class="py-n">3</span>)
 <pre><code>result = grade(<span class="py-n">85</span>)
 <span class="py-k">if</span> result == <span class="py-s">"A"</span>:  PASS   <span class="py-k">else</span>:  FAIL</code></pre></details>` },
       { type: 'example', title: 'Body Mass Index', steps: ['Type other values next to <b>Call</b> and press <b>Run</b>.', 'Note: <code>**</code> runs before <code>/</code>, so this is weight ÷ (height²).'], program: fn('bmi', ['weight', 'height'], [R('weight / height ** 2')]), args: ['60', '1.75'] },
+      { type: 'predict', key: 'p1', q: 'Careful: what does <code>half(7)</code> <b>return</b>? (Not what it prints.)', program: fn('half', ['n'], [PR('n / 2'), R('n // 2')]), args: ['7'] },
       { type: 'build', key: 'b1', q: 'This function <b>prints</b> the answer instead of returning it. Press <b>Check my flowchart</b> to see what the test gets. Then fix it.',
         program: fn('double', ['n'], [A('result', 'n * 2'), PR('result')]), args: ['3'],
         tests: [{ args: ['3'], expect: '6' }, { args: ['0'], expect: '0' }, { args: ['-4'], expect: '-8' }],
         hint: 'Add a Return block after the Print block. You can keep the Print block or delete it.' },
-      { type: 'predict', key: 'p1', q: 'Careful: what does <code>half(7)</code> <b>return</b>? (Not what it prints.)', program: fn('half', ['n'], [PR('n / 2'), R('n // 2')]), args: ['7'] },
       { type: 'build', key: 'b2', q: '<code>is_divisible(a, b)</code> should return <code>True</code> when a can be divided by b with nothing left over, and <code>False</code> when it cannot. Use <code>%</code>.',
         program: fn('is_divisible', ['a', 'b'], [R('???')]), args: ['12', '4'],
         tests: [{ args: ['12', '4'], expect: 'True' }, { args: ['13', '4'], expect: 'False' }, { args: ['0', '5'], expect: 'True' }, { args: ['7', '7'], expect: 'True' }, { args: ['10', '3'], expect: 'False' }],
@@ -1796,7 +1967,7 @@ function renderLesson(main, L, idx) {
     }
     if (b.type === 'build') {
       const c = card(isSolved ? '✓ Solved' : 'Your turn · build', isSolved ? 'solved' : '', `<p>${b.q}</p>${doList(b.steps)}<div class="host"></div>
-        <div class="under"><button type="button" class="btn ghost" data-restart>Start over</button></div>${b.hint ? `<details><summary>Hint</summary><p>${b.hint}</p></details>` : ''}`, 'turn' + (isSolved ? ' solved' : ''));
+        <div class="under"><button type="button" class="btn restart ic" data-restart>${ICON.trash}<span>Start over</span></button></div>${b.hint ? `<details><summary>Hint</summary><p>${b.hint}</p></details>` : ''}`, 'turn' + (isSolved ? ' solved' : ''));
       body.appendChild(c);
       const saved = store.get('ex:' + key);
       const wb = new Workbench(c.querySelector('.host'), {
@@ -1804,19 +1975,89 @@ function renderLesson(main, L, idx) {
         onChange: p => store.set('ex:' + key, stripIds(p)),
         onPass: () => { markSolved(key); markCardSolved(c, L); },
       });
-      c.querySelector('[data-restart]').addEventListener('click', () => wb.setProgram(b.program));
+      c.querySelector('[data-restart]').addEventListener('click', async () => { if (await askConfirm('Start over?', '<p>Your flowchart in this box will be replaced by the first one. You can press <b>Undo</b> to get it back.</p>', 'Yes, start over')) wb.setProgram(b.program); });
     }
   }
 }
+// Ask before something is thrown away (Start over / New). Resolves true only for the red button; Cancel and Esc give false.
+function askConfirm(title, html, okText) {
+  const d = $('#confirm'), ok = $('#confirm-ok'), cancel = d.querySelector('button[value=cancel]');
+  $('#confirm-title').textContent = title; $('#confirm-body').innerHTML = html; ok.textContent = okText;
+  return new Promise(res => {
+    let done = false;
+    const end = v => { if (done) return; done = true; ok.removeEventListener('click', yes); cancel.removeEventListener('click', no); d.removeEventListener('close', no); res(v); };
+    const yes = () => end(true), no = () => end(false); // answer at the click, not when the browser fires "close" (Esc also closes = no)
+    ok.addEventListener('click', yes); cancel.addEventListener('click', no); d.addEventListener('close', no);
+    if (typeof d.showModal === 'function') d.showModal(); else d.setAttribute('open', '');
+  });
+}
+// A pop-up the student has to answer (the OK button). Used when a .json file cannot be opened.
+function showNotice(title, html) {
+  const d = $('#notice');
+  $('#notice-title').textContent = title; $('#notice-body').innerHTML = html;
+  if (typeof d.showModal === 'function') d.showModal(); else d.setAttribute('open', '');
+}
+// The student ID in a saved .json: "owner" is who made the flowchart first. It travels with the code: when a student opens
+// someone else's file and saves again, the new file still says the first owner ("savedBy" is the one who saved it now).
+// "sig" is a small checksum of the owner and the blocks, so changing the ID by hand in a text editor can be seen.
+// (This is a deterrent. The code is open, so a determined person can still fake a file.)
+const META_KEYS = ['format', 'owner', 'savedBy', 'savedAt', 'edited', 'sig'];
+function jsonSig(owner, prog) {
+  const body = {}; Object.keys(prog).forEach(k => { if (!META_KEYS.includes(k)) body[k] = prog[k]; });
+  const str = 'flowchart-lab|' + owner + '|' + JSON.stringify(body);
+  let h = 0x811c9dc5; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+  return h.toString(16).padStart(8, '0');
+}
+// ownerRec = { id, edited } of the flowchart in the page now, or null (made here: the owner is the current student).
+function makeJsonData(prog, ownerRec) {
+  const body = stripIds(prog), owner = (ownerRec && ownerRec.id) || Site.sid();
+  const data = Object.assign({ format: 'flowchart-lab/1', owner, savedBy: Site.sid(), savedAt: new Date().toISOString() }, ownerRec && ownerRec.edited ? { edited: true } : {}, body);
+  data.sig = jsonSig(owner, data);
+  return data;
+}
+// Open a saved .json flowchart in a Workbench. Tells the student with a pop-up if the file does not work.
+// expect = { name, params } (the lab problem's function): a file for another problem is not opened.
+// own = { set(rec), refresh() } keeps who made the flowchart (see above).
+function openJsonFile(file, wb, msg, expect, own) {
+  const bad = (title, html) => { msg('Could not open ' + file.name + '.'); showNotice(title, html); };
+  const rd = new FileReader();
+  rd.onerror = () => bad('This file could not be read', `<p>Your browser could not read <code>${esc(file.name)}</code>. Try to save it again and open the new file.</p>`);
+  rd.onload = () => {
+    let q;
+    try { q = JSON.parse(rd.result); } catch (err) {
+      return bad('This is not a flowchart file', `<p><code>${esc(file.name)}</code> is not a file saved with <b>Save .json</b> on this website. It may be a picture, a Python file, or a damaged file.</p><p>Open the <code>.json</code> file you saved from this flowchart page.</p>`);
+    }
+    if (!q || typeof q !== 'object') return bad('This is not a flowchart file', `<p><code>${esc(file.name)}</code> is not a flowchart from this website.</p>`);
+    const meta = { owner: typeof q.owner === 'string' ? q.owner : '', edited: !!q.edited, sig: q.sig };
+    const sigOk = !meta.owner || meta.sig === jsonSig(meta.owner, q); // an old file has no owner: nothing to check
+    META_KEYS.forEach(k => { delete q[k]; });
+    if (!validProgram(q)) return bad('This is not a flowchart file', `<p><code>${esc(file.name)}</code> is a <code>.json</code> file, but it is not a flowchart from this website (or it is damaged).</p><p>Open the file you saved with <b>Save .json</b>.</p>`);
+    if (expect && (q.name !== expect.name || (q.params || []).join(',') !== expect.params.join(','))) {
+      const sigOf = o => `${o.name}(${(o.params || []).join(', ')})`;
+      return bad('This flowchart is for another problem', `<p>This problem needs <code>${esc(sigOf(expect))}</code>, but <code>${esc(file.name)}</code> is a flowchart for <code>${esc(sigOf(q))}</code>.</p><p>Your flowchart on this page was <b>not</b> changed. Open the file for this problem.</p>`);
+    }
+    try { wb.setProgram(q); }
+    catch (err) { try { wb.undo(); } catch (e2) { /* keep what is there */ } return bad('This flowchart could not be opened', `<p>Something in <code>${esc(file.name)}</code> does not work (${esc(err.message)}). Your flowchart on this page was not changed.</p>`); }
+    const edited = meta.edited || !sigOk;
+    if (own) { own.set(meta.owner ? { id: meta.owner, edited } : null); own.refresh(); }
+    msg('Opened ' + file.name);
+    const mine = meta.owner === Site.sid();
+    if (meta.owner && !mine && !Site.isTeacher()) showNotice('This flowchart was made by another student', `<p><code>${esc(file.name)}</code> was saved by student <b>${esc(meta.owner)}</b>.</p><p>It is open now, but every file you save from it will still say <b>${esc(meta.owner)}</b>. Your TA can see this.</p>${edited ? '<p>The file was also <b>changed outside this website</b>.</p>' : ''}`);
+    else if (edited && !Site.isTeacher()) showNotice('This file was changed outside the website', `<p><code>${esc(file.name)}</code> was edited in another program after it was saved. It is open now, and your TA can see that it was changed.</p>`);
+  };
+  rd.readAsText(file);
+}
 const DEFAULT_SANDBOX = fn('my_function', ['x'], [R('x')]);
-// Lab Flowchart: the first sentence and the Call / Returns table of a problem, with the whole problem folded under it.
-function labBrief(p, num) {
-  const t = document.createElement('div'); t.innerHTML = p.html;
-  const first = t.querySelector('p');
-  const calls = [...t.querySelectorAll('table')].find(x => /^\s*Call/.test((x.querySelector('th') || {}).textContent || ''));
-  if (!first) return `<details class="lab-problem" open><summary>Problem ${num} — ${esc(p.title)}</summary>${p.html}</details>`;
-  return `<div class="lab-brief">${first.outerHTML}${calls ? `<div class="tw">${calls.outerHTML}</div>` : ''}
-    <details class="lab-problem"><summary>Read the whole problem (from the lab sheet)</summary>${p.html}</details></div>`;
+// Lab Flowchart: chips on top, like the Python Lab (All problems · 1 · 2 …). ✓ = flowchart done (tests pass + .json saved).
+function labTabs(labId, nums, lab, current, isDone) {
+  const inClass = n => /class/i.test(((lab.problems.find(x => x.num === n)) || {}).when || '');
+  const chips = [`<a class="ftab" href="#lab/${labId}">All problems</a>`];
+  for (const n of nums) {
+    const q = lab.problems.find(x => x.num === n) || {};
+    chips.push(`<a class="ftab${n === current ? ' on' : ''}" href="#lab/${labId}/p${n}">${inClass(n) ? '<span class="flag" title="Do this one in class">⚑</span>' : ''}${n} · ${esc(q.fn || q.title || '')}${isDone(n) ? '<span class="mk">✓</span>' : ''}</a>`);
+  }
+  if (nums.some(inClass)) chips.push('<span class="ftabkey">⚑ = do in class</span>');
+  return `<nav class="ftabs" aria-label="Problems">${chips.join('')}</nav>`;
 }
 function renderSandbox(main, h = 'sandbox') {
   // #sandbox/new/<name>/<p1,p2> comes from the "Draw it first?" button in Python Lab:
@@ -1835,17 +2076,17 @@ function renderSandbox(main, h = 'sandbox') {
   const prog = validProgram(saved) ? saved : DEFAULT_SANDBOX;
   const savedArgs = store.get('sandbox-args');
   main.innerHTML = `<div class="sb-page"><header><p class="kicker">Sandbox</p><h1>Draw your own flowchart</h1>
-    <p class="lede">Use the Sandbox for your lab problems. Draw, run with your own examples, then export a picture to submit.</p></header>
+    <p class="lede">Use the Sandbox for your lab problems. Draw, run with your own examples, then save your flowchart as a .json file.</p></header>
     <div class="prose"><ol>
       <li>Click the blue <b>def … :</b> block to set the function name and parameters, the same as in the lab.</li>
       <li>Click a <b>+</b> on an arrow to add a block. Click a block to change or delete it.</li>
-      <li>Type values next to <b>Call</b> and press <b>Run</b> or <b>Step</b>. Try every example from the lab sheet.</li>
-      <li>Press <b>Export PNG</b> to save a picture with your student ID on it.</li>
+      <li>Type values next to <b>Call</b> and press <b>Run</b> or <b>Step</b>. Try every example in the lab problem.</li>
+      <li>Press <b>Save .json</b> to keep your flowchart. Open it again later and run it for your TA. <b>Export PNG</b> (a picture) is optional.</li>
     </ol></div>
     <div class="sb-tools">
-      <button type="button" class="btn primary" id="png">Export PNG</button>
-      <button type="button" class="btn" id="savej">Save .json</button>
+      <button type="button" class="btn primary" id="savej">Save .json</button>
       <label class="btn">Open .json<input type="file" id="openj" accept=".json,application/json" hidden></label>
+      <button type="button" class="btn" id="png">Export PNG (optional)</button>
       <span class="grow"></span>
       <button type="button" class="btn warn" id="newp">New</button>
     </div>
@@ -1869,23 +2110,16 @@ function renderSandbox(main, h = 'sandbox') {
     catch (e) { msg('Could not export the picture: ' + e.message); }
   });
   $('#savej').addEventListener('click', () => {
-    const data = Object.assign({ format: 'flowchart-lab/1' }, stripIds(wb.prog));
+    const data = makeJsonData(wb.prog, store.get('sandbox-owner'));
     download(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }), `${wb.prog.name}.json`); msg('Saved ' + wb.prog.name + '.json');
   });
   $('#openj').addEventListener('change', e => {
     const f = e.target.files && e.target.files[0]; if (!f) return;
-    const rd = new FileReader();
-    rd.onload = () => {
-      try { const p = JSON.parse(rd.result); delete p.format; if (!validProgram(p)) throw new Error('this is not a Flowchart Lab file'); wb.setProgram(p); msg('Opened ' + f.name); }
-      catch (err) { msg('Could not open the file: ' + err.message); }
-      e.target.value = '';
-    };
-    rd.readAsText(f);
+    openJsonFile(f, wb, msg, null, { set: r => store.set('sandbox-owner', r), refresh() {} }); e.target.value = '';
   });
-  let armed = false;
-  $('#newp').addEventListener('click', () => {
-    if (!armed) { armed = true; $('#newp').textContent = 'Click again to clear'; setTimeout(() => { armed = false; $('#newp').textContent = 'New'; }, 3000); return; }
-    armed = false; $('#newp').textContent = 'New'; wb.setProgram(DEFAULT_SANDBOX); msg('Started a new flowchart. Use Undo if you did not mean it.');
+  $('#newp').addEventListener('click', async () => {
+    if (!(await askConfirm('Start a new flowchart?', '<p>Your flowchart in the Sandbox will be cleared. If you want to keep it, press <b>Cancel</b> and use <b>Save .json</b> first.</p><p>If you do clear it, <b>Undo</b> brings it back.</p>', 'Yes, clear it'))) return;
+    wb.setProgram(DEFAULT_SANDBOX); store.set('sandbox-owner', null); msg('Started a new flowchart. Use Undo if you did not mean it.');
   });
 }
 // ---------- Lab Flowchart: draw lab problems, checked with the lab's test cases ----------
@@ -1898,9 +2132,9 @@ function renderLabFlow(main, labId, num) {
   if (!nums.includes(num)) { renderLabFlowList(main, step, lab, nums); return; }
   const p = lab.problems.find(x => x.num === num);
   const flow = () => Site.get('flow', labId) || {};
-  const mark = (patch) => { const f = flow(); f[num] = Object.assign({ pass: false, png: false }, f[num], patch); Site.set('flow', labId, f); };
+  const mark = (patch) => { const f = flow(); f[num] = Object.assign({ pass: false, json: false }, f[num], patch); Site.set('flow', labId, f); };
   const st = () => flow()[num] || {};
-  const isDone = n => { const f = flow()[n] || {}; return !!(f.pass && f.png); };
+  const isDone = n => { const f = flow()[n] || {}; return !!(f.pass && (f.json || f.png)); };
   const sig = `${p.fn}(${p.params.join(', ')})`;
   const start = fn(p.fn, p.params, []);
   const saved = Site.get('fcode', labId + ':' + num);
@@ -1909,32 +2143,62 @@ function renderLabFlow(main, labId, num) {
   // The green Next button goes to the next problem. Only the last problem's button goes on to the next step.
   const nextNum = at < nums.length - 1 ? nums[at + 1] : null;
   const back = at > 0 ? { href: `#lab/${labId}/p${nums[at - 1]}`, title: `Problem ${nums[at - 1]}` } : { href: `#lab/${labId}`, title: 'All problems' };
-  main.innerHTML = `<div class="sb-page"><a class="backlink" href="#lab/${labId}">← All problems</a><header><p class="kicker">Module ${step.module} · ${Site.labNo(labId)} · Flowchart · Problem ${num}</p>
-      <h1>Problem ${num}: ${esc(p.title)}</h1>
-      <p class="lede">Draw <code>${esc(sig)}</code>, then press <b>Check my flowchart</b>. It only needs the right answers.</p></header>
-    ${labBrief(p, num)}
-    <div class="sb-tools">
-      <button type="button" class="btn primary" id="png">Save PNG</button>
-      <button type="button" class="btn" id="savej">Save .json</button>
-      <label class="btn">Open .json<input type="file" id="openj" accept=".json,application/json" hidden></label>
-      <span class="grow"></span>
-      <button type="button" class="btn warn" id="newp">Start over</button>
+  const inClass = /class/i.test(p.when || '');
+  main.innerHTML = `<div class="fpage">${labTabs(labId, nums, lab, num, isDone)}
+    <div class="fcols">
+    <div class="fleft">
+    <article class="sheet"><p class="kicker">Flowchart · Problem ${num} of ${nums.length}</p><h1>${esc(p.title)}</h1>
+      ${p.when ? `<span class="when${inClass ? ' inclass' : ''}">${esc(p.when)}</span>` : ''}<span class="duesm">${Site.starsText(p.stars)} · due ${esc(p.due)}</span>
+      <p>Draw <code>${esc(sig)}</code> in the flowchart box, then press <b>Check my flowchart</b>. It only needs the right answers.</p>
+      <button type="button" class="btn jumpwb" id="jumpwb">↓ Go to the flowchart</button>
+      ${p.html}</article>
     </div>
-    <p class="muted" id="sbmsg" aria-live="polite"></p>
-    <ul class="checklist" id="chk" aria-label="To finish this problem"></ul>
-    <div id="sbwb"></div>
+    <div class="fright"><div id="sbwb"></div>
+    <section class="finish" aria-labelledby="finh">
+      <h2 id="finh">Checklist: before you hand in</h2>
+      <p class="sub">This problem is done when all 3 are ticked.</p>
+      <p class="ownernote" id="ownernote" role="status" hidden></p>
+      <ol class="checklist" id="chk"></ol>
+      <p class="muted" id="sbmsg" aria-live="polite"></p>
+      <div class="sb-files">
+        <span class="lbl">Not finished? Your work stays in this browser. Use <b>Save .json</b> (step 3) to keep a copy, or to open it on another computer.</span>
+        <label class="btn">Open .json<small>open a file you saved</small><input type="file" id="openj" accept=".json,application/json" hidden></label>
+        <button type="button" class="btn" id="png">Save PNG<small>a picture, optional</small></button>
+        <span class="grow"></span>
+        <button type="button" class="btn restart ic" id="newp">${ICON.trash}<span>Start over</span></button>
+      </div>
+    </section>
+    </div>
+    </div>
     <div id="labnext"></div></div>`;
   const msg = t => { $('#sbmsg').textContent = t; };
+  // Save .json sits in line 3 of the checklist (paint() puts it back each time it draws the list).
+  const savej = Object.assign(document.createElement('button'), { type: 'button', className: 'btn', id: 'savej', textContent: 'Save .json' });
+  const png = $('#png'); // the optional picture: always in the row at the bottom
+  $('#jumpwb').addEventListener('click', () => $('#sbwb').scrollIntoView({ block: 'start' }));
+  const callTable = [...main.querySelectorAll('.sheet table')].find(x => /^\s*Call/.test((x.querySelector('th') || {}).textContent || ''));
+  const shown = callTable ? [...callTable.querySelectorAll('tr')].filter(r => r.querySelector('td')).length : 0; // examples in the Call / Returns table
   let wb = null;
   const sigOk = () => !!wb && wb.prog.name === p.fn && wb.prog.params.join(',') === p.params.join(',');
   function paint() {
     const s = st(), ok = sigOk();
-    const li = (y, t) => `<li class="${y ? 'y' : 'n'}">${y ? '✓' : '○'} ${t}</li>`;
-    $('#chk').innerHTML = `<li class="h">To finish:</li>`
-      + li(ok, ok ? `<code>${esc(sig)}</code>` : `Set the blue <b>def</b> block to <code>${esc(sig)}</code>`)
-      + li(!!s.pass, s.pass ? `All ${tests.length} tests pass` : `<b>Check my flowchart</b>: ${tests.length} tests pass`)
-      + li(!!s.png, s.png ? `PNG saved` : `<b>Save PNG</b> and submit it`);
+    const li = (y, n, t, extra = '') => `<li class="${y ? 'y' : 'n'}"><span class="mk" aria-hidden="true">${y ? '✓' : n}</span><span class="tx"><span class="sr">${y ? 'Done: ' : 'To do: '}</span>${t}</span>${extra}</li>`;
+    // The Save .json button lives in its own line of the checklist, so it is never lost when the list is drawn again.
+    $('#chk').innerHTML = li(ok, 1, ok ? `The blue <b>def</b> block is <code>${esc(sig)}</code>` : `Set the blue <b>def</b> block to <code>${esc(sig)}</code>`)
+      + li(!!s.pass, 2, s.pass ? `All ${tests.length} tests pass` : `Press <b>Check my flowchart</b>. All ${tests.length} tests must pass${shown && shown < tests.length ? `: the ${shown} examples in the problem + ${tests.length - shown} more` : ''}.`)
+      + li(!!s.json, 3, s.json ? `Saved as a .json file. Your TA will ask you to open it and run it live.` : `Save your flowchart as a <b>.json</b> file. Your TA will ask you to open it and run it live.`);
+    $('#chk > li:nth-child(2)').appendChild(wb.testsEl); // Check button + result + test list: the same element each time, so its click handler stays
+    $('#chk > li:last-child').appendChild(savej); // the same button each time, so its click handler stays
+    savej.textContent = s.json ? 'Save .json again' : 'Save .json';
+    // Save .json is the main button only when it is the next thing to do (after all tests pass).
+    savej.classList.toggle('primary', !!s.pass && !s.json);
+    // Whose flowchart is this? (A file from another student keeps their ID, also in the files saved from it.)
+    const own = Site.get('fowner', labId + ':' + num), on = $('#ownernote');
+    const foreign = !!own && own.id !== Site.sid();
+    on.hidden = !(foreign || (own && own.edited));
+    on.innerHTML = foreign ? `⚠ This flowchart was made by student <b>${esc(own.id)}</b>, not you. Files you save from it still say <b>${esc(own.id)}</b>.${own.edited ? ' The file was also changed outside the website.' : ''}` : (own && own.edited ? '⚠ The file this flowchart came from was changed outside the website.' : '');
     const done = nums.filter(isDone).length;
+    const tabs = main.querySelector('.ftabs'); if (tabs) tabs.outerHTML = labTabs(labId, nums, lab, num, isDone); // the ✓ on the chips
     const why = done < nums.length ? `${done} of ${nums.length} flowcharts done. You can start the Python now, and come back later.` : `All ${nums.length} flowcharts done.`;
     $('#labnext').innerHTML = nextNum
       ? `<nav class="site-next">${Site.backBtn(back)}<span class="why">${done} of ${nums.length} flowcharts done.</span><a class="site-go" href="#lab/${labId}/p${nextNum}">Next: Problem ${nextNum} →</a></nav>`
@@ -1942,37 +2206,31 @@ function renderLabFlow(main, labId, num) {
     renderNav();
   }
   wb = new Workbench($('#sbwb'), {
-    program: validProgram(saved) ? saved : start, args: [], editable: true, editSig: true, python: 'hide', layout: 'wide', tests,
-    onChange: prog => { Site.set('fcode', labId + ':' + num, stripIds(prog)); if (st().pass || st().png) mark({ pass: false, png: false }); paint(); },
+    program: validProgram(saved) ? saved : start, args: [], editable: true, editSig: true, python: 'hide', layout: 'wide', tests, testsHost: true,
+    onChange: prog => { Site.set('fcode', labId + ':' + num, stripIds(prog)); if (st().pass || st().json) mark({ pass: false, json: false }); paint(); },
     onCheck: all => {
       if (!sigOk()) { mark({ pass: false }); msg(`The tests call ${sig}. Change the name and parameters in the def block first.`); }
-      else { mark({ pass: all }); msg(all ? 'All tests pass. Now press Save PNG.' : ''); }
+      else { mark({ pass: all }); msg(all ? 'All tests pass. Now press Save .json.' : ''); }
       paint();
     },
   });
-  $('#png').addEventListener('click', async () => {
-    if (!st().pass) { msg('Make all tests pass first (Check my flowchart). Then save the picture.'); return; }
-    try { await wb.exportPNG(`p${num}_${Site.sid()}.png`, wb.pngHeader(`${Site.labNo(labId)} · Problem ${num} · Student ID: ${Site.sid()}`)); mark({ png: true }); msg('Picture saved to your Downloads folder.'); paint(); }
+  png.addEventListener('click', async () => {
+    try { await wb.exportPNG(`p${num}_${Site.sid()}.png`, wb.pngHeader(`${Site.labNo(labId)} · Problem ${num} · Student ID: ${Site.sid()}${(() => { const o = Site.get('fowner', labId + ':' + num); return o && o.id !== Site.sid() ? ' · made by ' + o.id : ''; })()}`)); mark({ png: true }); msg('Picture saved to your Downloads folder.'); }
     catch (e) { msg('Could not save the picture: ' + e.message); }
   });
-  $('#savej').addEventListener('click', () => {
-    const data = Object.assign({ format: 'flowchart-lab/1' }, stripIds(wb.prog));
-    download(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }), `p${num}_${Site.sid()}.json`); msg('Saved the .json file.');
+  savej.addEventListener('click', () => {
+    const data = makeJsonData(wb.prog, Site.get('fowner', labId + ':' + num));
+    download(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }), `p${num}_${Site.sid()}.json`);
+    if (st().pass) { mark({ json: true }); msg('Saved the .json file. Your TA will ask you to open it and run it live.'); paint(); }
+    else msg('Saved the .json file. It counts as done after all tests pass (press Check my flowchart).');
   });
   $('#openj').addEventListener('change', e => {
     const f = e.target.files && e.target.files[0]; if (!f) return;
-    const rd = new FileReader();
-    rd.onload = () => {
-      try { const q = JSON.parse(rd.result); delete q.format; if (!validProgram(q)) throw new Error('this is not a Flowchart Lab file'); wb.setProgram(q); msg('Opened ' + f.name); }
-      catch (err) { msg('Could not open the file: ' + err.message); }
-      e.target.value = '';
-    };
-    rd.readAsText(f);
+    openJsonFile(f, wb, msg, { name: p.fn, params: p.params }, { set: r => Site.set('fowner', labId + ':' + num, r), refresh: paint }); e.target.value = '';
   });
-  let armed = false;
-  $('#newp').addEventListener('click', () => {
-    if (!armed) { armed = true; $('#newp').textContent = 'Click again to clear'; setTimeout(() => { armed = false; $('#newp').textContent = 'Start over'; }, 3000); return; }
-    armed = false; $('#newp').textContent = 'Start over'; wb.setProgram(start); msg('Started again. Use Undo if you did not mean it.');
+  $('#newp').addEventListener('click', async () => {
+    if (!(await askConfirm('Start over?', '<p>Your flowchart for this problem will be cleared, and the tests you passed will need to be checked again.</p><p>To keep a copy first, press <b>Cancel</b> and use <b>Save .json</b>. <b>Undo</b> also brings it back.</p>', 'Yes, start over'))) return;
+    wb.setProgram(start); Site.set('fowner', labId + ':' + num, null); paint(); msg('Started again. Use Undo if you did not mean it.');
   });
   window.__sandbox = wb;
   paint();
@@ -1983,13 +2241,13 @@ function renderLabFlowList(main, step, lab, nums) {
   const rows = nums.map(n => {
     const p = lab.problems.find(x => x.num === n) || { title: '?', fn: '?', params: [] };
     const r = f[n] || {};
-    const status = r.pass && r.png ? { cls: 'ok', text: '✓ Done' } : r.pass ? { cls: 'part', text: 'Save the PNG' } : Site.get('fcode', step.lab + ':' + n) ? { cls: 'part', text: 'Started' } : { cls: '', text: 'Not started' };
+    const status = r.pass && (r.json || r.png) ? { cls: 'ok', text: '✓ Done' } : r.pass ? { cls: 'part', text: 'Save the .json' } : Site.get('fcode', step.lab + ':' + n) ? { cls: 'part', text: 'Started' } : { cls: '', text: 'Not started' };
     return { href: `#lab/${step.lab}/p${n}`, num: n, title: p.title, sub: `<code>${esc(p.fn)}(${esc(p.params.join(', '))})</code> · ${esc(p.when || '')}`, status };
   });
   const done = Site.flowCount(step);
   main.innerHTML = `<div class="sb-page"><header><p class="kicker">Module ${step.module} · ${Site.labNo(step.lab)} · Flowchart</p>
       <h1>${Site.labNo(step.lab)} flowcharts</h1>
-      <p class="lede">Draw a flowchart for each problem. A problem is done when your flowchart gives the right answer for every test, and you save the picture (PNG) for your TA.</p></header>
+      <p class="lede">Draw a flowchart for each problem. A problem is done when your flowchart gives the right answer for every test, and you save the file (.json). Your TA will ask you to open it and run it live.</p></header>
     ${Site.problemList(rows)}
     <nav class="site-next"><span class="why">${done < nums.length ? `${done} of ${nums.length} flowcharts done. You can start the Python now, and come back later.` : `All ${nums.length} flowcharts done.`}</span>${Site.backBtn(Site.prevStep(step))}<a class="site-go" href="#lab/${step.lab}/p${nums[0]}">Start ${nums[0]}. ${esc((lab.problems.find(x => x.num === nums[0]) || { title: '' }).title)} →</a></nav></div>`;
 }

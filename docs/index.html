@@ -141,9 +141,9 @@ a.step:hover{border-color:var(--accent)}
 </header>
 <div id="app"></div>
 
-<script src="site-config.js?v=20261214c"></script>
-<script src="lab-data.js?v=20261214c"></script>
-<script src="site.js?v=20261214c"></script>
+<script src="site-config.js?v=20261214d"></script>
+<script src="lab-data.js?v=20261214d"></script>
+<script src="site.js?v=20261214d"></script>
 <script>
 "use strict";
 const $ = (s) => document.querySelector(s);
@@ -201,7 +201,7 @@ function stepCard(st, moduleOpen, isNow) {
   } else if (st.kind === "flow") {
     k = Site.labNo(st.lab) + " · Flowchart";
     const ps = Site.flowProblems(st);
-    nm = `Problems ${Site.flowNeeded(st).join(" & ")}`;
+    nm = `Problems ${Site.flowNeeded(st).map((n) => Site.flowNo(st, n)).join(" & ")}`;
     const need = Site.flowNeeded(st);
     if (ready) { const n = Site.flowCount(st); done = n === need.length; status = done ? "✓ Done" : `${n} of ${need.length} done`; }
   } else {

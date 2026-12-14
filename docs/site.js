@@ -80,6 +80,9 @@
     return labNo(st.lab) + (st.kind === "flow" ? " · Flowchart" : " · Python");
   }
   function flowProblems(st) { return st.problems || [1, 2]; }
+  // The number a flowchart problem shows in Lab Flowchart: its place in the list (1, 2, 3 ...),
+  // not its Python Lab number (Lab 02 problem 7 shows as flowchart 3). Saved work keeps the real number.
+  function flowNo(st, n) { const i = flowProblems(st).indexOf(n); return i < 0 ? n : i + 1; }
   function inClass(lab) { return (LABS[lab] ? LABS[lab].problems : []).filter((p) => /class/i.test(p.when)).map((p) => p.num); }
   // A problem whose heading says *(skip …)* stays on the site, greyed out, and is not counted.
   function skipped(lab, n) { const p = (LABS[lab] ? LABS[lab].problems : []).find((x) => x.num === n); return !!p && /skip/i.test(p.when || ""); }
@@ -752,7 +755,7 @@ html[data-goals="text"] .site-goals li:not(.h)::before{content:counter(g) ".";di
             key = "lab:" + (labId || runs.length) + (flow ? ":flow" : ":py"); kicker = labNo(labId) + " · " + (flow ? "Flowchart" : "Python");
             // The second line of the Roadmap card: "Problems 1–2" or the name of the lab.
             const span = li.querySelectorAll("a > span")[1], stp = STEPS.find((x) => x.kind === (flow ? "flow" : "python") && x.lab === labId);
-            if (span && stp && exists(stp)) span.textContent = flow ? "Problems " + flowNeeded(stp).join(" & ") : ((LABS[labId] && LABS[labId].title) || span.textContent).replace(/^Lab \d+\s*[—–-]\s*/, "");
+            if (span && stp && exists(stp)) span.textContent = flow ? "Problems " + flowNeeded(stp).map((n) => flowNo(stp, n)).join(" & ") : ((LABS[labId] && LABS[labId].title) || span.textContent).replace(/^Lab \d+\s*[—–-]\s*/, "");
           }
           const lastRun = runs[runs.length - 1];
           if (lastRun && lastRun.key === key) lastRun.items.push(li); else runs.push({ key, kicker, items: [li] });
@@ -1063,7 +1066,7 @@ html[data-goals="text"] .site-goals li:not(.h)::before{content:counter(g) ".";di
 
   window.Site = {
     ROOT, CFG, LABS, STEPS, sid, setSid, validSid, isTeacher, TEACHER, signOut, clearMyWork, ask, requireSid, get, set,
-    moduleOf, isOpen, exists, same, find, url, label, labNo, lessonNum, guideNum, guideTitle, inClass, skipped, flowNeeded, flowProblems,
+    moduleOf, isOpen, exists, same, find, url, label, labNo, lessonNum, guideNum, guideTitle, inClass, skipped, flowNeeded, flowNo, flowProblems,
     lessonDone, guideDone, flowDone, flowCount, pyResults, pyPassed, stepDone, current, dueDate, pyStatus,
     nextBar, backBtn, prevStep, sideNav, initSide, lockedPage, whoHtml, injectCss, problemList, starsText,
     goals, progress, setProgress, foldNav, nowModule, howTo, hlPy, errorTip,

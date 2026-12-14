@@ -202,11 +202,12 @@ function stepCard(st, moduleOpen, isNow) {
     k = Site.labNo(st.lab) + " · Flowchart";
     const ps = Site.flowProblems(st);
     nm = `Problems ${ps.join("–")}`;
-    if (ready) { const n = Site.flowCount(st); done = n === ps.length; status = done ? "✓ Done" : `${n} of ${ps.length} done`; }
+    const need = Site.flowNeeded(st);
+    if (ready) { const n = Site.flowCount(st); done = n === need.length; status = done ? "✓ Done" : `${n} of ${need.length} done`; }
   } else {
     k = Site.labNo(st.lab) + " · Python";
     if (ready) {
-      const lab = Site.LABS[st.lab]; const all = lab.problems.map((p) => p.num); const ic = Site.inClass(st.lab);
+      const lab = Site.LABS[st.lab]; const all = lab.problems.map((p) => p.num).filter((n) => !Site.skipped(st.lab, n)); const ic = Site.inClass(st.lab);
       nm = lab.title.replace(/^Lab \d+\s*[—–-]\s*/, "");
       const a = Site.pyPassed(st.lab, ic), b = Site.pyPassed(st.lab, all);
       done = ic.length > 0 && a === ic.length;
@@ -288,10 +289,10 @@ function renderResults() {
         if (s.status === "pass") note = "passed " + fmt(s.first);
         else if (s.status === "fail" || s.status === "error") note = esc(s.r.detail || "");
         if (s.status !== "none" && s.r && s.r.hash && typeof code === "string" && s.r.hash !== hashOf(code)) note += (note ? " · " : "") + "code changed after the last run";
-        rows.push(`<tr>
+        rows.push(`<tr${Site.skipped(labId, p.num) ? ' class="skip"' : ""}>
           <td class="c-st"><span class="stt ${s.status}">${LABEL[s.status]}</span></td>
           <td class="c-star">${starsHtml(p.stars)}</td>
-          <td class="c-name"><a href="${Site.ROOT}lab-web/index.html#${labId}/p${p.num}">${p.num} · ${esc(p.title)}</a>${/class/i.test(p.when) ? ' <span class="tag">(in class)</span>' : ""}</td>
+          <td class="c-name"><a href="${Site.ROOT}lab-web/index.html#${labId}/p${p.num}">${p.num} · ${esc(p.title)}</a>${/class/i.test(p.when) ? ' <span class="tag">(in class)</span>' : ""}${Site.skipped(labId, p.num) ? ' <span class="tag">(not needed)</span>' : ""}</td>
           <td class="c-due dl">${note ? `<small>${note}</small>` : ""}</td>
         </tr>`);
       });

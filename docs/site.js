@@ -81,12 +81,15 @@
   }
   function flowProblems(st) { return st.problems || [1, 2]; }
   function inClass(lab) { return (LABS[lab] ? LABS[lab].problems : []).filter((p) => /class/i.test(p.when)).map((p) => p.num); }
+  // A problem whose heading says *(skip …)* stays on the site, greyed out, and is not counted.
+  function skipped(lab, n) { const p = (LABS[lab] ? LABS[lab].problems : []).find((x) => x.num === n); return !!p && /skip/i.test(p.when || ""); }
+  function flowNeeded(st) { return flowProblems(st).filter((n) => !skipped(st.lab, n)); }
 
   // ---------- progress ----------
   function lessonDone(id) { const p = get("lesson", id); return !!p && p.seen && p.done >= p.total; }
   function guideDone(id) { const p = get("guide", id); return !!p && p.seen && p.done >= p.total; }
-  function flowDone(st) { const f = get("flow", st.lab) || {}; return flowProblems(st).every((n) => f[n] && f[n].pass && (f[n].json || f[n].png)); }
-  function flowCount(st) { const f = get("flow", st.lab) || {}; return flowProblems(st).filter((n) => f[n] && f[n].pass && (f[n].json || f[n].png)).length; }
+  function flowDone(st) { const f = get("flow", st.lab) || {}; return flowNeeded(st).every((n) => f[n] && f[n].pass && (f[n].json || f[n].png)); }
+  function flowCount(st) { const f = get("flow", st.lab) || {}; return flowNeeded(st).filter((n) => f[n] && f[n].pass && (f[n].json || f[n].png)).length; }
   function pyResults(lab) { return (get("py", lab) || {}).results || {}; }
   function pyPassed(lab, nums) { const r = pyResults(lab); return nums.filter((n) => r[n] && r[n].status === "pass").length; }
   function stepDone(st) {
@@ -179,6 +182,9 @@ pre:not(.out):not(.output){border:1px solid var(--line)}
 .site-prog .bar{background:var(--line)}
 .card.turn{background:var(--t-bg);border-color:var(--t-line)}
 .card.turn > .tag{background:var(--accent);color:var(--accent-ink);font-size:12.5px;padding:3px 11px}
+.tab.skip:not(.on),.ftab.skip:not(.on){opacity:.5;border-style:dashed}
+.skipnote{color:var(--muted);font-weight:400;font-size:12px}
+tr.skip td{opacity:.5}
 .card.turn.solved{background:var(--d-bg);border-color:var(--d-line)}
 .card.turn.solved > .tag{background:var(--d-ink);color:var(--panel)}
 .card.plain{background:var(--e-bg);border-color:var(--e-line)}
@@ -589,7 +595,7 @@ html[data-goals="text"] .site-goals li:not(.h)::before{content:counter(g) ".";di
         } else if (!exists(st)) {
           html += `<li><a aria-disabled="true" style="opacity:.55"><span class="num">${st.kind === "flow" ? "✎" : "&lt;/&gt;"}</span><span>${labNo(st.lab)} · ${st.kind === "flow" ? "Flowchart" : "Python"} (soon)</span></a></li>`;
         } else if (st.kind === "flow") {
-          const n = flowCount(st), t = flowProblems(st).length;
+          const n = flowCount(st), t = flowNeeded(st).length;
           html += `<li><a href="${url(st)}" class="${same(st, here) ? "on" : ""}"><span class="num">✎</span><span>${labNo(st.lab)} · Flowchart</span><span class="prog${n === t ? " done" : ""}">${n === t ? "✓" : n + "/" + t}</span></a></li>`;
         } else {
           html += `<li><a href="${url(st)}" class="${same(st, here) ? "on" : ""}"><span class="num">&lt;/&gt;</span><span>${labNo(st.lab)} · Python</span></a></li>`;
@@ -1057,7 +1063,7 @@ html[data-goals="text"] .site-goals li:not(.h)::before{content:counter(g) ".";di
 
   window.Site = {
     ROOT, CFG, LABS, STEPS, sid, setSid, validSid, isTeacher, TEACHER, signOut, clearMyWork, ask, requireSid, get, set,
-    moduleOf, isOpen, exists, same, find, url, label, labNo, lessonNum, guideNum, guideTitle, inClass, flowProblems,
+    moduleOf, isOpen, exists, same, find, url, label, labNo, lessonNum, guideNum, guideTitle, inClass, skipped, flowNeeded, flowProblems,
     lessonDone, guideDone, flowDone, flowCount, pyResults, pyPassed, stepDone, current, dueDate, pyStatus,
     nextBar, backBtn, prevStep, sideNav, initSide, lockedPage, whoHtml, injectCss, problemList, starsText,
     goals, progress, setProgress, foldNav, nowModule, howTo, hlPy, errorTip,

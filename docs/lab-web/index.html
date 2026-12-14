@@ -639,7 +639,8 @@ function renderTabs() {
     const r = stOf(p.num) === "error" ? "fail" : stOf(p.num);
     const mk = r === "pass" ? '<span class="mk pass">✓</span>' : r === "fail" ? '<span class="mk fail">✗</span>' : "";
     const flag = inClass.includes(p.num) ? '<span class="flag" title="Do this one in class">⚑</span>' : "";
-    tabs.push(`<a class="tab${current === p.num ? " on" : ""}" href="#${lab.id}/p${p.num}">${flag}${p.num} · ${esc(p.fn || p.title)}${mk}</a>`);
+    const sk = Site.skipped(lab.id, p.num);
+    tabs.push(`<a class="tab${current === p.num ? " on" : ""}${sk ? " skip" : ""}" href="#${lab.id}/p${p.num}"${sk ? ' title="You do not need to do this problem"' : ""}>${flag}${p.num} · ${esc(p.fn || p.title)}${sk ? ' <span class="skipnote">(not needed)</span>' : ""}${mk}</a>`);
   }
   if (inClass.length) tabs.push('<span class="tabkey">⚑ = do in class</span>');
   $("#tabs").innerHTML = tabs.join("");
@@ -731,7 +732,7 @@ function renderSheet() {
 function drawNext() {
   const ic = Site.inClass(lab.id);
   const passed = Site.pyPassed(lab.id, ic);
-  const hw = lab.problems.filter((p) => !/class/i.test(p.when));
+  const hw = lab.problems.filter((p) => !/class/i.test(p.when) && !Site.skipped(lab.id, p.num));
   const why = passed < ic.length
     ? `In class: pass problems ${ic.join(" and ")} (${passed} of ${ic.length} passed).` + (hw.length ? ` Problems ${hw[0].num}–${hw[hw.length - 1].num} are homework${hw[0].due ? `, due ${esc(hw[0].due)}` : ""}.` : "")
     : `In-class problems passed.` + (hw.length ? ` Homework ${hw[0].num}–${hw[hw.length - 1].num} is homework${hw[0].due ? `, due ${esc(hw[0].due)}` : ""}.` : "");
@@ -757,8 +758,9 @@ function drawCard() {
   $("#cardlab").textContent = lab.id.replace("lab", "Lab ") + " · " + lab.title.replace(/^Lab \d+\s*[—–-]\s*/, "");
   // The card is about the problem on this page: one box per test case, and how many pass.
   // The status of every problem is in the bar of chips above the problem.
-  const n = lab.problems.length;
-  const passed = lab.problems.filter((p) => stOf(p.num) === "pass").length;
+  const need = lab.problems.filter((p) => !Site.skipped(lab.id, p.num));
+  const n = need.length;
+  const passed = need.filter((p) => stOf(p.num) === "pass").length;
   const r = card && card.results && card.results[current];
   const marks = r && r.marks ? r.marks : "";
   const okN = [...marks].filter((c) => c === ".").length;
@@ -906,8 +908,9 @@ function savePng() {
   g.fillText("Student ID", 28, 104);
   g.fillStyle = "#1a1d23"; g.font = `700 22px Consolas, monospace`;
   g.fillText(sid, 118, 105);
-  const n = lab.problems.length;
-  const passed = lab.problems.filter((p) => stOf(p.num) === "pass").length;
+  const need = lab.problems.filter((p) => !Site.skipped(lab.id, p.num));
+  const n = need.length;
+  const passed = need.filter((p) => stOf(p.num) === "pass").length;
   g.font = `700 34px ${F}`; g.textAlign = "right";
   g.fillText(`Score ${passed}/${n}`, W - 28, 106);
   g.textAlign = "center";

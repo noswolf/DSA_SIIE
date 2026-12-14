@@ -1896,7 +1896,7 @@ function renderNav() {
       });
       else if (!Site.LABS[st.lab]) html += `<li><a aria-disabled="true" style="opacity:.55"><span class="num">${st.kind === 'flow' ? '✎' : '&lt;/&gt;'}</span><span>${Site.labNo(st.lab)} · ${st.kind === 'flow' ? 'Flowchart' : 'Python'} (soon)</span></a></li>`;
       else if (st.kind === 'flow') {
-        const n = Site.flowCount(st), t = Site.flowProblems(st).length;
+        const n = Site.flowCount(st), t = Site.flowNeeded(st).length;
         html += `<li><a href="#lab/${st.lab}" class="${cur.startsWith('lab/' + st.lab) ? 'on' : ''}"><span class="num">✎</span><span>${Site.labNo(st.lab)} · Flowchart</span><span class="prog${n === t ? ' done' : ''}">${n === t ? '✓' : `${n}/${t}`}</span></a></li>`;
       } else html += `<li><a href="${Site.url(st)}"><span class="num">&lt;/&gt;</span><span>${Site.labNo(st.lab)} · Python</span></a></li>`;
     }
@@ -2054,7 +2054,8 @@ function labTabs(labId, nums, lab, current, isDone) {
   const chips = [`<a class="ftab" href="#lab/${labId}">All problems</a>`];
   for (const n of nums) {
     const q = lab.problems.find(x => x.num === n) || {};
-    chips.push(`<a class="ftab${n === current ? ' on' : ''}" href="#lab/${labId}/p${n}">${inClass(n) ? '<span class="flag" title="Do this one in class">⚑</span>' : ''}${n} · ${esc(q.fn || q.title || '')}${isDone(n) ? '<span class="mk">✓</span>' : ''}</a>`);
+    const sk = Site.skipped(labId, n);
+    chips.push(`<a class="ftab${n === current ? ' on' : ''}${sk ? ' skip' : ''}" href="#lab/${labId}/p${n}"${sk ? ' title="You do not need to do this problem"' : ''}>${inClass(n) ? '<span class="flag" title="Do this one in class">⚑</span>' : ''}${n} · ${esc(q.fn || q.title || '')}${sk ? ' <span class="skipnote">(not needed)</span>' : ''}${isDone(n) ? '<span class="mk">✓</span>' : ''}</a>`);
   }
   if (nums.some(inClass)) chips.push('<span class="ftabkey">⚑ = do in class</span>');
   return `<nav class="ftabs" aria-label="Problems">${chips.join('')}</nav>`;

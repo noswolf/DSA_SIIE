@@ -17,7 +17,7 @@ Urgency Contact: sirasit.lo@kmitl.ac.th
 
 |Week| Date | Session | Lecture Slides | Interactive Guides | Lab Sheet | Challenges |
 |---|---|---|---|---|---|---|
-|Week 01| 14/12/2026 | 01 | [Intro](https://github.com/noswolf/DSA_SIIE/blob/main/2026/slides/DSA_Week1_S01_FE.pdf)  | [Guide #1: Basic Python - if/else]()| [Lab #1](https://noswolf.github.io/DSA_SIIE/flowchart-web/index.html#lesson-1)  | [Challenge #1](https://github.com/noswolf/DSA_SIIE/blob/main/2026/labs/L01/DSA_Lab_1_challenge_student.ipynb) |
+|Week 01| 14/12/2026 | 01 | [Intro](https://github.com/noswolf/DSA_SIIE/blob/main/2026/slides/DSA_Week1_S01_FE.pdf)  | [Guide #1: Basic Python - if/else](https://noswolf.github.io/DSA_SIIE/flowchart-web/index.html#lesson-1)| [Lab #1](https://github.com/noswolf/DSA_SIIE/blob/b75cf356075749d536d8f03db153b5e0d9ac167d/2026/labs/L01/DSA_Lab_1_student.ipynb)  | [Challenge #1](https://github.com/noswolf/DSA_SIIE/blob/main/2026/labs/L01/DSA_Lab_1_challenge_student.ipynb) |
 || | 02 |  | [Guide #2: Basic Python - Loops](https://noswolf.github.io/DSA_SIIE/flowchart-web/index.html#lesson-5) | [Lab #2]() | |
 <!--|Week 02| 06/07/2026 | 03 | [S03_Algorithm Analysis](https://github.com/noswolf/DSA_SIIE/blob/main/2026/slides/DSA_Week2_S03.pdf)  | [Guide #2: Big-O and OOP](https://noswolf.github.io/DSA_SIIE/week2/week2.html)| [Lab #3](https://github.com/noswolf/DSA_SIIE/blob/main/2026/labs/L03/DSA_Lab_3_student.ipynb)  |  |
 || | 04 | [S04_Arrays](https://github.com/noswolf/DSA_SIIE/blob/main/2026/slides/DSA_Week2_S04.pdf) | | - [Lab #4](https://github.com/noswolf/DSA_SIIE/blob/main/2026/labs/L04/DSA_Lab_4_student.ipynb) <br> - [Lab #4 Tutorial](https://github.com/noswolf/DSA_SIIE/blob/main/2026/labs/L04/DSA_Lab_4_tutorial_student.ipynb) | |

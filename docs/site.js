@@ -182,7 +182,7 @@ pre:not(.out):not(.output){border:1px solid var(--line)}
 .site-prog .bar{background:var(--line)}
 .card.turn{background:var(--t-bg);border-color:var(--t-line)}
 .card.turn > .tag{background:var(--accent);color:var(--accent-ink);font-size:12.5px;padding:3px 11px}
-.tab.skip:not(.on),.ftab.skip:not(.on){opacity:.5;border-style:dashed}
+.tab.skip:not(.on),.ftab.skip:not(.on){opacity:.5;border-style:dashed;pointer-events:none;cursor:not-allowed}.plist li.skip{cursor:not-allowed}.plist li.skip a{opacity:.5;border-style:dashed;pointer-events:none}
 .skipnote{color:var(--muted);font-weight:400;font-size:12px}
 tr.skip td{opacity:.5}
 .card.turn.solved{background:var(--d-bg);border-color:var(--d-line)}
@@ -639,7 +639,7 @@ html[data-goals="text"] .site-goals li:not(.h)::before{content:counter(g) ".";di
   function problemList(rows) {
     injectCss();
     const e = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-    return `<ul class="plist">${rows.map((r) => `<li><a href="${r.href}"><span class="pn">${r.num}</span><span class="pt"><b>${e(r.title)}</b>${r.sub ? `<small>${r.sub}</small>` : ""}</span>${r.stars != null ? starsHtml(r.stars) : ""}${r.status && r.status.text ? `<span class="ps ${r.status.cls || ""}">${e(r.status.text)}</span>` : ""}</a></li>`).join("")}</ul>`;
+    return `<ul class="plist">${rows.map((r) => `<li${r.skip ? ' class="skip"' : ""}><a ${r.skip ? 'aria-disabled="true" title="You do not need to do this problem"' : `href="${r.href}"`}><span class="pn">${r.num}</span><span class="pt"><b>${e(r.title)}</b>${r.sub ? `<small>${r.sub}</small>` : ""}</span>${r.stars != null ? starsHtml(r.stars) : ""}${r.status && r.status.text ? `<span class="ps ${r.status.cls || ""}">${e(r.status.text)}</span>` : ""}</a></li>`).join("")}</ul>`;
   }
   // Difficulty stars: 2.5 -> two full stars, one half, two empty.
   function starsHtml(n) {

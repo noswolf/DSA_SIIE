@@ -339,9 +339,9 @@ table.t th{font-size:13px;color:var(--muted);font-weight:600}
 </div>
 
 <script>window.SITE_ROOT = "../";</script>
-<script src="../site-config.js"></script>
-<script src="../lab-data.js"></script>
-<script src="../site.js"></script>
+<script src="../site-config.js?v=20261214c"></script>
+<script src="../lab-data.js?v=20261214c"></script>
+<script src="../site.js?v=20261214c"></script>
 <script>
 "use strict";
 const SITE_OK = Site.requireSid();
@@ -640,7 +640,7 @@ function renderTabs() {
     const mk = r === "pass" ? '<span class="mk pass">✓</span>' : r === "fail" ? '<span class="mk fail">✗</span>' : "";
     const flag = inClass.includes(p.num) ? '<span class="flag" title="Do this one in class">⚑</span>' : "";
     const sk = Site.skipped(lab.id, p.num);
-    tabs.push(`<a class="tab${current === p.num ? " on" : ""}${sk ? " skip" : ""}" href="#${lab.id}/p${p.num}"${sk ? ' title="You do not need to do this problem"' : ""}>${flag}${p.num} · ${esc(p.fn || p.title)}${sk ? ' <span class="skipnote">(not needed)</span>' : ""}${mk}</a>`);
+    tabs.push(`<a class="tab${current === p.num ? " on" : ""}${sk ? " skip" : ""}" ${sk ? 'aria-disabled="true" title="You do not need to do this problem"' : `href="#${lab.id}/p${p.num}"`}>${flag}${p.num} · ${esc(p.fn || p.title)}${sk ? ' <span class="skipnote">(not needed)</span>' : ""}${mk}</a>`);
   }
   if (inClass.length) tabs.push('<span class="tabkey">⚑ = do in class</span>');
   $("#tabs").innerHTML = tabs.join("");
@@ -683,7 +683,8 @@ function renderSheet() {
       href: `#${lab.id}/p${p.num}`, num: p.num, title: p.title,
       sub: `<code>${esc(p.fn)}(${esc((p.params || []).join(", "))})</code> · ${esc(p.when || "")}${p.due ? ` · due ${esc(p.due)}` : ""}`,
       stars: p.stars,
-      status: statusOf(p),
+      status: Site.skipped(lab.id, p.num) ? { cls: "", text: "Not needed" } : statusOf(p),
+      skip: Site.skipped(lab.id, p.num),
     }));
     sheet.innerHTML = `<p class="kicker">Module ${lab.module} · ${esc(Site.labNo(lab.id))} · Python</p><h1>${esc(lab.title)}</h1>
       <p class="lede">Write a function for each problem. Open a problem, upload its file (for example <code>${esc(fileName(1))}</code>) and run the tests.</p>

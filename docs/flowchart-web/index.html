@@ -417,9 +417,9 @@ dialog.notice #notice-body code{overflow-wrap:anywhere}
 </div>
 
 <script>window.SITE_ROOT = '../';</script>
-<script src="../site-config.js"></script>
-<script src="../lab-data.js"></script>
-<script src="../site.js"></script>
+<script src="../site-config.js?v=20261214c"></script>
+<script src="../lab-data.js?v=20261214c"></script>
+<script src="../site.js?v=20261214c"></script>
 <script>
 'use strict';
 /* =====================================================================
@@ -2055,7 +2055,7 @@ function labTabs(labId, nums, lab, current, isDone) {
   for (const n of nums) {
     const q = lab.problems.find(x => x.num === n) || {};
     const sk = Site.skipped(labId, n);
-    chips.push(`<a class="ftab${n === current ? ' on' : ''}${sk ? ' skip' : ''}" href="#lab/${labId}/p${n}"${sk ? ' title="You do not need to do this problem"' : ''}>${inClass(n) ? '<span class="flag" title="Do this one in class">⚑</span>' : ''}${n} · ${esc(q.fn || q.title || '')}${sk ? ' <span class="skipnote">(not needed)</span>' : ''}${isDone(n) ? '<span class="mk">✓</span>' : ''}</a>`);
+    chips.push(`<a class="ftab${n === current ? ' on' : ''}${sk ? ' skip' : ''}" ${sk ? 'aria-disabled="true" title="You do not need to do this problem"' : `href="#lab/${labId}/p${n}"`}>${inClass(n) ? '<span class="flag" title="Do this one in class">⚑</span>' : ''}${n} · ${esc(q.fn || q.title || '')}${sk ? ' <span class="skipnote">(not needed)</span>' : ''}${isDone(n) ? '<span class="mk">✓</span>' : ''}</a>`);
   }
   if (nums.some(inClass)) chips.push('<span class="ftabkey">⚑ = do in class</span>');
   return `<nav class="ftabs" aria-label="Problems">${chips.join('')}</nav>`;
@@ -2239,12 +2239,14 @@ function renderLabFlow(main, labId, num) {
 }
 // List of the flowchart problems of one lab. Each one opens its own page.
 function renderLabFlowList(main, step, lab, nums) {
+  const need = Site.flowNeeded(step);
   const f = Site.get('flow', step.lab) || {};
   const rows = nums.map(n => {
     const p = lab.problems.find(x => x.num === n) || { title: '?', fn: '?', params: [] };
     const r = f[n] || {};
     const status = r.pass && (r.json || r.png) ? { cls: 'ok', text: '✓ Done' } : r.pass ? { cls: 'part', text: 'Save the .json' } : Site.get('fcode', step.lab + ':' + n) ? { cls: 'part', text: 'Started' } : { cls: '', text: 'Not started' };
-    return { href: `#lab/${step.lab}/p${n}`, num: n, title: p.title, sub: `<code>${esc(p.fn)}(${esc(p.params.join(', '))})</code> · ${esc(p.when || '')}`, status };
+    const skip = Site.skipped(step.lab, n);
+    return { href: `#lab/${step.lab}/p${n}`, num: n, title: p.title, sub: `<code>${esc(p.fn)}(${esc(p.params.join(', '))})</code> · ${esc(p.when || '')}`, status: skip ? { cls: '', text: 'Not needed' } : status, skip };
   });
   const done = Site.flowCount(step);
   main.innerHTML = `<div class="sb-page"><header><p class="kicker">Module ${step.module} · ${Site.labNo(step.lab)} · Flowchart</p>

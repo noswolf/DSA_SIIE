@@ -76,9 +76,12 @@ a.step:hover{border-color:var(--accent)}
 .step.now{border:2px solid var(--accent);padding:11px 13px;box-shadow:0 2px 10px rgba(67,56,202,.15)}
 .step.lock{background:transparent;border-style:dashed;color:var(--muted)}
 .step.lock .nm{color:var(--muted)}
-.module.here{background:var(--t-bg);border:1px solid var(--t-line);border-radius:14px;padding:18px 16px;margin:6px 0}
-.module.here + .module{border-top:0}
-.wk .you{display:inline-block;margin-top:6px;font-size:12px;font-weight:700;color:var(--accent-ink,#fff);background:var(--accent);border-radius:99px;padding:1px 9px}
+/* "This week": one box around the modules of the next class (thisWeek in site-config.js) */
+.thisweek{background:var(--t-bg);border:1px solid var(--t-line);border-radius:14px;padding:12px 16px 4px;margin:6px 0}
+.thisweek .tw-head{display:inline-block;font-size:12px;font-weight:700;color:var(--accent-ink,#fff);background:var(--accent);border-radius:99px;padding:1px 10px}
+.thisweek .module:first-of-type{border-top:0}
+.thisweek + .module{border-top:0}
+.site-go.alldone{cursor:default}
 .module.mdone{padding:12px 0}
 .module.mdone details > summary{cursor:pointer;color:var(--ok);font-weight:700;padding:6px 0}
 .module.mdone details[open] > summary{margin-bottom:10px}
@@ -141,9 +144,9 @@ a.step:hover{border-color:var(--accent)}
 </header>
 <div id="app"></div>
 
-<script src="site-config.js?v=20261218a"></script>
-<script src="lab-data.js?v=20261218a"></script>
-<script src="site.js?v=20261218a"></script>
+<script src="site-config.js?v=20261218b"></script>
+<script src="lab-data.js?v=20261218b"></script>
+<script src="site.js?v=20261218b"></script>
 <script>
 "use strict";
 const $ = (s) => document.querySelector(s);
@@ -218,9 +221,23 @@ function stepCard(st, moduleOpen, isNow) {
   if (!ready) return `<div class="step lock"><div class="k">${k}</div><div class="nm">${esc(nm)}</div><div class="st">Not ready yet</div></div>`;
   return `<a class="step${done ? " done" : ""}${isNow ? " now" : ""}" href="${href}"><div class="k">${k}</div><div class="nm">${esc(nm)}</div><div class="st">${status}</div></a>`;
 }
+// One "This week" box around the open modules listed in thisWeek (site-config.js) that come one after another.
+function weekBoxes(parts) {
+  const week = new Set(Site.CFG.thisWeek || []);
+  const out = [];
+  let box = null;
+  parts.forEach((p) => {
+    if (week.has(p.n) && p.op) { (box = box || []).push(p.html); return; }
+    if (box) { out.push(`<div class="thisweek"><span class="tw-head">This week</span>${box.join("")}</div>`); box = null; }
+    out.push(p.html);
+  });
+  if (box) out.push(`<div class="thisweek"><span class="tw-head">This week</span>${box.join("")}</div>`);
+  return out.join("");
+}
 function renderRoadmap() {
   $("#crumb").innerHTML = "<b>Roadmap</b>";
-  $("#topright").innerHTML = `<a class="btn" href="#results">Results</a>${Site.whoHtml()}`;
+  const showRes = Site.CFG.showResults !== false;
+  $("#topright").innerHTML = `${showRes ? '<a class="btn" href="#results">Results</a>' : ""}${Site.whoHtml()}`;
   const cur = Site.current();
   // group lessons of a module into one card
   const modules = Site.CFG.modules.map((w) => {
@@ -237,22 +254,21 @@ function renderRoadmap() {
   const isNowCard = (c) => cur && (c.items ? c.items.some((s) => Site.same(s, cur)) : Site.same(c, cur));
   const cont = cur
     ? `<a class="site-go" href="${Site.url(cur)}">Continue: ${esc(Site.label(cur))} →</a>`
-    : `<a class="site-go" href="#results">All open steps done · See results →</a>`;
+    : showRes ? `<a class="site-go" href="#results">All open steps done · See results →</a>` : `<span class="site-go alldone">All open steps done ✓</span>`;
   $("#app").innerHTML = `<main>
     <div class="rm-head"><div><h1>Your roadmap</h1>
       <p class="sub">${doneN} of ${open.length} open steps done · Modules open: ${Site.isTeacher() ? Site.CFG.modules.length : Math.min(Site.CFG.openModules, Site.CFG.modules.length)} of ${Site.CFG.modules.length}</p>
       <div class="prog"><i style="width:${open.length ? Math.round((doneN / open.length) * 100) : 0}%"></i></div></div>${cont}</div>
-    ${modules.map(({ w, cards }) => {
+    ${weekBoxes(modules.map(({ w, cards }) => {
       const op = Site.isOpen(w.n);
       const mine = Site.STEPS.filter((s) => s.module === w.n && Site.exists(s));
       const allDone = op && mine.length > 0 && mine.every((s) => Site.stepDone(s));
-      const here = op && cur && cur.module === w.n;
       const steps = `<div class="steps">${cards.map((c) => stepCard(c, op, isNowCard(c))).join('<span class="arrow" aria-hidden="true">→</span>')}</div>`;
-      // A finished module folds to one row; the module of the next step stands out.
-      if (allDone) return `<section class="module mdone"><div class="wk">Module ${w.n}<b>${esc(w.title)}</b></div><details><summary>✓ Module ${w.n} done · show its steps</summary>${steps}</details></section>`;
-      return `<section class="module${op ? "" : " locked"}${here ? " here" : ""}"><div class="wk">Module ${w.n}<b>${op ? "" : "🔒 "}${esc(w.title)}</b>${here ? '<span class="you">You are here</span>' : ""}</div>
-        ${steps}</section>`;
-    }).join("")}
+      // A finished module folds to one row.
+      if (allDone) return { n: w.n, op, html: `<section class="module mdone"><div class="wk">Module ${w.n}<b>${esc(w.title)}</b></div><details><summary>✓ Module ${w.n} done · show its steps</summary>${steps}</details></section>` };
+      return { n: w.n, op, html: `<section class="module${op ? "" : " locked"}"><div class="wk">Module ${w.n}<b>${op ? "" : "🔒 "}${esc(w.title)}</b></div>
+        ${steps}</section>` };
+    }))}
   </main>`;
 }
 

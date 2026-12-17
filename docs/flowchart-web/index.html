@@ -255,6 +255,17 @@ table.t th{font-size:13px;color:var(--muted);font-weight:600}
 }
 .wb.running .wb-chart .plus{display:none}
 .wb.running .wb-chart .blk{cursor:not-allowed}
+/* Moving a block: the + where it may go stand out; the block itself is faded; a label follows the mouse. */
+.wb.moving .wb-chart .plus.nodrop{display:none}
+.wb.moving .wb-chart .plus .dot{r:11px;opacity:1;fill:var(--panel);stroke:var(--accent);stroke-width:2}
+.wb.moving .wb-chart .plus .bar{stroke:var(--accent);opacity:1}
+.wb.moving .wb-chart .plus.drop-on .dot,.wb.moving .wb-chart .plus:hover .dot{r:14px;fill:var(--accent);stroke:var(--accent)}
+.wb.moving .wb-chart .plus.drop-on .bar,.wb.moving .wb-chart .plus:hover .bar{stroke:var(--accent-ink)}
+.wb-chart .blk.mv-src{opacity:.35}
+.wb-chart svg{-webkit-user-select:none;user-select:none} /* selected text would start the browser's own drag and swallow the drop */
+.wb.dragging .wb-chart,.wb.dragging .wb-chart .blk{cursor:grabbing}
+.mv-ghost{position:fixed;z-index:1000;pointer-events:none;background:var(--panel);color:var(--ink);border:2px solid var(--accent);border-radius:8px;padding:4px 10px;font:600 13px var(--mono);box-shadow:0 4px 14px rgba(0,0,0,.18);white-space:nowrap;max-width:320px;overflow:hidden;text-overflow:ellipsis}
+.wb-status .mvcancel{margin-left:8px}
 .wb-status .hint{font-family:var(--sans);color:var(--muted)}
 .wb-status.note{background:var(--warn-soft)}
 ::selection{background:color-mix(in srgb,var(--accent) 28%,transparent)}
@@ -400,6 +411,7 @@ dialog.notice #notice-body code{overflow-wrap:anywhere}
     </div>
     <div class="ed-foot">
       <button type="button" class="btn warn left" id="ed-del">Delete block</button>
+      <button type="button" class="btn" id="ed-move" title="Put this block on another arrow">Move</button>
       <button type="button" class="btn" id="ed-cancel">Cancel</button>
       <button type="submit" class="btn primary" id="ed-save">Save</button>
     </div>
@@ -417,9 +429,9 @@ dialog.notice #notice-body code{overflow-wrap:anywhere}
 </div>
 
 <script>window.SITE_ROOT = '../';</script>
-<script src="../site-config.js?v=20261218a"></script>
-<script src="../lab-data.js?v=20261218a"></script>
-<script src="../site.js?v=20261218a"></script>
+<script src="../site-config.js?v=20261218b"></script>
+<script src="../lab-data.js?v=20261218b"></script>
+<script src="../site.js?v=20261218b"></script>
 <script>
 'use strict';
 /* =====================================================================
@@ -805,6 +817,11 @@ function findStmt(list, id) {
   }
   return null;
 }
+// Every list inside a block (the branches of an if, the body of a loop, and the lists inside those).
+function listsInside(s) {
+  const kids = s.t === 'if' ? [s.yes, s.no] : (s.t === 'while' || s.t === 'for') ? [s.body] : [];
+  return kids.reduce((all, k) => all.concat([k], ...k.map(listsInside)), []);
+}
 function countInside(s) {
   const kids = s.t === 'if' ? s.yes.concat(s.no) : (s.t === 'while' || s.t === 'for') ? s.body : [];
   return kids.reduce((n, k) => n + 1 + countInside(k), 0);
@@ -1159,17 +1176,19 @@ const Editor = {
     this.dlg = $('#ed');
     $('#ed-cancel').addEventListener('click', () => this.close());
     $('#ed-del').addEventListener('click', () => this.del());
+    $('#ed-move').addEventListener('click', () => { const cb = this.cfg && this.cfg.onMove; this.close(); if (cb) cb(); });
     this.dlg.querySelector('form').addEventListener('submit', e => { e.preventDefault(); this.save(); });
     this.dlg.addEventListener('input', () => this.validate(false));
   },
-  open(kind, values, onSave, onDelete, insideCount) {
+  open(kind, values, onSave, onDelete, insideCount, onMove) {
     const info = KIND_INFO[kind];
-    this.cfg = { kind, info, onSave, onDelete, insideCount }; this.armed = false;
+    this.cfg = { kind, info, onSave, onDelete, insideCount, onMove }; this.armed = false;
     $('#ed-title').textContent = info.title; $('#ed-help').textContent = info.help;
     $('#ed-fields').innerHTML = info.fields.map(f => `<label for="ed-${f.k}">${esc(f.label)}</label>
       <input id="ed-${f.k}" data-k="${f.k}" autocomplete="off" spellcheck="false" placeholder="${esc(f.ph)}" value="${esc(values[f.k] ?? '')}">
       <div class="ferr" id="ed-err-${f.k}"></div>`).join('');
     const del = $('#ed-del'); del.hidden = !onDelete; del.textContent = 'Delete block';
+    $('#ed-move').hidden = !onMove;
     this.validate(false);
     if (typeof this.dlg.showModal === 'function') this.dlg.showModal(); else this.dlg.setAttribute('open', '');
     const first = this.dlg.querySelector('input'); if (first) { first.focus(); first.select(); }
@@ -1305,6 +1324,12 @@ class Workbench {
     host.appendChild(this.el);
     this.q = s => this.el.querySelector(s) || (this.testsEl ? this.testsEl.querySelector(s) : null);
     this.el.addEventListener('click', e => this.onClick(e));
+    // Drag a block to another + with the mouse (touch: open the block and press Move).
+    this.el.addEventListener('pointerdown', e => this.onPressBlock(e));
+    document.addEventListener('pointermove', e => this.onDragMove(e));
+    document.addEventListener('pointerup', e => this.onDragEnd(e));
+    document.addEventListener('pointercancel', () => { if (this.press) { this.press = null; this.dropTarget = null; this.stopMove(); } });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && this.moving) this.stopMove(); });
     if (this.testsEl) this.testsEl.addEventListener('click', e => this.onClick(e));
     this.el.addEventListener('keydown', e => {
       if ((e.key === 'Enter' || e.key === ' ') && e.target.closest && e.target.closest('.plus,[data-edit]') && this.el.querySelector('.wb-chart').contains(e.target)) {
@@ -1322,9 +1347,11 @@ class Workbench {
     this.buildCall(); this.refresh();
   }
   onClick(e) {
+    if (this.noClick) { this.noClick = false; return; } // the click that ends a drag
     const a = e.target.closest('button[data-a]');
     if (a) {
       const act = a.dataset.a;
+      if (act === 'mvcancel') { this.stopMove(); return; }
       if (act === 'run') this.run(); else if (act === 'step') { this.stopTimer(); this.stepCore(); this.refresh(); }
       else if (act === 'back') this.back();
       else if (act === 'reset') this.reset(); else if (act === 'undo') this.undo(); else if (act === 'check') this.check();
@@ -1340,6 +1367,11 @@ class Workbench {
     const plus = e.target.closest('.plus');
     const blk = !plus && e.target.closest('[data-edit]');
     if ((plus || blk) && this.isRunning()) { this.note = 'The flowchart is running. Press Reset to change it.'; this.renderStatus(); return; }
+    if (this.moving) {
+      // Move mode (after the Move button): a + puts the block there; anything else cancels.
+      if (plus && !plus.classList.contains('nodrop')) this.dropAt(plus); else this.stopMove();
+      return;
+    }
     if (plus && this.cfg.editable) {
       const list = this.lists[+plus.dataset.list], idx = +plus.dataset.idx;
       let pos = e;
@@ -1404,7 +1436,7 @@ class Workbench {
     for (let i = 0; i < target; i++) { this.stepCore(); if (!this.state || this.state.error || this.state.done) break; }
     this.refresh();
   }
-  refresh() { this.note = null; this.el.classList.toggle('running', this.isRunning()); this.draw(); this.renderSide(); this.renderStatus(); this.renderButtons(); }
+  refresh() { this.note = null; this.flash = null; if (this.moving) this.stopMove(); this.el.classList.toggle('running', this.isRunning()); this.draw(); this.renderSide(); this.renderStatus(); this.renderButtons(); }
   // The widest zoom that still fits the box (null while the box is not on screen yet).
   maxZoom() {
     const chart = this.q('.wb-chart'); if (!chart || !this.svgW) return null;
@@ -1491,10 +1523,16 @@ class Workbench {
     const box = this.q('.wb-status'); const st = this.state;
     box.className = 'wb-status';
     if (this.note) { box.classList.add('note'); box.innerHTML = `<span class="lbl">Running</span><span class="hint" style="color:inherit">${esc(this.note)}</span>`; return; }
+    if (this.moving) {
+      box.classList.add('note');
+      box.innerHTML = `<span class="lbl">Move</span><span class="hint" style="color:inherit">${this.moving.drag ? 'Drop the block on a <b>+</b>.' : 'Click a <b>+</b> to put the block there.'} Esc to cancel.</span>${this.moving.drag ? '' : '<button type="button" class="btn mvcancel" data-a="mvcancel">Cancel</button>'}`;
+      return;
+    }
+    if (this.flash) { box.classList.add('note'); box.innerHTML = `<span class="lbl">Moved</span><span class="hint" style="color:inherit">${esc(this.flash)}</span>`; return; }
     if (this.argErr) { box.classList.add('err'); box.innerHTML = `<span class="lbl">Check the values</span>${esc(this.argErr)}`; return; }
     if (!st) {
       box.innerHTML = this.cfg.editable
-        ? '<span class="hint">Ready. Click a block to change it. Click <b>+</b> on an arrow to add a block there.</span>'
+        ? '<span class="hint">Ready. Click a block to change it. Click <b>+</b> on an arrow to add a block there. Drag a block to another <b>+</b> to move it.</span>'
         : '<span class="hint">Ready.</span>';
       return;
     }
@@ -1541,7 +1579,90 @@ class Workbench {
     const f = findStmt(this.prog.body, id); if (!f) return;
     const s = f.s;
     const vals = s.t === 'assign' ? { target: s.target, expr: s.expr } : s.t === 'for' ? { target: s.target, iter: s.iter } : (s.t === 'if' || s.t === 'while') ? { cond: s.cond } : { expr: s.expr };
-    Editor.open(s.t, vals, v => this.mutate(() => Object.assign(s, v)), () => this.mutate(() => f.list.splice(f.i, 1)), countInside(s));
+    Editor.open(s.t, vals, v => this.mutate(() => Object.assign(s, v)), () => this.mutate(() => f.list.splice(f.i, 1)), countInside(s),
+      () => this.startMove(id, false));
+  }
+  /* ---------- moving a block to another + ----------
+     The flowchart is drawn from the program (lists of blocks inside lists), so a move is:
+     take the block out of its list, put it into the list of the + at that place. The drawing is always whole.
+     A block can never go inside itself: the + inside it are hidden while it moves. */
+  moveBlock(id, toList, toIdx) {
+    const f = findStmt(this.prog.body, id); if (!f || !toList) return false;
+    if (listsInside(f.s).includes(toList)) return false;
+    let idx = toIdx;
+    if (toList === f.list && toIdx > f.i) idx -= 1;
+    if (toList === f.list && idx === f.i) return false; // the same place
+    this.mutate(() => { f.list.splice(f.i, 1); toList.splice(idx, 0, f.s); });
+    return true;
+  }
+  startMove(id, drag) {
+    if (!this.cfg.editable || this.isRunning()) return;
+    const f = findStmt(this.prog.body, id); if (!f) return;
+    this.moving = { id, drag, inside: listsInside(f.s), list: f.list, i: f.i };
+    this.el.classList.add('moving'); this.el.classList.toggle('dragging', !!drag);
+    const chart = this.q('.wb-chart');
+    const src = chart.querySelector(`[data-edit="${id}"]`); if (src) src.classList.add('mv-src');
+    chart.querySelectorAll('.plus').forEach(pl => {
+      const list = this.lists[+pl.dataset.list], idx = +pl.dataset.idx;
+      const same = list === f.list && (idx === f.i || idx === f.i + 1);
+      pl.classList.toggle('nodrop', same || this.moving.inside.includes(list));
+    });
+    if (drag) {
+      const g = document.createElement('div'); g.className = 'mv-ghost';
+      g.textContent = ((src && src.getAttribute('aria-label')) || '').replace(/^Edit block: /, '') || 'block';
+      document.body.appendChild(g); this.ghost = g;
+    }
+    this.renderStatus();
+  }
+  stopMove() {
+    if (!this.moving) return;
+    this.moving = null;
+    this.el.classList.remove('moving', 'dragging');
+    if (this.ghost) { this.ghost.remove(); this.ghost = null; }
+    const chart = this.q('.wb-chart');
+    chart.querySelectorAll('.mv-src').forEach(x => x.classList.remove('mv-src'));
+    chart.querySelectorAll('.plus').forEach(pl => pl.classList.remove('nodrop', 'drop-on'));
+    this.renderStatus();
+  }
+  dropAt(plus) {
+    const id = this.moving.id, list = this.lists[+plus.dataset.list], idx = +plus.dataset.idx;
+    this.stopMove();
+    if (this.moveBlock(id, list, idx)) { this.flash = 'Press Undo to put it back.'; this.renderStatus(); }
+  }
+  onPressBlock(e) {
+    if (e.button !== 0 || e.pointerType === 'touch' || !this.cfg.editable || this.moving) return;
+    const blk = e.target.closest('.wb-chart [data-edit]');
+    if (!blk || blk.dataset.edit === 'start' || this.isRunning()) return;
+    this.press = { id: blk.dataset.edit, x: e.clientX, y: e.clientY };
+    e.preventDefault(); // no text selection, no browser drag (a plain click still fires and opens the block)
+  }
+  onDragMove(e) {
+    if (!this.press) return;
+    if (!this.moving) {
+      if (Math.hypot(e.clientX - this.press.x, e.clientY - this.press.y) < 6) return;
+      this.startMove(this.press.id, true);
+      if (!this.moving) { this.press = null; return; }
+    }
+    e.preventDefault();
+    if (this.ghost) { this.ghost.style.left = (e.clientX + 14) + 'px'; this.ghost.style.top = (e.clientY + 10) + 'px'; }
+    // The + nearest to the mouse (within 40 px) is where the block will go.
+    let best = null, bd = 40;
+    this.q('.wb-chart').querySelectorAll('.plus:not(.nodrop)').forEach(pl => {
+      const r = pl.querySelector('.dot').getBoundingClientRect();
+      const d = Math.hypot(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2));
+      if (d < bd) { bd = d; best = pl; }
+      pl.classList.remove('drop-on');
+    });
+    if (best) best.classList.add('drop-on');
+    this.dropTarget = best;
+  }
+  onDragEnd() {
+    if (!this.press) return;
+    this.press = null;
+    if (!this.moving || !this.moving.drag) return; // a plain click: it opens the block as before
+    this.noClick = true; setTimeout(() => { this.noClick = false; }, 0);
+    const t = this.dropTarget; this.dropTarget = null;
+    if (t) this.dropAt(t); else this.stopMove();
   }
   check() {
     if (this.prog.script) return this.checkScript();
@@ -2080,6 +2201,7 @@ function renderSandbox(main, h = 'sandbox') {
     <div class="prose"><ol>
       <li>Click the blue <b>def … :</b> block to set the function name and parameters, the same as in the lab.</li>
       <li>Click a <b>+</b> on an arrow to add a block. Click a block to change or delete it.</li>
+      <li>Added a block on the wrong arrow? Drag it to another <b>+</b>, or click it and press <b>Move</b>.</li>
       <li>Type values next to <b>Call</b> and press <b>Run</b> or <b>Step</b>. Try every example in the lab problem.</li>
       <li>Press <b>Save .json</b> to keep your flowchart. Open it again later and run it for your TA. <b>Export PNG</b> (a picture) is optional.</li>
     </ol></div>

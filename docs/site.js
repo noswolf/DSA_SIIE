@@ -531,7 +531,9 @@ html[data-goals="text"] .site-goals li:not(.h)::before{content:counter(g) ".";di
     // Grey Back button: opts.back = {href, title}, or else the step before this one (or the roadmap).
     const back = opts.back || prevStep(here);
     const prev = backBtn(back);
-    if (!nxt) return `<nav class="site-next">${prev}${why}<a class="site-go" href="${ROOT}index.html#results">See all results →</a></nav>`;
+    if (!nxt) return CFG.showResults === false
+      ? `<nav class="site-next">${prev}${why}<a class="site-go" href="${ROOT}index.html">Back to the roadmap →</a></nav>`
+      : `<nav class="site-next">${prev}${why}<a class="site-go" href="${ROOT}index.html#results">See all results →</a></nav>`;
     if (!isOpen(nxt.module)) {
       return `<nav class="site-next">${prev}<span class="why">🔒 Module ${nxt.module} opens before its class. ${opts.why || ""}</span><a class="site-go" href="${ROOT}index.html">Back to the roadmap →</a></nav>${clearBox(here, nxt)}`;
     }

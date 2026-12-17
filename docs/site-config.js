@@ -7,6 +7,9 @@
 //                    (no ID, every module open), so students can type their ID as normal.
 // openModules: how many modules students can open. Before each class,
 //            change the number (1 -> 2 -> 3 -> 4) and push.
+// thisWeek:  the modules of the next class. The Roadmap draws one "This week" box around them.
+//            Change it together with openModules: [1, 2] for day 1, [3, 4] for day 2. [] = no box.
+// showResults: false = no Results button or links (the page still opens at index.html#results).
 // modules:     the order students walk through. Do not change it during
 //            the semester unless you also tell the students.
 //
@@ -32,6 +35,8 @@ window.SITE_GUIDE_TITLES = {
 window.SITE_CONFIG = {
   // Projector mode (the "Projector mode" button in the menu). false = hidden for now; the code is kept. Set true to bring it back.
   projectorMode: false,
+  // The Results button and links (index.html#results). false = hidden for now; the page still opens from its URL.
+  showResults: false,
   // Left menu: true = show only the module of this page (less to read). false = the old look: every module in the menu, the others folded.
   sideCurrentModuleOnly: true,
   // The "You will: 1 2 3" row under each page title. "text" = one quiet line (not like buttons) · "boxes" = the old three white cards · "off" = hide it.
@@ -41,6 +46,7 @@ window.SITE_CONFIG = {
   // (Modules 1-2 are taught on one day and Modules 3-4 on another, so each day ends after Module 2 or Module 4).
   endOfDayModules: [2, 4],
   openModules: 4, // Modules 1-4 (Labs 01-04)
+  thisWeek: [3, 4], // one "This week" box on the Roadmap around these modules
   modules: [
     {
       n: 1, title: "if / else",

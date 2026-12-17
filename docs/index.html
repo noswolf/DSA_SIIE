@@ -144,9 +144,9 @@ a.step:hover{border-color:var(--accent)}
 </header>
 <div id="app"></div>
 
-<script src="site-config.js?v=20261218b"></script>
-<script src="lab-data.js?v=20261218b"></script>
-<script src="site.js?v=20261218b"></script>
+<script src="site-config.js?v=20261218c"></script>
+<script src="lab-data.js?v=20261218c"></script>
+<script src="site.js?v=20261218c"></script>
 <script>
 "use strict";
 const $ = (s) => document.querySelector(s);
@@ -215,7 +215,7 @@ function stepCard(st, moduleOpen, isNow) {
       const a = Site.pyPassed(st.lab, ic), b = Site.pyPassed(st.lab, all);
       done = ic.length > 0 && a === ic.length;
       status = `${done ? "✓ " : ""}${b}/${all.length} passed`;
-    } else nm = "6 problems";
+    } else nm = "Python problems";
   }
   if (!moduleOpen) return `<div class="step lock"><div class="k">${k}</div><div class="nm">${esc(nm)}</div><div class="st">🔒 Opens before the class</div></div>`;
   if (!ready) return `<div class="step lock"><div class="k">${k}</div><div class="nm">${esc(nm)}</div><div class="st">Not ready yet</div></div>`;

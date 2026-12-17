@@ -169,6 +169,14 @@ table.t th{font-size:13px;color:var(--muted);font-weight:600}
 .drawfirst{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 0 18px;padding:12px 14px;border:1px solid var(--e-line);background:var(--e-bg);border-radius:10px;font-size:15px}
 .drawfirst b{color:var(--e-ink)}
 .colabbox{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 0 18px;padding:12px 14px;border:1px solid var(--line);background:var(--soft);border-radius:10px;font-size:15px}
+.colabbox .cbtext{flex:1 1 320px;min-width:0}
+.colabbox .cbtext ol{margin:6px 0 0;padding-left:22px}
+.colabbox .cbbtns{display:flex;flex-wrap:wrap;gap:8px}
+.colabbox.over{border-color:var(--accent,#4338ca);outline:2px dashed var(--accent,#4338ca);outline-offset:-4px}
+.colabbox .nbstatus{flex:1 1 100%;margin:0;font-size:14px;line-height:1.5}
+.colabbox .nbstatus:empty{display:none}
+.colabbox .nbstatus .bad{color:var(--bad,#c3313d)}
+.colabbox .nbstatus .upnote{display:block;color:var(--muted);margin-top:4px}
 .tabody{padding:12px 14px;font-size:15px;line-height:1.55}
 .tabody p{margin:0 0 10px}
 .box[hidden],#howto[hidden],#tacolab[hidden]{display:none}
@@ -283,7 +291,7 @@ table.t th{font-size:13px;color:var(--muted);font-weight:600}
     <div class="box lstep" id="tabox" hidden>
       <div class="bar"><span class="stt">Checked by your TA in class</span></div>
       <div class="tabody">
-        <p>This problem has no website test. Do it in Google Colab (or in a <code>.py</code> file with matplotlib on your computer), then show your graph to your TA and answer the questions.</p>
+        <p>This problem has no website test. Do it in Google Colab (or in a <code>.py</code> file with matplotlib on your computer), then show your graph to your TA and answer the questions. Use your <code>count_pairs</code> from problem 1.</p>
         <a class="btn primary" id="tacolab" href="#" target="_blank" rel="noopener">Open the notebook in Colab</a>
       </div>
     </div>
@@ -299,7 +307,7 @@ table.t th{font-size:13px;color:var(--muted);font-weight:600}
       <div class="bar"><span class="sn" aria-hidden="true">2</span><span class="stt">Upload <span id="fname">lab01_p1.py</span></span></div>
       <div class="drop" id="drop">
         <button class="btn primary" id="upload" type="button">Upload <span id="fname2">lab01_p1.py</span></button>
-        <span>or drop the file here · upload again after every change<span id="nbok" hidden> · a whole <b>.ipynb</b> from Colab works too</span></span>
+        <span>or drop the file here · upload again after every change<span id="nbok" hidden> · or a whole <b>.ipynb</b> from Colab: tests every problem</span></span>
         <input type="file" id="filein" accept=".py,.ipynb,text/x-python,text/plain,application/x-ipynb+json" class="sr" tabindex="-1">
       </div>
       <div class="upwarn" id="upwarn" role="alert" hidden></div>
@@ -350,9 +358,9 @@ table.t th{font-size:13px;color:var(--muted);font-weight:600}
 </div>
 
 <script>window.SITE_ROOT = "../";</script>
-<script src="../site-config.js?v=20261218b"></script>
-<script src="../lab-data.js?v=20261218b"></script>
-<script src="../site.js?v=20261218b"></script>
+<script src="../site-config.js?v=20261218c"></script>
+<script src="../lab-data.js?v=20261218c"></script>
+<script src="../site.js?v=20261218c"></script>
 <script>
 "use strict";
 const SITE_OK = Site.requireSid();
@@ -828,8 +836,9 @@ function renderSheet() {
     sheet.innerHTML = `<p class="kicker">Module ${lab.module} · ${esc(Site.labNo(lab.id))} · Python</p><h1>${esc(lab.title)}</h1>
       <p class="lede">Write a function for each problem. Open a problem, upload its file (for example <code>${esc(fileName(1))}</code>) and run the tests.</p>
       <details class="aboutlab"><summary>About this lab</summary><div class="howto" style="margin-top:6px">${howtoHtml(false)}</div>${lab.intro}</details>
-      ${lab.notebook ? `<div class="colabbox"><span><b>Prefer Google Colab?</b> Write every problem in one notebook, nothing to install. Download it as <b>.ipynb</b> and upload it on any problem page: every problem is tested at once.</span><a class="btn" href="${colabUrl(lab.id)}" target="_blank" rel="noopener">Open ${esc(lab.id)}.ipynb in Colab →</a></div>` : ""}
+      ${lab.notebook ? `<div class="colabbox" id="colabbox"><div class="cbtext"><b>Prefer Google Colab?</b> Nothing to install. One notebook tests every problem.<ol><li>Open the notebook in Colab and write every problem.</li><li>In Colab press <b>File → Download → Download .ipynb</b>.</li><li>Upload that file here. Every problem is tested at once.</li></ol></div><div class="cbbtns"><a class="btn" href="${colabUrl(lab.id)}" target="_blank" rel="noopener">Open ${esc(lab.id)}.ipynb in Colab →</a><button type="button" class="btn" id="nbupload">Upload your .ipynb</button><input type="file" id="nbfile" accept=".ipynb,application/x-ipynb+json" hidden></div><p class="nbstatus" id="nbstatus" aria-live="polite">${nbState.lab === lab.id ? nbState.html : ""}</p></div>` : ""}
       ${Site.problemList(rows)}`;
+    wireNbBox();
   } else {
     const p = lab.problems.find((x) => x.num === current);
     const ta = !!p.ta;
@@ -1145,6 +1154,34 @@ function uploadPy(file) {
   r.readAsText(file);
 }
 
+// The notebook box on the About page: its own file button, drag-and-drop and status line.
+const nbState = { lab: "", html: "" };
+function nbSay(html, bad) {
+  nbState.lab = lab.id;
+  nbState.html = bad ? `<span class="bad">${html}</span>` : html;
+  const el = $("#nbstatus");
+  if (el) el.innerHTML = nbState.html;
+}
+function wireNbBox() {
+  const box = $("#colabbox");
+  if (!box) return;
+  const inp = $("#nbfile");
+  $("#nbupload").addEventListener("click", () => inp.click());
+  inp.addEventListener("change", (e) => { uploadFromAbout(e.target.files[0]); e.target.value = ""; });
+  ["dragenter", "dragover"].forEach((t) => box.addEventListener(t, (e) => { e.preventDefault(); box.classList.add("over"); }));
+  ["dragleave", "drop"].forEach((t) => box.addEventListener(t, () => box.classList.remove("over")));
+  box.addEventListener("drop", (e) => { e.preventDefault(); uploadFromAbout(e.dataTransfer.files[0]); });
+}
+function uploadFromAbout(file) {
+  if (!file || current !== 0) return;
+  const stop = (why, text) => nbSay(`<b>${esc(why)}</b> ${text}`, true);
+  if (!/\.ipynb$/i.test(file.name)) { stop("This is not a notebook.", `<b>${esc(file.name)}</b> is not an <b>.ipynb</b> file. In Colab press <b>File → Download → Download .ipynb</b> and upload that file. To upload a <b>.py</b> file, open a problem first.`); return; }
+  const r = new FileReader();
+  r.onload = () => uploadNotebook(file, String(r.result).replace(/\r\n/g, "\n"), stop);
+  r.onerror = () => stop("The file could not be read.", "Try again.");
+  r.readAsText(file);
+}
+
 // The notebook: take its import / def / class lines (in the worker), use them for every problem, run all tests.
 async function uploadNotebook(file, text, stop) {
   let nb = null;
@@ -1154,10 +1191,11 @@ async function uploadNotebook(file, text, stop) {
     : null;
   if (!cells) { stop("This .ipynb file could not be read.", `<b>${esc(file.name)}</b> is not a Jupyter notebook. In Colab press <b>File → Download → Download .ipynb</b> and upload that file.`); return; }
   if (!cells.some((c) => c.trim())) { stop("This notebook has no code.", `<b>${esc(file.name)}</b> has no code cells with code in them. Write your functions in Colab, then download the notebook again.`); return; }
-  if (runner.job) { $("#output").textContent = `Wait for the tests above to finish, then upload ${file.name} again.`; return; }
-  $("#output").textContent = runner.ready ? `Reading ${file.name}…` : `Loaded ${file.name}. It is read when Python is ready…`;
+  const say = (t) => { if (current === 0) nbSay(esc(t)); else $("#output").textContent = t; };
+  if (runner.job) { say(`Wait for the tests to finish, then upload ${file.name} again.`); return; }
+  say(runner.ready ? `Reading ${file.name}…` : `Loaded ${file.name}. It is read when Python is ready…`);
   await runner.whenReady();
-  if (runner.job) { $("#output").textContent = `Wait for the tests above to finish, then upload ${file.name} again.`; return; }
+  if (runner.job) { say(`Wait for the tests to finish, then upload ${file.name} again.`); return; }
   const r = await runner.extract(cells);
   if (!r || r.error) { stop("Could not read this notebook.", esc((r && r.error) || "unknown error")); return; }
   const now = Date.now();
@@ -1169,8 +1207,16 @@ async function uploadNotebook(file, text, stop) {
   if (current > 0) loadEditor(current);
   drawUpload();
   drawCard();
-  $("#output").textContent = `Loaded ${file.name}. Running the tests of every problem…`;
-  runTests(0);
+  say(`Loaded ${file.name}. Running the tests of every problem…`);
+  await runTests(0);
+  // On the About page: show the new status of every problem and a one-line summary.
+  if (current === 0) {
+    const need = lab.problems.filter((p) => Site.counted(lab.id, p.num));
+    const ok = need.filter((p) => stOf(p.num) === "pass").length;
+    const notes = nbNotes({ name: file.name, time: now });
+    nbSay(`<b>${esc(file.name)}: ${ok} of ${need.length} problems pass.</b> Open a problem to read the FAIL lines.` + notes.map((t) => `<span class="upnote">${t}</span>`).join(""));
+    renderSheet();
+  }
 }
 
 /* ---------- lab switching + routing ---------- */

@@ -2,7 +2,7 @@
 
 **Goal:** count how much work a function does, and write code that stays fast when the input is big.
 
-Like the other labs, you will **not** use `input()`. Each problem is a **function**: it gets its values from its **parameters** and gives the answer back with **`return`**. A test file calls your functions and checks the answers.
+Like the other labs, you will **not** use `input()`. Problems 1–6 are **functions**: each one gets its values from its **parameters** and gives the answer back with **`return`**. Problem 7 is a graph that you show your TA. A test file calls your functions and checks the answers.
 
 > Before this lab: the Python guide pages of Module 3 (graphs with matplotlib, counting steps, Big-O, measuring time with `timeit`).
 
@@ -32,12 +32,12 @@ You can write every problem in **one notebook** in Google Colab instead of the `
 4. Press **File → Download → Download .ipynb**.
 5. On the website, open **Lab 03 · Python**, open any problem and upload the `.ipynb` file. The tests run on **every** problem at once.
 
-The tests only use your `import`, `def` and `class` lines. Cells that draw graphs or measure time are not run by the tests.
+The tests only use your `import`, `def` and `class` lines. Cells that draw graphs or measure time are not run by the tests. So the problem 7 cell is not tested: your TA checks it.
 
 ### Rules
 
 - No `input()`. No `print()` for the answer — use `return`.
-- The tests do **not** need matplotlib. Drawing graphs is for practice (see "Draw it" under problems 1 and 2).
+- The tests do **not** need matplotlib. Drawing graphs is for practice (see "Draw it" under problems 1 and 2). Problem 7 is a graph checked by your TA.
 - Problems 5 and 6 have one **big** test (100,000 numbers). Each problem must finish in 5 seconds.
 - Do not edit `test_lab03.py`.
 
@@ -49,7 +49,7 @@ The tests only use your `import`, `def` and `class` lines. Cells that draw graph
 | 3, 4, 5, 6 | `lab03_p3.py`, `lab03_p4.py`, `lab03_p5.py`, `lab03_p6.py` |
 | 7 | Show your graph to your TA in class (no file) |
 
-Using Google Colab? Upload one `lab03.ipynb` file with all your problems instead of the `.py` files.
+Using Google Colab? Upload one `lab03.ipynb` file with all your problems instead of the `.py` files. Problem 7 is still shown to your TA.
 
 ---
 
@@ -362,6 +362,9 @@ Measure how the running time of two functions grows when `n` grows, and draw bot
 Use your `count_pairs` from problem 1 (O(N²)) and Python's `sum(range(n))` (O(N)).
 
 1. Make the sizes: `ns = np.linspace(10, 500, 20, dtype=int)` gives 20 whole numbers from 10 to 500.
+
+   If you work in a `.py` file, start it with `import timeit`, `import numpy as np` and `import matplotlib.pyplot as plt`. Also copy your `count_pairs` from problem 1 into the same file, so that `globals=globals()` can see it.
+
 2. For each `n` in `ns`, time each function with `timeit.timeit`, 10 runs each. Put the times in two lists.
 
    ```python

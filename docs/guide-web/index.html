@@ -216,9 +216,9 @@ table.t th{font-size:13px;color:var(--muted);font-weight:600}
 </div>
 
 <script>window.SITE_ROOT = "../";</script>
-<script src="../site-config.js?v=20261218b"></script>
-<script src="../lab-data.js?v=20261218b"></script>
-<script src="../site.js?v=20261218b"></script>
+<script src="../site-config.js?v=20261218c"></script>
+<script src="../lab-data.js?v=20261218c"></script>
+<script src="../site.js?v=20261218c"></script>
 <script>
 "use strict";
 const SITE_OK = Site.requireSid();
@@ -714,7 +714,7 @@ plt.show()` },
   {
     id: "py-timeit", title: "Measuring time with timeit",
     lede: "Big-O tells you the shape. timeit measures real time, so you can check the shape on a real computer.",
-    goals: ["Time linear vs binary search", "Compare a list and a set", "Solve 1 exercise"],
+    goals: ["Time linear vs binary search", "Compare a list and a set", "Time code written as a string (np.linspace)", "Solve 1 exercise"],
     blocks: [
       { type: "text", html: `
         <p>The <code>timeit</code> module runs a piece of code many times and gives the total time in <b>seconds</b>:</p>
@@ -783,7 +783,8 @@ plt.show()` },
       { type: "text", html: `
         <p><b>The way the DSA labs write it.</b> The real labs give <code>timeit</code> the code as a <b>string</b>, make the sizes with <code>np.linspace</code>, and add a title:</p>
         <pre><code>ns = np.linspace(1000, 20000, 10, dtype=int)   # 10 whole numbers from 1000 to 20000
-t = timeit.timeit('total(nums)', setup=f'nums = list(range({n}))', globals=globals(), number=10)</code></pre>
+for n in ns:
+    t = timeit.timeit('total(nums)', setup=f'nums = list(range({n}))', globals=globals(), number=10)</code></pre>
         <ul>
           <li><code>'total(nums)'</code>: the code to time, as a string.</li>
           <li><code>setup=…</code>: runs once before the timing (it is not timed). The <code>f'…{n}…'</code> puts the size in.</li>

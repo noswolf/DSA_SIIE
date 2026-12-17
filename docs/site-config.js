@@ -29,7 +29,7 @@ window.SITE_LESSON_TITLES = {
 // Titles of the Python guide pages (guide-web/index.html). Keep in sync with PAGES in that file.
 window.SITE_GUIDE_TITLES = {
   "py-setup": "Set up Python", "py-strings": "Strings", "py-lists": "Lists", "py-tuples": "Tuples", "py-dicts": "Dictionaries", "py-functions": "More about functions",
-  "py-plots": "Graphs with matplotlib", "py-steps": "Counting steps", "py-bigo": "Big-O", "py-timeit": "Measuring time with timeit",
+  "py-plots": "Drawing graphs with matplotlib", "py-steps": "Counting steps", "py-bigo": "Big-O", "py-timeit": "Measuring time with timeit",
   "py-classes": "Classes and objects", "py-methods": "Methods", "py-objlists": "Objects that hold a list", "py-inherit": "Inheritance (short)",
 };
 window.SITE_CONFIG = {

@@ -1,6 +1,6 @@
 # Lab 04 — Classes and objects
 
-**Goal:** write your own classes, and build the first data structures of the course: a stack, a circular queue and a hash table.
+**Goal:** write your own classes, and build the first data structures of the course: a stack, a circular queue, a hash table and a chain.
 
 Like the other labs, you will **not** use `input()`. Each problem is a **class**. The test file makes objects from your class, calls the methods, and checks what they `return`.
 
@@ -32,7 +32,7 @@ You can write every problem in **one notebook** in Google Colab instead of the `
 4. Press **File → Download → Download .ipynb**.
 5. On the website, open **Lab 04 · Python**, open any problem and upload the `.ipynb` file. The tests run on **every** problem at once.
 
-The tests only use your `import`, `def` and `class` lines. Cells that draw graphs or measure time are not run by the tests.
+The tests only use your `import`, `def` and `class` lines.
 
 ### Rules
 
@@ -393,7 +393,7 @@ Careful: `[[]] * size` makes **one** list shared by every bucket. Use a loop wit
 A **chain** keeps its items in a list, but the order of the chain is **not** the order of the list. Each item says where the **next** item is:
 
 - `values[i]` is the item at index `i`.
-- `nxt[i]` is the index of the item that comes **after** item `i`, or `None` when item `i` is the last one.
+- `nxt[i]` is the index of the item that comes **after** item `i`, or `None` when item `i` is the last one. (`nxt` is short for "next". `next` is already a Python word, so we use `nxt`.)
 - `head` is the index of the **first** item, or `None` when the chain is empty.
 
 Some items in `values` may not be in the chain at all. Only the items you reach from `head` count.
@@ -411,7 +411,7 @@ class Chain:
 |---|---|---|
 | `to_list()` | walks the chain from `head` | a list of the items, in chain order |
 | `length()` | — | how many items are in the chain |
-| `insert_after(i, value)` | adds `value` at the end of `values`, and links it **right after** the item at index `i` | the index of the new item |
+| `insert_after(i, value)` | adds `value` at the end of `values`, and links it **right after** the item at index `i` (`i` is always an item in the chain) | the index of the new item |
 
 ```python
 c = Chain(["C", "A", "B"], [None, 2, 0], 1)
@@ -421,7 +421,7 @@ c.insert_after(1, "Z")  # 3: the new item is values[3]
 c.to_list()             # ["A", "Z", "B", "C"]
 ```
 
-Follow `nxt`. Do not just go over `values` from left to right, and do not use `len(values)` for the length.
+Follow `nxt`. Do not just go over `values` from left to right. In `length()`, do not use `len(self.values)`: it also counts items that are not in the chain. Walk the chain and count instead.
 
 <details><summary>Hint 1 — the idea</summary>
 

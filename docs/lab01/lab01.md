@@ -31,16 +31,16 @@ You will **not** use `input()` in this lab. Each problem is a **function**. It g
 
 ### What to submit
 
-| Problem | When | Submit |
-|---|---|---|
-| 1, 2 | **In class** | Your flowchart as a **`.json` file** (**Save .json** on the website) **and** `lab01_p1.py`, `lab01_p2.py`. Your TA will ask you to open the `.json` and run it live. A PNG picture is optional. |
-| 3, 4, 5, 6 | **Homework** | `lab01_p3.py`, `lab01_p4.py`, `lab01_p5.py`, `lab01_p6.py` |
+| Problem | Submit |
+|---|---|
+| 1, 2 | Your flowchart as a **`.json` file** (**Save .json** on the website) **and** `lab01_p1.py`, `lab01_p2.py`. Your TA will ask you to open the `.json` and run it live. A PNG picture is optional. |
+| 3, 4, 5, 6 | `lab01_p3.py`, `lab01_p4.py`, `lab01_p5.py`, `lab01_p6.py` |
 
 The website names the files `p1_<studentID>.json` and `p2_<studentID>.json`.
 
 ---
 
-## Problem 1 — Letter Grade *(in class)*
+## Problem 1 — Letter Grade
 
 <!-- stars: 1 -->
 
@@ -101,7 +101,7 @@ In Python, "else if" is written `elif`.
 
 ---
 
-## Problem 2 — Quadrant *(in class)*
+## Problem 2 — Quadrant
 
 <!-- stars: 1.5 -->
 
@@ -157,7 +157,7 @@ else if x > 0 and y > 0: return "Q1"
 
 ---
 
-## Problem 3 — Point in Circle *(homework)*
+## Problem 3 — Point in Circle
 
 <!-- stars: 2 -->
 
@@ -202,7 +202,7 @@ return <your comparison>
 
 ---
 
-## Problem 4 — Heron's Formula *(homework)*
+## Problem 4 — Heron's Formula
 
 <!-- stars: 2.5 -->
 
@@ -253,7 +253,7 @@ Rounding: `round(10.8253, 2)` gives `10.83`.
 
 ---
 
-## Problem 5 — Which Century? *(homework)*
+## Problem 5 — Which Century?
 
 <!-- stars: 3 -->
 
@@ -299,7 +299,7 @@ Try these by hand: 1 → 1, 100 → 1, 101 → 2, 2000 → 20, 2001 → 21.
 
 ---
 
-## Problem 6 — Progressive Tax *(homework)*
+## Problem 6 — Progressive Tax
 
 <!-- stars: 3.5 -->
 

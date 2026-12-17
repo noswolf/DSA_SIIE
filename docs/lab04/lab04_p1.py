@@ -1,5 +1,5 @@
 """
-Lab 04, Problem 1 (in class) - Rectangle
+Lab 04, Problem 1 - Rectangle
 
 Write the methods of the class below. Save this file as lab04_p1.py.
 - Do NOT use input(). The test file makes objects and calls the methods for you.

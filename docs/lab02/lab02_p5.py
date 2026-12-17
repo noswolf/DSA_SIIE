@@ -1,5 +1,5 @@
 """
-Lab 02, Problem 5 (homework) - Rotate a List
+Lab 02, Problem 5 - Rotate a List
 
 Write the body of the function below. Save this file as lab02_p5.py.
 - Do NOT use input(). The test file calls your function for you.

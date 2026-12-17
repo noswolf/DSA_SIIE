@@ -1,5 +1,5 @@
 """
-Lab 03, Problem 4 (homework) - Binary Search with Steps
+Lab 03, Problem 4 - Binary Search with Steps
 
 Write the body of the function below. Save this file as lab03_p4.py.
 - Do NOT use input(). The test file calls your function for you.

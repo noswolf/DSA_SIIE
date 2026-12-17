@@ -1,5 +1,5 @@
 """
-Lab 04, Problem 5 (homework) - Circular Queue
+Lab 04, Problem 5 - Circular Queue
 
 Write the methods of the class below. Save this file as lab04_p5.py.
 - Do NOT use input(). The test file makes objects and calls the methods for you.

@@ -1,5 +1,5 @@
 """
-Lab 02, Problem 1 (in class) - Harshad Number
+Lab 02, Problem 1 - Harshad Number
 
 Write the body of the function below. Save this file as lab02_p1.py.
 - Do NOT use input(). The test file calls your function for you.

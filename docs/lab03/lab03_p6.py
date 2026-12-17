@@ -1,5 +1,5 @@
 """
-Lab 03, Problem 6 (homework) - Two Sum
+Lab 03, Problem 6 - Two Sum
 
 Write the body of the function below. Save this file as lab03_p6.py.
 - Do NOT use input(). The test file calls your function for you.

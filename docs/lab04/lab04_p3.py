@@ -1,5 +1,5 @@
 """
-Lab 04, Problem 3 (homework) - Clock
+Lab 04, Problem 3 - Clock
 
 Write the methods of the class below. Save this file as lab04_p3.py.
 - Do NOT use input(). The test file makes objects and calls the methods for you.

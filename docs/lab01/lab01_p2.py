@@ -1,5 +1,5 @@
 """
-Lab 01, Problem 2 (in class) - Quadrant
+Lab 01, Problem 2 - Quadrant
 
 Write the body of the function below. Save this file as lab01_p2.py.
 - Do NOT use input(). The test file calls your function for you.

@@ -1,5 +1,5 @@
 """
-Lab 02, Problem 4 (homework) - Letter Count
+Lab 02, Problem 4 - Letter Count
 
 Write the body of the function below. Save this file as lab02_p4.py.
 - Do NOT use input(). The test file calls your function for you.

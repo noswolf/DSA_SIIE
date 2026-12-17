@@ -31,14 +31,14 @@ Like the other labs, you will **not** use `input()`. Each problem is a **class**
 
 ### What to submit
 
-| Problem | When | Submit |
-|---|---|---|
-| 1, 2 | **In class** | `lab04_p1.py`, `lab04_p2.py` |
-| 3, 4, 5, 6 | **Homework** | `lab04_p3.py`, `lab04_p4.py`, `lab04_p5.py`, `lab04_p6.py` |
+| Problem | Submit |
+|---|---|
+| 1, 2 | `lab04_p1.py`, `lab04_p2.py` |
+| 3, 4, 5, 6 | `lab04_p3.py`, `lab04_p4.py`, `lab04_p5.py`, `lab04_p6.py` |
 
 ---
 
-## Problem 1 — Rectangle *(in class)*
+## Problem 1 — Rectangle
 
 <!-- stars: 1.5 -->
 
@@ -89,7 +89,7 @@ is_square(self): return width == height
 
 ---
 
-## Problem 2 — Bank Account *(in class)*
+## Problem 2 — Bank Account
 
 <!-- stars: 2 -->
 
@@ -141,7 +141,7 @@ get_balance():    return balance
 
 ---
 
-## Problem 3 — Clock *(homework)*
+## Problem 3 — Clock
 
 <!-- stars: 2.5 -->
 
@@ -194,7 +194,7 @@ show():
 
 ---
 
-## Problem 4 — Stack *(homework)*
+## Problem 4 — Stack
 
 <!-- stars: 2.5 -->
 
@@ -252,7 +252,7 @@ size():       return len(items)
 
 ---
 
-## Problem 5 — Circular Queue *(homework)*
+## Problem 5 — Circular Queue
 
 <!-- stars: 3.5 -->
 
@@ -310,7 +310,7 @@ dequeue():     if count == 0: return None
 
 ---
 
-## Problem 6 — Hash Table *(homework)*
+## Problem 6 — Hash Table
 
 <!-- stars: 4 -->
 

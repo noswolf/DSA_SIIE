@@ -633,16 +633,13 @@ function paintSteps() {
 
 /* ---------- problem sheet ---------- */
 function renderTabs() {
-  const inClass = Site.inClass(lab.id); // problems to do in class get a flag; homework gets none
   const tabs = [`<a class="tab" href="#${lab.id}">All problems</a>`];
   for (const p of lab.problems) {
     const r = stOf(p.num) === "error" ? "fail" : stOf(p.num);
     const mk = r === "pass" ? '<span class="mk pass">✓</span>' : r === "fail" ? '<span class="mk fail">✗</span>' : "";
-    const flag = inClass.includes(p.num) ? '<span class="flag" title="Do this one in class">⚑</span>' : "";
     const sk = Site.skipped(lab.id, p.num);
-    tabs.push(`<a class="tab${current === p.num ? " on" : ""}${sk ? " skip" : ""}" ${sk ? 'aria-disabled="true" title="You do not need to do this problem"' : `href="#${lab.id}/p${p.num}"`}>${flag}${p.num} · ${esc(p.fn || p.title)}${sk ? ' <span class="skipnote">(not needed)</span>' : ""}${mk}</a>`);
+    tabs.push(`<a class="tab${current === p.num ? " on" : ""}${sk ? " skip" : ""}" ${sk ? 'aria-disabled="true" title="You do not need to do this problem"' : `href="#${lab.id}/p${p.num}"`}>${p.num} · ${esc(p.fn || p.title)}${sk ? ' <span class="skipnote">(not needed)</span>' : ""}${mk}</a>`);
   }
-  if (inClass.length) tabs.push('<span class="tabkey">⚑ = do in class</span>');
   $("#tabs").innerHTML = tabs.join("");
 }
 
@@ -650,8 +647,8 @@ function statusOf(p) {
   const st = Site.pyStatus(lab.id, p);
   const map = { pass: ["ok", "✓ Passed"], late: ["part", "✓ Late"], fail: ["bad", "✗ Not passed"], error: ["err", "⚠ Error"] };
   if (map[st.status]) return { cls: map[st.status][0], text: map[st.status][1] };
-  // Not run yet: the in-class problems are Required. Homework shows nothing.
-  return /class/i.test(p.when) ? { cls: "req", text: "Required" } : null;
+  // Not run yet: nothing to show.
+  return null;
 }
 
 // "On this website": shown on the About page and at the top of the right column of every problem page.
@@ -681,7 +678,7 @@ function renderSheet() {
   if (current === 0) {
     const rows = lab.problems.map((p) => ({
       href: `#${lab.id}/p${p.num}`, num: p.num, title: p.title,
-      sub: `<code>${esc(p.fn)}(${esc((p.params || []).join(", "))})</code> · ${esc(p.when || "")}${p.due ? ` · due ${esc(p.due)}` : ""}`,
+      sub: `<code>${esc(p.fn)}(${esc((p.params || []).join(", "))})</code>${p.when ? ` · ${esc(p.when)}` : ""}${p.due ? ` · due ${esc(p.due)}` : ""}`,
       stars: p.stars,
       status: Site.skipped(lab.id, p.num) ? { cls: "", text: "Not needed" } : statusOf(p),
       skip: Site.skipped(lab.id, p.num),
@@ -692,9 +689,8 @@ function renderSheet() {
       ${Site.problemList(rows)}`;
   } else {
     const p = lab.problems.find((x) => x.num === current);
-    const inClass = /class/i.test(p.when);
     sheet.innerHTML = `<p class="kicker">Problem ${p.num} of ${lab.problems.length}</p><h1>${esc(p.title)}</h1>
-      ${p.when ? `<span class="when${inClass ? " inclass" : ""}">${esc(p.when)}</span>` : ""}<span class="duesm">${Site.starsText(p.stars)}${p.due ? ` · due ${esc(p.due)}` : ""}</span>
+      ${p.when ? `<span class="when">${esc(p.when)}</span>` : ""}<span class="duesm">${Site.starsText(p.stars)}${p.due ? ` · due ${esc(p.due)}` : ""}</span>
       <button type="button" class="btn jump" id="jumpsteps">↓ Go to the steps: download · upload · run</button>
       ${p.html}`;
     $("#jumpsteps").addEventListener("click", () => $("#dlbox").scrollIntoView({ block: "start" }));
@@ -703,7 +699,7 @@ function renderSheet() {
     if (def) {
       // (The Download button lives in step 1 of the right column only.)
       const row = def;
-      // From problem 3 on (the homework), invite the student to draw the flowchart first, in the Sandbox.
+      // From problem 3 on, invite the student to draw the flowchart first, in the Sandbox.
       const hasFlow = Site.STEPS.some((s) => s.kind === "flow" && s.lab === lab.id);
       // Only when the Flowchart Lab can run this problem: numbers, strings and True/False (no lists, tuples or dictionaries).
       const simple = (t) => !/^[\[({]/.test(String(t).trim());
@@ -733,10 +729,9 @@ function renderSheet() {
 function drawNext() {
   const ic = Site.inClass(lab.id);
   const passed = Site.pyPassed(lab.id, ic);
-  const hw = lab.problems.filter((p) => !/class/i.test(p.when) && !Site.skipped(lab.id, p.num));
   const why = passed < ic.length
-    ? `In class: pass problems ${ic.join(" and ")} (${passed} of ${ic.length} passed).` + (hw.length ? ` Problems ${hw[0].num}–${hw[hw.length - 1].num} are homework${hw[0].due ? `, due ${esc(hw[0].due)}` : ""}.` : "")
-    : `In-class problems passed.` + (hw.length ? ` Homework ${hw[0].num}–${hw[hw.length - 1].num} is homework${hw[0].due ? `, due ${esc(hw[0].due)}` : ""}.` : "");
+    ? `Pass every problem (${passed} of ${ic.length} passed).`
+    : `All problems passed.`;
   // Grey Back and green Next walk through About → problem 1 → … → last problem. Only the last one goes on to the next step.
   const total = lab.problems.length;
   const here = { kind: "python", lab: lab.id, module: lab.module };

@@ -1,5 +1,5 @@
 """
-Lab 01, Problem 1 (in class) - Letter Grade
+Lab 01, Problem 1 - Letter Grade
 
 Write the body of the function below. Save this file as lab01_p1.py.
 - Do NOT use input(). The test file calls your function for you.

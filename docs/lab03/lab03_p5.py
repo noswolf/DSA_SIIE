@@ -1,5 +1,5 @@
 """
-Lab 03, Problem 5 (homework) - Has a Duplicate?
+Lab 03, Problem 5 - Has a Duplicate?
 
 Write the body of the function below. Save this file as lab03_p5.py.
 - Do NOT use input(). The test file calls your function for you.

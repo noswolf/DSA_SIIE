@@ -1,5 +1,5 @@
 """
-Lab 03, Problem 1 (in class) - Count the Pairs
+Lab 03, Problem 1 - Count the Pairs
 
 Write the body of the function below. Save this file as lab03_p1.py.
 - Do NOT use input(). The test file calls your function for you.

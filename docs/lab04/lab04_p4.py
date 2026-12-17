@@ -1,5 +1,5 @@
 """
-Lab 04, Problem 4 (homework) - Stack
+Lab 04, Problem 4 - Stack
 
 Write the methods of the class below. Save this file as lab04_p4.py.
 - Do NOT use input(). The test file makes objects and calls the methods for you.

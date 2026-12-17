@@ -16,7 +16,7 @@ Rules for TAs and AI agents who edit the website in `docs/`. Paths in this file 
 
 1. Every problem is a **function**: it takes values as parameters and `return`s the answer. No `input()`, and `print` is never the answer.
 2. Per lab: `labNN.md` (problems) · one starter file per problem `labNN_p1.py` … `labNN_p6.py` · one `test_labNN.py` that loads each problem on its own (no file = `NO FILE` · broken file = `could not load` for that problem only). Run `python test_labNN.py` or `python test_labNN.py 3` with plain Python 3, no pytest.
-3. 6 problems per lab: problems 1–2 in class (a flowchart `.json` saved from the website + the function · the TA checks by having the student open the .json and run it · PNG optional) · problems 3–6 are homework (function only).
+3. 6 problems per lab: problems 1–2 also have a flowchart (a `.json` saved from the website + the function · the TA checks by having the student open the .json and run it · PNG optional) · problems 3–6: function only. Every problem counts the same: the Python step is done when every problem (not skipped) passes.
 4. Every problem has 3 hint levels in `<details>`: idea → flowchart outline in words → pseudo-code.
 5. Use only what has been taught: lab01 = function + if/else + `%` (no loops needed) · lab02 = loops + str/list/tuple/dict · lab03 = counting steps + Big-O (no graph to hand in) · lab04 = a class in every problem. Only lab01–02 have flowcharts, and the Flowchart Lab holds only numbers / strings / bools, so lab02 problems 1–2 must use numbers or strings.
 6. The website says **Module**, not week: Module 1 = if/else (first morning) · Module 2 = loops + collections (first afternoon) · Module 3 = matplotlib + Big-O · Module 4 = OOP. In code: `modules` / `openModules` / `step.module`.
@@ -61,7 +61,7 @@ Rules for TAs and AI agents who edit the website in `docs/`. Paths in this file 
 
 ## Python guide (`guide-web/index.html`)
 
-- An interactive guide for practice, not a place to check homework.
+- An interactive guide for practice, not a place to check lab work.
 - Module 1: `py-setup` (install Python · IDLE · watch out for `.py.txt`) · Module 2: `py-strings` `py-lists` `py-tuples` `py-dicts` `py-functions` · Module 3: `py-plots` `py-steps` `py-bigo` `py-timeit` · Module 4: `py-classes` `py-methods` `py-objlists` `py-inherit`.
 - Blocks on a page: `text` · `explore` · `run` · `try` (checked with `checks: [[call, expected]]` · several statements separated by `; `, the last one is the checked value) · `quiz`.
 - Runs on Pyodide in a worker (5-second timeout · `input()` does not work) and needs the internet. matplotlib loads on first import in 10–20 seconds, not counted in the time limit.
@@ -72,7 +72,7 @@ Rules for TAs and AI agents who edit the website in `docs/`. Paths in this file 
 - Edit `lab-web/index.html` directly. Problem data comes from `lab-data.js`.
 - Uploading runs that problem's tests at once. Files are not blocked by name: any text file runs, and a yellow note (`uploadNotes()`) appears if the function / class name, the number of parameters, or the file name looks wrong (`.py.txt` · another problem's file).
 - Test results give the case count `PASS (13/13 cases)` / `FAIL (8/13 cases pass)` + a `cases: ..xx..x` line. `parseOutput()` reads this format, so keep it when you edit `test_labNN.py`.
-- Problem page has two columns: problem on the left · 400px on the right = "How this page works" + steps ① Get the starter file ② Upload ③ Run. Pick a problem from the chip bar (All problems · 1 · 2 …). In-class problems carry a ⚑ flag.
+- Problem page has two columns: problem on the left · 400px on the right = "How this page works" + steps ① Get the starter file ② Upload ③ Run. Pick a problem from the chip bar (All problems · 1 · 2 …).
 - Starter files hold only the function + docstring: no `pass`, no other code.
 - The "Draw it first?" box links to the Sandbox. It shows when the lab has a Flowchart, for problem 3 and up, and when test values are numbers / strings.
 - The "Run all tests" button and the in-page code editor are hidden (`#runall` `hidden` · `SHOW_EDITOR = false`).

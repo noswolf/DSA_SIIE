@@ -1,5 +1,5 @@
 """
-Lab 01, Problem 6 (homework) - Progressive Tax
+Lab 01, Problem 6 - Progressive Tax
 
 Write the body of the function below. Save this file as lab01_p6.py.
 - Do NOT use input(). The test file calls your function for you.

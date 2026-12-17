@@ -1,5 +1,5 @@
 """
-Lab 02, Problem 7 (in class) - 3 n + 1
+Lab 02, Problem 7 - 3 n + 1
 
 Write the body of the function below. Save this file as lab02_p7.py.
 - Do NOT use input(). The test file calls your function for you.

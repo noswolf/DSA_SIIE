@@ -31,14 +31,14 @@ Like the other labs, you will **not** use `input()`. Each problem is a **functio
 
 ### What to submit
 
-| Problem | When | Submit |
-|---|---|---|
-| 1, 2 | **In class** | `lab03_p1.py`, `lab03_p2.py` |
-| 3, 4, 5, 6 | **Homework** | `lab03_p3.py`, `lab03_p4.py`, `lab03_p5.py`, `lab03_p6.py` |
+| Problem | Submit |
+|---|---|
+| 1, 2 | `lab03_p1.py`, `lab03_p2.py` |
+| 3, 4, 5, 6 | `lab03_p3.py`, `lab03_p4.py`, `lab03_p5.py`, `lab03_p6.py` |
 
 ---
 
-## Problem 1 — Count the Pairs *(in class)*
+## Problem 1 — Count the Pairs
 
 <!-- stars: 1.5 -->
 
@@ -91,7 +91,7 @@ return count
 
 ---
 
-## Problem 2 — Linear Search with Steps *(in class)*
+## Problem 2 — Linear Search with Steps
 
 <!-- stars: 2 -->
 
@@ -140,7 +140,7 @@ return (-1, steps)
 
 ---
 
-## Problem 3 — Halvings *(homework)*
+## Problem 3 — Halvings
 
 <!-- stars: 1.5 -->
 
@@ -187,7 +187,7 @@ return count
 
 ---
 
-## Problem 4 — Binary Search with Steps *(homework)*
+## Problem 4 — Binary Search with Steps
 
 <!-- stars: 3 -->
 
@@ -243,7 +243,7 @@ return (-1, steps)
 
 ---
 
-## Problem 5 — Has a Duplicate? *(homework)*
+## Problem 5 — Has a Duplicate?
 
 <!-- stars: 3 · speed -->
 
@@ -288,7 +288,7 @@ return False
 
 ---
 
-## Problem 6 — Two Sum *(homework)*
+## Problem 6 — Two Sum
 
 <!-- stars: 3.5 · speed -->
 

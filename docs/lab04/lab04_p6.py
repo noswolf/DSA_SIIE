@@ -1,5 +1,5 @@
 """
-Lab 04, Problem 6 (homework) - Hash Table
+Lab 04, Problem 6 - Hash Table
 
 Write the methods of the class below. Save this file as lab04_p6.py.
 - Do NOT use input(). The test file makes objects and calls the methods for you.

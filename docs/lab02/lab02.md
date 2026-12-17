@@ -32,14 +32,14 @@ Like Lab 01, you will **not** use `input()`. Each problem is a **function**: it 
 
 ### What to submit
 
-| Problem | When | Submit |
-|---|---|---|
-| 1, 7 | **In class** | Your flowcharts as **`.json` files** (**Save .json** on the website) **and** `lab02_p1.py`, `lab02_p7.py`. (Problem 2 is not needed.) Your TA will ask you to open the `.json` and run it live. A PNG picture is optional. |
-| 3, 4, 5, 6 | **Homework** | `lab02_p3.py`, `lab02_p4.py`, `lab02_p5.py`, `lab02_p6.py` |
+| Problem | Submit |
+|---|---|
+| 1, 7 | Your flowcharts as **`.json` files** (**Save .json** on the website) **and** `lab02_p1.py`, `lab02_p7.py`. (Problem 2 is not needed.) Your TA will ask you to open the `.json` and run it live. A PNG picture is optional. |
+| 3, 4, 5, 6 | `lab02_p3.py`, `lab02_p4.py`, `lab02_p5.py`, `lab02_p6.py` |
 
 ---
 
-## Problem 1 — Harshad Number *(in class)*
+## Problem 1 — Harshad Number
 
 <!-- stars: 1.5 -->
 
@@ -152,7 +152,7 @@ return bits
 
 ---
 
-## Problem 3 — FizzBuzz List *(homework)*
+## Problem 3 — FizzBuzz List
 
 <!-- stars: 2 -->
 
@@ -206,7 +206,7 @@ return result
 
 ---
 
-## Problem 4 — Letter Count *(homework)*
+## Problem 4 — Letter Count
 
 <!-- stars: 2.5 -->
 
@@ -252,7 +252,7 @@ A shorter way: `counts[ch] = counts.get(ch, 0) + 1`.
 
 ---
 
-## Problem 5 — Rotate a List *(homework)*
+## Problem 5 — Rotate a List
 
 <!-- stars: 3 -->
 
@@ -303,7 +303,7 @@ Another way: with `k = k % n`, the answer is `nums[n - k:] + nums[:n - k]`.
 
 ---
 
-## Problem 6 — Top Word *(homework)*
+## Problem 6 — Top Word
 
 <!-- stars: 3.5 -->
 
@@ -353,7 +353,7 @@ return (best, counts[best])
 
 ---
 
-## Problem 7 — 3 n + 1 *(in class)*
+## Problem 7 — 3 n + 1
 
 <!-- stars: 2 -->
 

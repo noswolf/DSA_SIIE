@@ -16,9 +16,9 @@ Python 3 only. Nothing to install.
 Stars and deadline for each problem: put this line right under the problem
 heading in labNN.md (the comment does not show when the .md is read):
 
-    ## Problem 3 — Point in Circle *(homework)*
+    ## Problem 1 — Letter Grade
 
-    <!-- stars: 2 · due: 2026-12-17 23:59 -->
+    <!-- stars: 2 -->
 
 stars: 0 to 5, halves allowed (2.5). due: optional, YYYY-MM-DD HH:MM, Thai time
 (leave it out: no deadline is shown).
@@ -242,7 +242,7 @@ def split_sheet(md, lab):
         body = "\n".join(p.pop("lines"))
         meta = META.search(body)
         if not meta:
-            sys.exit("%s problem %d: add <!-- stars: N --> (optional: · due: YYYY-MM-DD HH:MM) under the heading"
+            sys.exit("%s problem %d: add <!-- stars: N --> (optional: · due: YYYY-MM-DD HH:MM · speed) under the heading"
                      % (lab, p["num"]))
         stars = float(meta.group(1))
         if not (0 <= stars <= 5 and stars * 2 == int(stars * 2)):

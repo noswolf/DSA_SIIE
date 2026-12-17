@@ -1,5 +1,5 @@
 """
-Lab 02, Problem 6 (homework) - Top Word
+Lab 02, Problem 6 - Top Word
 
 Write the body of the function below. Save this file as lab02_p6.py.
 - Do NOT use input(). The test file calls your function for you.

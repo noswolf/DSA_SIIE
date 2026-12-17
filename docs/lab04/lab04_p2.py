@@ -1,5 +1,5 @@
 """
-Lab 04, Problem 2 (in class) - Bank Account
+Lab 04, Problem 2 - Bank Account
 
 Write the methods of the class below. Save this file as lab04_p2.py.
 - Do NOT use input(). The test file makes objects and calls the methods for you.

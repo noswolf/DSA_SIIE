@@ -1,5 +1,5 @@
 """
-Lab 01, Problem 4 (homework) - Heron's Formula
+Lab 01, Problem 4 - Heron's Formula
 
 Write the body of the function below. Save this file as lab01_p4.py.
 - Do NOT use input(). The test file calls your function for you.

@@ -1,5 +1,5 @@
 """
-Lab 03, Problem 3 (homework) - Halvings
+Lab 03, Problem 3 - Halvings
 
 Write the body of the function below. Save this file as lab03_p3.py.
 - Do NOT use input(). The test file calls your function for you.

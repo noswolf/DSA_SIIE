@@ -83,7 +83,8 @@
   // The number a flowchart problem shows in Lab Flowchart: its place in the list (1, 2, 3 ...),
   // not its Python Lab number (Lab 02 problem 7 shows as flowchart 3). Saved work keeps the real number.
   function flowNo(st, n) { const i = flowProblems(st).indexOf(n); return i < 0 ? n : i + 1; }
-  function inClass(lab) { return (LABS[lab] ? LABS[lab].problems : []).filter((p) => /class/i.test(p.when)).map((p) => p.num); }
+  // The problems a student must pass to finish the Python step: every problem that is not skipped.
+  function inClass(lab) { return (LABS[lab] ? LABS[lab].problems : []).map((p) => p.num).filter((n) => !skipped(lab, n)); }
   // A problem whose heading says *(skip …)* stays on the site, greyed out, and is not counted.
   function skipped(lab, n) { const p = (LABS[lab] ? LABS[lab].problems : []).find((x) => x.num === n); return !!p && /skip/i.test(p.when || ""); }
   function flowNeeded(st) { return flowProblems(st).filter((n) => !skipped(st.lab, n)); }

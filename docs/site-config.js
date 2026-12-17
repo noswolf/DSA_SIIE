@@ -38,9 +38,9 @@ window.SITE_CONFIG = {
   goalsStyle: "text",
   requireId: true,
   // Modules that end a class day. On the last page of these modules the student sees "Clear my work on this computer"
-  // (Modules 1 and 2 are taught on the same day, so the first day ends after Module 2).
-  endOfDayModules: [2],
-  openModules: 2, // published copy: only Modules 1-2 (Labs 01-02)
+  // (Modules 1-2 are taught on one day and Modules 3-4 on another, so each day ends after Module 2 or Module 4).
+  endOfDayModules: [2, 4],
+  openModules: 4, // Modules 1-4 (Labs 01-04)
   modules: [
     {
       n: 1, title: "if / else",
@@ -58,6 +58,20 @@ window.SITE_CONFIG = {
         { kind: "flow", lab: "lab02", problems: [1, 2, 7] }, // 2 is skipped (see lab02.md)
         { kind: "guides", pages: ["py-strings", "py-lists", "py-tuples", "py-dicts", "py-functions"] },
         { kind: "python", lab: "lab02" },
+      ],
+    },
+    {
+      n: 3, title: "matplotlib + Big-O",
+      steps: [
+        { kind: "guides", pages: ["py-plots", "py-steps", "py-bigo", "py-timeit"] },
+        { kind: "python", lab: "lab03" },
+      ],
+    },
+    {
+      n: 4, title: "Basic OOP",
+      steps: [
+        { kind: "guides", pages: ["py-classes", "py-methods", "py-objlists", "py-inherit"] },
+        { kind: "python", lab: "lab04" },
       ],
     },
   ],

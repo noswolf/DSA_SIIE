@@ -1,5 +1,5 @@
 """
-Lab 01, Problem 5 (homework) - Which Century?
+Lab 01, Problem 5 - Which Century?
 
 Write the body of the function below. Save this file as lab01_p5.py.
 - Do NOT use input(). The test file calls your function for you.

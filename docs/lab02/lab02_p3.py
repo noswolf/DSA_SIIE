@@ -1,5 +1,5 @@
 """
-Lab 02, Problem 3 (homework) - FizzBuzz List
+Lab 02, Problem 3 - FizzBuzz List
 
 Write the body of the function below. Save this file as lab02_p3.py.
 - Do NOT use input(). The test file calls your function for you.

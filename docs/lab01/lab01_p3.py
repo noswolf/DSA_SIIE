@@ -1,5 +1,5 @@
 """
-Lab 01, Problem 3 (homework) - Point in Circle
+Lab 01, Problem 3 - Point in Circle
 
 Write the body of the function below. Save this file as lab01_p3.py.
 - Do NOT use input(). The test file calls your function for you.

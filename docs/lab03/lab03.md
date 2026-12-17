@@ -22,6 +22,18 @@ Like the other labs, you will **not** use `input()`. Each problem is a **functio
 
 5. Read every `FAIL` line and fix. A `TOO SLOW` line means your answer may be right, but your code needs too many steps for a big input. Think about Big-O.
 
+### Or use Google Colab (nothing to install)
+
+You can write every problem in **one notebook** in Google Colab instead of the `.py` files.
+
+1. Open the starter notebook: [Open lab03.ipynb in Colab](https://colab.research.google.com/github/noswolf/DSA_SIIE/blob/main/docs/lab03/lab03.ipynb). Sign in with your Google account.
+2. Press **File → Save a copy in Drive**. Work in your copy, or your work is lost.
+3. Write each function in its cell. Run the **Quick check** cell under it: it prints `Quick check passed` when the examples work.
+4. Press **File → Download → Download .ipynb**.
+5. On the website, open **Lab 03 · Python**, open any problem and upload the `.ipynb` file. The tests run on **every** problem at once.
+
+The tests only use your `import`, `def` and `class` lines. Cells that draw graphs or measure time are not run by the tests.
+
 ### Rules
 
 - No `input()`. No `print()` for the answer — use `return`.
@@ -35,6 +47,9 @@ Like the other labs, you will **not** use `input()`. Each problem is a **functio
 |---|---|
 | 1, 2 | `lab03_p1.py`, `lab03_p2.py` |
 | 3, 4, 5, 6 | `lab03_p3.py`, `lab03_p4.py`, `lab03_p5.py`, `lab03_p6.py` |
+| 7 | Show your graph to your TA in class (no file) |
+
+Using Google Colab? Upload one `lab03.ipynb` file with all your problems instead of the `.py` files.
 
 ---
 
@@ -333,5 +348,58 @@ return (-1, -1)
 ```
 
 Check the order: look for the partner **before** you add `nums[j]`, so `i` and `j` are never the same position.
+
+</details>
+
+---
+
+## Problem 7 — Time It and Plot It *(check: by TA)*
+
+<!-- stars: 2 -->
+
+Measure how the running time of two functions grows when `n` grows, and draw both in one graph. The real DSA labs check Big-O this way. There is no test for this problem: **show your graph to your TA in class**.
+
+Use your `count_pairs` from problem 1 (O(N²)) and Python's `sum(range(n))` (O(N)).
+
+1. Make the sizes: `ns = np.linspace(10, 500, 20, dtype=int)` gives 20 whole numbers from 10 to 500.
+2. For each `n` in `ns`, time each function with `timeit.timeit`, 10 runs each. Put the times in two lists.
+
+   ```python
+   t = timeit.timeit('count_pairs(n)', setup=f'n={n}', globals=globals(), number=10)
+   ```
+
+3. Draw both lists against `ns` in **one** graph with `plt.plot`. Add `plt.xlabel`, `plt.ylabel`, `plt.title` and `plt.legend`.
+
+Easiest in Google Colab (the starter notebook has a cell for it). On your own computer it also works in a `.py` file: `pip install matplotlib numpy`, and end with `plt.show()`.
+
+Be ready to answer your TA:
+
+- Which line goes up faster? Why?
+- What is the Big-O of each line?
+- When `n` is two times bigger, about how many times longer does each line take?
+
+<details><summary>Hint 1 — the idea</summary>
+
+`timeit.timeit` runs the code `number` times and returns the **total** seconds. `setup=f'n={n}'` gives the code its `n`, and `globals=globals()` lets it see your `count_pairs`. Keep one list of times for each function.
+
+</details>
+
+<details><summary>Hint 2 — the steps</summary>
+
+`t_pairs = []` · `t_sum = []` · `for n in ns:` append the time of `'count_pairs(n)'` to `t_pairs`, and the time of `'sum(range(n))'` to `t_sum` · then `plt.plot(ns, t_pairs, label='count_pairs: O(N²)')` and `plt.plot(ns, t_sum, label='sum: O(N)')`.
+
+</details>
+
+<details><summary>Hint 3 — pseudo-code</summary>
+
+```
+ns = 20 sizes from 10 to 500
+t_pairs = empty list, t_sum = empty list
+for each n in ns:
+    add timeit of count_pairs(n), 10 runs, to t_pairs
+    add timeit of sum(range(n)), 10 runs, to t_sum
+plot ns against t_pairs, and ns against t_sum, each with a label
+add the x label, the y label, a title and the legend
+```
 
 </details>

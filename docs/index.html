@@ -141,9 +141,9 @@ a.step:hover{border-color:var(--accent)}
 </header>
 <div id="app"></div>
 
-<script src="site-config.js?v=20261214d"></script>
-<script src="lab-data.js?v=20261214d"></script>
-<script src="site.js?v=20261214d"></script>
+<script src="site-config.js?v=20261218a"></script>
+<script src="lab-data.js?v=20261218a"></script>
+<script src="site.js?v=20261218a"></script>
 <script>
 "use strict";
 const $ = (s) => document.querySelector(s);
@@ -207,7 +207,7 @@ function stepCard(st, moduleOpen, isNow) {
   } else {
     k = Site.labNo(st.lab) + " · Python";
     if (ready) {
-      const lab = Site.LABS[st.lab]; const all = lab.problems.map((p) => p.num).filter((n) => !Site.skipped(st.lab, n)); const ic = Site.inClass(st.lab);
+      const lab = Site.LABS[st.lab]; const all = lab.problems.map((p) => p.num).filter((n) => Site.counted(st.lab, n)); const ic = Site.inClass(st.lab);
       nm = lab.title.replace(/^Lab \d+\s*[—–-]\s*/, "");
       const a = Site.pyPassed(st.lab, ic), b = Site.pyPassed(st.lab, all);
       done = ic.length > 0 && a === ic.length;
@@ -282,6 +282,16 @@ function renderResults() {
       rows.push(`<tr class="wkrow"><td colspan="4">Module ${w.n} · ${esc(lab.title)}</td></tr>`);
       const saved = Site.get("py", labId) || {};
       lab.problems.forEach((p) => {
+        // A problem your TA checks in class: no tests, not counted.
+        if (Site.taCheck(labId, p.num)) {
+          rows.push(`<tr class="skip">
+          <td class="c-st"><span class="stt none">👀 TA checks</span></td>
+          <td class="c-star">${starsHtml(p.stars)}</td>
+          <td class="c-name"><a href="${Site.ROOT}lab-web/index.html#${labId}/p${p.num}">${p.num} · ${esc(p.title)}</a> <span class="tag">(checked by your TA in class)</span></td>
+          <td class="c-due dl"></td>
+        </tr>`);
+          return;
+        }
         const code = Site.get("pycode", labId + ":" + p.num);
         const s = Site.pyStatus(labId, p);
         count[s.status]++;

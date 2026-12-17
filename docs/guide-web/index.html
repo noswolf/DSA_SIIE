@@ -216,9 +216,9 @@ table.t th{font-size:13px;color:var(--muted);font-weight:600}
 </div>
 
 <script>window.SITE_ROOT = "../";</script>
-<script src="../site-config.js?v=20261214d"></script>
-<script src="../lab-data.js?v=20261214d"></script>
-<script src="../site.js?v=20261214d"></script>
+<script src="../site-config.js?v=20261218a"></script>
+<script src="../lab-data.js?v=20261218a"></script>
+<script src="../site.js?v=20261218a"></script>
 <script>
 "use strict";
 const SITE_OK = Site.requireSid();
@@ -778,6 +778,40 @@ plt.plot(sizes, t_list, "o-", label="x in list: O(N)")
 plt.plot(sizes, t_set, "o-", label="x in set: O(1)")
 plt.xlabel("N")
 plt.ylabel("seconds for 200 look-ups")
+plt.legend()
+plt.show()` },
+      { type: "text", html: `
+        <p><b>The way the DSA labs write it.</b> The real labs give <code>timeit</code> the code as a <b>string</b>, make the sizes with <code>np.linspace</code>, and add a title:</p>
+        <pre><code>ns = np.linspace(1000, 20000, 10, dtype=int)   # 10 whole numbers from 1000 to 20000
+t = timeit.timeit('total(nums)', setup=f'nums = list(range({n}))', globals=globals(), number=10)</code></pre>
+        <ul>
+          <li><code>'total(nums)'</code>: the code to time, as a string.</li>
+          <li><code>setup=…</code>: runs once before the timing (it is not timed). The <code>f'…{n}…'</code> puts the size in.</li>
+          <li><code>globals=globals()</code>: lets the string see your own functions, such as <code>total</code>.</li>
+        </ul>` },
+      { type: "run", title: "Your own function vs sorted()", note: "The same style as the real labs. Press Run: which line grows faster?", code:
+`import timeit
+import numpy as np
+import matplotlib.pyplot as plt
+
+def total(nums):
+    s = 0
+    for x in nums:
+        s += x
+    return s
+
+ns = np.linspace(1000, 20000, 10, dtype=int)
+t_total = []
+t_sorted = []
+for n in ns:
+    t_total.append(timeit.timeit('total(nums)', setup=f'nums = list(range({n}))', globals=globals(), number=10))
+    t_sorted.append(timeit.timeit('sorted(nums)', setup=f'import random; nums = random.sample(range({n}), {n})', number=10))
+
+plt.plot(ns, t_total, label="total: O(N)")
+plt.plot(ns, t_sorted, label="sorted: O(N log N)")
+plt.xlabel("N")
+plt.ylabel("seconds for 10 runs")
+plt.title("A loop vs sorted()")
 plt.legend()
 plt.show()` },
       { type: "try", key: "t1", q: "<code>time_sum(n)</code> makes the list <code>list(range(n))</code>, then returns the seconds that <b>one</b> <code>sum()</code> of it takes, measured with <code>timeit</code> over 10 runs. The check only tests that you return a small positive number.", code:

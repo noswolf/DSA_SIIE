@@ -22,6 +22,9 @@ heading in labNN.md (the comment does not show when the .md is read):
 
 stars: 0 to 5, halves allowed (2.5). due: optional, YYYY-MM-DD HH:MM, Thai time
 (leave it out: no deadline is shown).
+
+A problem the TA checks by eye in class (no tests, not counted): end its heading with
+*(check: by TA)*. It needs no starter file.
 """
 
 import html
@@ -251,6 +254,8 @@ def split_sheet(md, lab):
         if meta.group(2):  # due date is optional
             p["due"] = meta.group(2)
         p["speed"] = bool(meta.group(3))
+        # *(check: by TA)* in the heading: no starter file, no tests; the TA looks at it in class.
+        p["ta"] = bool(re.search(r"check:\s*by\s*TA", p["when"], re.I))
         fn = re.search(r"```python\s*\ndef\s+(\w+)\s*\(([^)]*)\)", body)
         cls = re.search(r"```python\s*\nclass\s+(\w+)\s*:\s*\n\s+def\s+__init__\s*\(\s*self\s*,?([^)]*)\)", body)
         if cls:  # a class problem: fn = class name, params = the __init__ parameters after self
@@ -304,6 +309,8 @@ def find_labs():
         title, intro, problems = split_sheet(md.read_text(encoding="utf-8"), lab)
         starters, missing = {}, []
         for p in problems:
+            if p["ta"]:
+                continue
             f = folder / ("%s_p%d.py" % (lab, p["num"]))
             if f.exists():
                 starters[str(p["num"])] = f.read_text(encoding="utf-8")
@@ -315,7 +322,7 @@ def find_labs():
         cases = load_cases(folder, lab)
         for p in problems:
             p["cases"] = cases.get(p["fn"], [])
-            if not p["cases"] and p.get("kind") != "class":
+            if not p["cases"] and p.get("kind") != "class" and not p["ta"]:
                 print("  warning: %s problem %d (%s) has no test cases" % (lab, p["num"], p["fn"]))
         labs[lab] = {
             "id": lab,
@@ -324,6 +331,8 @@ def find_labs():
             "problems": problems,
             "starters": starters,
             "test": test.read_text(encoding="utf-8"),
+            # labNN.ipynb next to the sheet: a starter notebook for Google Colab (the Python Lab shows a link to it)
+            "notebook": (folder / (lab + ".ipynb")).exists(),
         }
         print("%s: %d problems  (%s)" % (lab, len(problems), title.encode("ascii", "replace").decode()))
     return labs

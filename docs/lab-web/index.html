@@ -168,6 +168,10 @@ table.t th{font-size:13px;color:var(--muted);font-weight:600}
 .dlhere .muted{font-size:14px;color:var(--muted)}
 .drawfirst{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 0 18px;padding:12px 14px;border:1px solid var(--e-line);background:var(--e-bg);border-radius:10px;font-size:15px}
 .drawfirst b{color:var(--e-ink)}
+.colabbox{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 0 18px;padding:12px 14px;border:1px solid var(--line);background:var(--soft);border-radius:10px;font-size:15px}
+.tabody{padding:12px 14px;font-size:15px;line-height:1.55}
+.tabody p{margin:0 0 10px}
+.box[hidden],#howto[hidden],#tacolab[hidden]{display:none}
 .dlbody .muted{font-size:14px;color:var(--muted)}
 .dlbody .muted b{font-family:var(--mono);color:var(--ink)}
 /* the three numbered steps of the right column: done = green tick, now = the next thing to do */
@@ -276,11 +280,18 @@ table.t th{font-size:13px;color:var(--muted);font-weight:600}
   <section class="right">
    <div class="rbody">
     <div id="howto"></div>
+    <div class="box lstep" id="tabox" hidden>
+      <div class="bar"><span class="stt">Checked by your TA in class</span></div>
+      <div class="tabody">
+        <p>This problem has no website test. Do it in Google Colab (or in a <code>.py</code> file with matplotlib on your computer), then show your graph to your TA and answer the questions.</p>
+        <a class="btn primary" id="tacolab" href="#" target="_blank" rel="noopener">Open the notebook in Colab</a>
+      </div>
+    </div>
     <div class="box lstep" id="dlbox">
       <div class="bar"><span class="sn" aria-hidden="true">1</span><span class="stt">Get the starter file</span></div>
       <div class="dlbody">
         <button class="btn primary" id="dlstarter" type="button">Download starter</button>
-        <span class="muted">Open it in IDLE or VS Code and fill in the function. Keep the name <b id="dlname">lab01_p1.py</b>. New to Python? <a id="setuplink" href="../guide-web/index.html#py-setup">Set up Python</a> first.</span>
+        <span class="muted">Open it in IDLE or VS Code and fill in the function. Keep the name <b id="dlname">lab01_p1.py</b>. New to Python? <a id="setuplink" href="../guide-web/index.html#py-setup">Set up Python</a> first.<span id="colabhint" hidden> Or write every problem in <a id="colablink" href="#" target="_blank" rel="noopener">the Colab notebook</a> and upload the <b>.ipynb</b> in step 2.</span></span>
       </div>
     </div>
 
@@ -288,8 +299,8 @@ table.t th{font-size:13px;color:var(--muted);font-weight:600}
       <div class="bar"><span class="sn" aria-hidden="true">2</span><span class="stt">Upload <span id="fname">lab01_p1.py</span></span></div>
       <div class="drop" id="drop">
         <button class="btn primary" id="upload" type="button">Upload <span id="fname2">lab01_p1.py</span></button>
-        <span>or drop the file here · upload again after every change</span>
-        <input type="file" id="filein" accept=".py,text/x-python,text/plain" class="sr" tabindex="-1">
+        <span>or drop the file here · upload again after every change<span id="nbok" hidden> · a whole <b>.ipynb</b> from Colab works too</span></span>
+        <input type="file" id="filein" accept=".py,.ipynb,text/x-python,text/plain,application/x-ipynb+json" class="sr" tabindex="-1">
       </div>
       <div class="upwarn" id="upwarn" role="alert" hidden></div>
       <div class="upinfo" id="upinfo">No file yet.</div>
@@ -339,9 +350,9 @@ table.t th{font-size:13px;color:var(--muted);font-weight:600}
 </div>
 
 <script>window.SITE_ROOT = "../";</script>
-<script src="../site-config.js?v=20261214d"></script>
-<script src="../lab-data.js?v=20261214d"></script>
-<script src="../site.js?v=20261214d"></script>
+<script src="../site-config.js?v=20261218a"></script>
+<script src="../lab-data.js?v=20261218a"></script>
+<script src="../site.js?v=20261218a"></script>
 <script>
 "use strict";
 const SITE_OK = Site.requireSid();
@@ -352,6 +363,9 @@ const LABS = Site.STEPS.filter((s) => s.kind === "python" && Site.LABS[s.lab]).m
 const SHOW_EDITOR = false;
 const PYODIDE_URL = "https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js";
 const TIME_LIMIT_MS = 5000;
+// The starter notebook of a lab (labNN/labNN.ipynb), opened in Google Colab straight from GitHub.
+const colabUrl = (id) => `https://colab.research.google.com/github/noswolf/DSA_SIIE/blob/main/docs/${id}/${id}.ipynb`;
+const whenText = (p) => p.ta ? "Checked by your TA in class" : p.when;
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -413,6 +427,82 @@ def run_tests(mod, test_file, argv):
     finally:
         sys.stdout, sys.stderr, sys.argv, builtins.input = old
     return buf.getvalue()
+
+# ----- a Jupyter / Colab notebook -> one module -----
+# Keeps only the top-level import, def and class statements (and NAME = constant),
+# so cells that time things, draw graphs or print never run inside the tests.
+# A later def with the same name wins (the student fixed it in a later cell).
+import ast, json, importlib.util
+HEAVY = ("numpy", "matplotlib", "pandas", "scipy")
+
+def nb_module(cells):
+    nl = chr(10)
+    imports, defs, consts, skipped = [], {}, {}, []
+    for i, src in enumerate(cells, 1):
+        lines = str(src).replace(chr(13), "").split(nl)
+        lines = ["" if l.lstrip().startswith(("%", "!")) else l for l in lines]
+        text = nl.join(lines)
+        if not text.strip():
+            continue
+        try:
+            tree = ast.parse(text)
+        except SyntaxError as e:
+            first = next((l.strip() for l in lines if l.strip()), "")
+            skipped.append({"cell": i, "line": e.lineno or 0, "msg": str(e.msg), "first": first[:60]})
+            continue
+        for node in tree.body:
+            start = min([d.lineno for d in getattr(node, "decorator_list", [])] + [node.lineno])
+            seg = nl.join(lines[start - 1:node.end_lineno])
+            if isinstance(node, ast.Import):
+                imports.append({"src": seg, "mods": [a.name for a in node.names]})
+            elif isinstance(node, ast.ImportFrom):
+                imports.append({"src": seg, "mods": [node.module] if node.module and not node.level else []})
+            elif isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+                defs[node.name] = seg
+            elif isinstance(node, (ast.Assign, ast.AnnAssign)):
+                targets = node.targets if isinstance(node, ast.Assign) else [node.target]
+                if node.value is None or not all(isinstance(t, ast.Name) for t in targets):
+                    continue
+                try:
+                    ast.literal_eval(node.value)
+                except Exception:
+                    continue
+                consts[",".join(t.id for t in targets)] = seg
+    return json.dumps({"imports": imports, "defs": defs, "consts": consts, "skipped": skipped})
+
+def nb_finish(data):
+    nl = chr(10)
+    d = json.loads(data)
+    keep, dropped, seen = [], [], set()
+    for imp in d["imports"]:
+        if imp["src"] in seen:
+            continue
+        seen.add(imp["src"])
+        ok = bool(imp["mods"])
+        for m in imp["mods"]:
+            try:
+                ok = ok and importlib.util.find_spec(m) is not None
+            except Exception:
+                ok = False
+        (keep if ok else dropped).append(imp["src"])
+    parts = [nl.join(keep), nl.join(d["consts"].values()), (nl * 3).join(d["defs"].values())]
+    code = (nl * 3).join(x for x in parts if x.strip()) + nl
+    return json.dumps({"code": code, "names": list(d["defs"]), "skipped": d["skipped"], "dropped": dropped})
+
+# Import the big packages a file uses before the timer starts (only these: never the student's own files).
+def preimport(src):
+    try:
+        tree = ast.parse(src)
+    except SyntaxError:
+        return
+    for node in tree.body:
+        names = [a.name for a in node.names] if isinstance(node, ast.Import) else [node.module] if isinstance(node, ast.ImportFrom) and node.module and not node.level else []
+        for name in names:
+            if name.split(".")[0] in HEAVY:
+                try:
+                    importlib.import_module(name)
+                except Exception:
+                    pass
 \`;
 let py = null;
 const ready = loadPyodide().then((p) => { py = p; py.runPython(RUNNER); });
@@ -420,14 +510,34 @@ ready.then(() => postMessage({ type: "ready" }), (e) => postMessage({ type: "loa
 onmessage = async (e) => {
   const m = e.data;
   await ready;
+  if (m.kind === "extract") {
+    // A notebook: pick out its import / def / class lines. Nothing of the student's code runs here.
+    try {
+      const f1 = py.globals.get("nb_module"), cells = py.toPy(m.cells);
+      const first = JSON.parse(f1(cells)); f1.destroy(); cells.destroy();
+      const imps = first.imports.map((x) => x.src).join("\\n");
+      if (/\\b(numpy|matplotlib|pandas|scipy)\\b/.test(imps)) postMessage({ type: "loading", id: m.id });
+      try { await py.loadPackagesFromImports(imps); } catch (err) { /* a package Pyodide does not have: nb_finish drops that import */ }
+      const f2 = py.globals.get("nb_finish");
+      const out = f2(JSON.stringify(first)); f2.destroy();
+      postMessage({ type: "extracted", id: m.id, out });
+    } catch (err) {
+      postMessage({ type: "extracted", id: m.id, out: JSON.stringify({ error: String(err) }) });
+    }
+    return;
+  }
   try {
     const dir = "/home/pyodide/";
     py.FS.readdir(dir).forEach((f) => { if (f.indexOf(m.mod + "_p") === 0 && f.slice(-3) === ".py") py.FS.unlink(dir + f); });
     Object.keys(m.files).forEach((name) => py.FS.writeFile(dir + name, m.files[name]));
     py.FS.writeFile(dir + m.testName, m.test);
-    // Load the packages the files import (for example matplotlib). Not counted in the time limit.
+    // Load the packages the files import (numpy, matplotlib ...). Not counted in the time limit.
     const src = Object.values(m.files).join("\\n");
-    if (/^\\s*(import|from)\\s+matplotlib/m.test(src)) { postMessage({ type: "loading", id: m.id }); await py.loadPackage("matplotlib"); py.runPython("import matplotlib.pyplot"); }
+    if (/^\\s*(import|from)\\s+(numpy|matplotlib|pandas|scipy)\\b/m.test(src)) {
+      postMessage({ type: "loading", id: m.id });
+      try { await py.loadPackagesFromImports(src); } catch (err) { /* the test shows the ImportError */ }
+      const pre = py.globals.get("preimport"); pre(src); pre.destroy();
+    }
     postMessage({ type: "started", id: m.id });
     const fn = py.globals.get("run_tests");
     const out = fn(m.mod, m.testName, py.toPy(m.argv));
@@ -460,7 +570,12 @@ const runner = {
   onMessage(m) {
     if (m.type === "ready") { this.ready = true; setStatus("Python is ready.", false); updateRunButtons(); this.waiters.splice(0).forEach((f) => f()); }
     else if (m.type === "loadfail") { setStatus("Could not load Python. Check your internet, then reload the page.", false); }
-    else if (m.type === "loading" && this.job && m.id === this.job.id) { setStatus("Loading matplotlib… (the first time can take 10–20 seconds)", true); }
+    else if (m.type === "loading" && this.job && m.id === this.job.id) { setStatus("Loading numpy / matplotlib… (the first time can take 10–20 seconds)", true); }
+    else if (m.type === "extracted" && this.job && m.id === this.job.id) {
+      const job = this.job; this.job = null;
+      setStatus("Python is ready.", false); updateRunButtons();
+      job.resolve(JSON.parse(m.out));
+    }
     else if (m.type === "started" && this.job && m.id === this.job.id) { setStatus("Running the tests…", true); this.armTimer(); }
     else if (m.type === "done" && this.job && m.id === this.job.id) {
       clearTimeout(this.timer);
@@ -475,6 +590,15 @@ const runner = {
       this.job = { id, resolve };
       setStatus("Running the tests…", true); updateRunButtons();
       this.worker.postMessage({ id, mod: lab.id, files, testName: "test_" + lab.id + ".py", test: lab.test, argv: only ? [String(only)] : [] });
+    });
+  },
+  // Read a notebook (no time limit: nothing of the student's code runs).
+  extract(cells) {
+    return new Promise((resolve) => {
+      const id = ++this.seq;
+      this.job = { id, resolve };
+      setStatus("Reading your notebook…", true); updateRunButtons();
+      this.worker.postMessage({ id, kind: "extract", cells });
     });
   },
   // The time limit starts when the tests start (after any package loading).
@@ -598,6 +722,15 @@ function uploadNotes(n, fname, code) {
   }
   return notes;
 }
+// What the website took from an uploaded notebook, and what it left out.
+function nbNotes(f) {
+  const r = Site.get("ui", "nb:" + lab.id);
+  if (!r || r.name !== f.name || r.time !== f.time) return [];
+  const out = [`From your notebook we used: ${r.names.length ? r.names.map((x) => "<b>" + esc(x) + "</b>").join(", ") : "nothing (no def or class found)"}. Other code (timing, graphs, print) is not run by the tests.`];
+  (r.skipped || []).forEach((c) => out.push(`Code cell ${c.cell} has a syntax error (line ${c.line}: ${esc(c.msg)}) and was skipped. It starts with <b>${esc(c.first)}</b>. Fix it in Colab, run it, then download and upload again.`));
+  (r.dropped || []).forEach((x) => out.push(`This line was left out because the website cannot load it: <b>${esc(x)}</b>.`));
+  return out;
+}
 function drawUpload() {
   if (current === 0) { updateRunButtons(); return; }
   const n = current, name = fileName(n);
@@ -609,11 +742,19 @@ function drawUpload() {
   $("#dlname").textContent = name;
   $("#dlstarter").textContent = "Download " + name;
   $("#upwarn").hidden = true; $("#drop").classList.remove("bad");
-  const notes = has ? uploadNotes(n, f ? f.name : name, code) : [];
-  $("#upinfo").innerHTML = has
-    ? `Uploaded <b>${esc(f ? f.name : name)}</b>${f ? " · " + esc(fmtTime(f.time)) : ""} · ${code.split("\n").length} lines. Changed your file? Upload it again.`
-      + notes.map((t) => `<span class="upnote">${t}</span>`).join("")
-    : `No file yet. Write your code on your computer, save it as <b>${esc(name)}</b>, then upload it.`;
+  const nb = has && f && f.nb;
+  const notes = has ? uploadNotes(n, nb ? name : (f ? f.name : name), code) : [];
+  if (nb) notes.push(...nbNotes(f));
+  $("#upinfo").innerHTML = !has
+    ? `No file yet. Write your code on your computer, save it as <b>${esc(name)}</b>, then upload it.`
+    : nb
+      ? `Uploaded your notebook <b>${esc(f.name)}</b> · ${esc(fmtTime(f.time))}. It is used for every problem of this lab. Changed it? Download it from Colab again and upload it.`
+        + notes.map((t) => `<span class="upnote">${t}</span>`).join("")
+      : `Uploaded <b>${esc(f ? f.name : name)}</b>${f ? " · " + esc(fmtTime(f.time)) : ""} · ${code.split("\n").length} lines. Changed your file? Upload it again.`
+        + notes.map((t) => `<span class="upnote">${t}</span>`).join("");
+  $("#colabhint").hidden = !lab.notebook;
+  $("#colablink").href = colabUrl(lab.id);
+  $("#nbok").hidden = !lab.notebook;
   $("#codeview").hidden = !has;
   $("#codepre").textContent = code;
   updateRunButtons();
@@ -637,8 +778,8 @@ function renderTabs() {
   for (const p of lab.problems) {
     const r = stOf(p.num) === "error" ? "fail" : stOf(p.num);
     const mk = r === "pass" ? '<span class="mk pass">✓</span>' : r === "fail" ? '<span class="mk fail">✗</span>' : "";
-    const sk = Site.skipped(lab.id, p.num);
-    tabs.push(`<a class="tab${current === p.num ? " on" : ""}${sk ? " skip" : ""}" ${sk ? 'aria-disabled="true" title="You do not need to do this problem"' : `href="#${lab.id}/p${p.num}"`}>${p.num} · ${esc(p.fn || p.title)}${sk ? ' <span class="skipnote">(not needed)</span>' : ""}${mk}</a>`);
+    const sk = Site.skipped(lab.id, p.num), ta = Site.taCheck(lab.id, p.num);
+    tabs.push(`<a class="tab${current === p.num ? " on" : ""}${sk ? " skip" : ""}" ${sk ? 'aria-disabled="true" title="You do not need to do this problem"' : `href="#${lab.id}/p${p.num}"`}>${p.num} · ${esc(p.fn || p.title)}${sk ? ' <span class="skipnote">(not needed)</span>' : ""}${ta ? ' <span class="skipnote">(TA checks)</span>' : ""}${mk}</a>`);
   }
   $("#tabs").innerHTML = tabs.join("");
 }
@@ -664,6 +805,7 @@ function howtoHtml(inColumn) {
          <li>On the same problem page, press the blue <b>Upload</b> button. Upload the file again after every change.</li>`;
   if (inColumn && !SHOW_EDITOR) return `<ol><li>Do steps <b>1 → 2 → 3</b> below for each problem. Each problem has its own file.</li>
     <li>Read every <code>FAIL</code> line, fix your code, then upload the file again. The tests run by themselves after each upload.</li>
+    ${lab.notebook ? "<li>Using the Colab notebook? Upload the whole <code>.ipynb</code> in step 2 instead. Every problem is tested at once.</li>" : ""}
     <li>Keep the result box on your screen. Your TA will check it. If your teacher asks for a picture, press <b>Save result PNG</b>.</li></ol>`;
   return `${inColumn ? "" : "<b>On this website</b>"}<ol>${steps}
     <li>Press <b>Run problem ${inColumn ? current : "N"}</b> to run the tests again. Read every <code>FAIL</code> line, fix your code, and run again.</li>
@@ -678,22 +820,29 @@ function renderSheet() {
   if (current === 0) {
     const rows = lab.problems.map((p) => ({
       href: `#${lab.id}/p${p.num}`, num: p.num, title: p.title,
-      sub: `<code>${esc(p.fn)}(${esc((p.params || []).join(", "))})</code>${p.when ? ` · ${esc(p.when)}` : ""}${p.due ? ` · due ${esc(p.due)}` : ""}`,
+      sub: p.ta ? esc(whenText(p)) : `<code>${esc(p.fn)}(${esc((p.params || []).join(", "))})</code>${p.when ? ` · ${esc(p.when)}` : ""}${p.due ? ` · due ${esc(p.due)}` : ""}`,
       stars: p.stars,
-      status: Site.skipped(lab.id, p.num) ? { cls: "", text: "Not needed" } : statusOf(p),
+      status: Site.skipped(lab.id, p.num) ? { cls: "", text: "Not needed" } : p.ta ? { cls: "", text: "TA checks" } : statusOf(p),
       skip: Site.skipped(lab.id, p.num),
     }));
     sheet.innerHTML = `<p class="kicker">Module ${lab.module} · ${esc(Site.labNo(lab.id))} · Python</p><h1>${esc(lab.title)}</h1>
       <p class="lede">Write a function for each problem. Open a problem, upload its file (for example <code>${esc(fileName(1))}</code>) and run the tests.</p>
       <details class="aboutlab"><summary>About this lab</summary><div class="howto" style="margin-top:6px">${howtoHtml(false)}</div>${lab.intro}</details>
+      ${lab.notebook ? `<div class="colabbox"><span><b>Prefer Google Colab?</b> Write every problem in one notebook, nothing to install. Download it as <b>.ipynb</b> and upload it on any problem page: every problem is tested at once.</span><a class="btn" href="${colabUrl(lab.id)}" target="_blank" rel="noopener">Open ${esc(lab.id)}.ipynb in Colab →</a></div>` : ""}
       ${Site.problemList(rows)}`;
   } else {
     const p = lab.problems.find((x) => x.num === current);
+    const ta = !!p.ta;
     sheet.innerHTML = `<p class="kicker">Problem ${p.num} of ${lab.problems.length}</p><h1>${esc(p.title)}</h1>
-      ${p.when ? `<span class="when">${esc(p.when)}</span>` : ""}<span class="duesm">${Site.starsText(p.stars)}${p.due ? ` · due ${esc(p.due)}` : ""}</span>
-      <button type="button" class="btn jump" id="jumpsteps">↓ Go to the steps: download · upload · run</button>
+      ${p.when ? `<span class="when">${esc(whenText(p))}</span>` : ""}<span class="duesm">${Site.starsText(p.stars)}${p.due ? ` · due ${esc(p.due)}` : ""}</span>
+      ${ta ? "" : '<button type="button" class="btn jump" id="jumpsteps">↓ Go to the steps: download · upload · run</button>'}
       ${p.html}`;
-    $("#jumpsteps").addEventListener("click", () => $("#dlbox").scrollIntoView({ block: "start" }));
+    if (!ta) $("#jumpsteps").addEventListener("click", () => $("#dlbox").scrollIntoView({ block: "start" }));
+    // A problem the TA checks in class: no download / upload / run, just what to do.
+    ["#howto", "#dlbox", "#upbox", "#runbox"].forEach((id) => { $(id).hidden = ta; });
+    $("#tabox").hidden = !ta;
+    $("#tacolab").href = colabUrl(lab.id);
+    $("#tacolab").hidden = !lab.notebook;
     // A download button right under the "def ..." box, where the student reads the function name.
     const def = [...sheet.querySelectorAll("pre")].find((el) => /^\s*def\s/.test(el.textContent));
     if (def) {
@@ -720,7 +869,7 @@ function renderSheet() {
     }
   }
   $("#howto").innerHTML = current ? Site.howTo("pylab", "How this page works", `<div class="howto">${howtoHtml(true)}</div>`) : "";
-  if (current > 0) drawUpload();
+  if (current > 0 && !Site.taCheck(lab.id, current)) drawUpload();
   $("#runone").textContent = current ? `Run problem ${current}` : "Run one problem";
   updateRunButtons();
   drawNext();
@@ -754,7 +903,7 @@ function drawCard() {
   $("#cardlab").textContent = lab.id.replace("lab", "Lab ") + " · " + lab.title.replace(/^Lab \d+\s*[—–-]\s*/, "");
   // The card is about the problem on this page: one box per test case, and how many pass.
   // The status of every problem is in the bar of chips above the problem.
-  const need = lab.problems.filter((p) => !Site.skipped(lab.id, p.num));
+  const need = lab.problems.filter((p) => Site.counted(lab.id, p.num));
   const n = need.length;
   const passed = need.filter((p) => stOf(p.num) === "pass").length;
   const r = card && card.results && card.results[current];
@@ -851,6 +1000,7 @@ async function runTests(only) {
   // One run per problem: a loop that never ends (or a broken file) only fails its own problem.
   for (const p of lab.problems) {
     const n = p.num, label = ("Problem " + n + ": " + p.fn).padEnd(24);
+    if (p.ta) continue; // checked by the TA in class
     if (!nums.includes(n)) { if (!only) text.push(label + " NO FILE  (" + fileName(n) + " not uploaded yet)"); continue; }
     await runner.whenReady();
     codes[n] = codeOf(n);
@@ -904,14 +1054,14 @@ function savePng() {
   g.fillText("Student ID", 28, 104);
   g.fillStyle = "#1a1d23"; g.font = `700 22px Consolas, monospace`;
   g.fillText(sid, 118, 105);
-  const need = lab.problems.filter((p) => !Site.skipped(lab.id, p.num));
+  const need = lab.problems.filter((p) => Site.counted(lab.id, p.num));
   const n = need.length;
   const passed = need.filter((p) => stOf(p.num) === "pass").length;
   g.font = `700 34px ${F}`; g.textAlign = "right";
   g.fillText(`Score ${passed}/${n}`, W - 28, 106);
   g.textAlign = "center";
   const gap = 10, cw = (W - 56 - gap * (n - 1)) / n;
-  lab.problems.forEach((p, i) => {
+  need.forEach((p, i) => {
     const r0 = stOf(p.num), r = r0 === "error" ? "fail" : r0;
     const x = 28 + i * (cw + gap), y = 132;
     g.fillStyle = r === "pass" ? "#e5f5eb" : r === "fail" ? "#fbe7e8" : "#f7f8fa";
@@ -926,7 +1076,7 @@ function savePng() {
   });
   g.textAlign = "left"; g.fillStyle = "#5b6472"; g.font = `400 14px ${F}`;
   g.fillText("Tests run: " + fmtTime(card.time) + (card.note ? " · " + card.note : ""), 28, 240);
-  g.fillText("Code fingerprint: " + hash(lab.problems.map((p) => ((card.results[p.num] || {}).hash || "-")).join(",")), 28, 262);
+  g.fillText("Code fingerprint: " + hash(need.map((p) => ((card.results[p.num] || {}).hash || "-")).join(",")), 28, 262);
   c.toBlob((blob) => {
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
@@ -980,6 +1130,8 @@ function uploadPy(file) {
       stop("This does not look like a text file.", `<b>${esc(file.name)}</b> is not Python code (it may be a Word file or a picture). Upload your <b>.py</b> file: <b>${esc(want)}</b>.`);
       return;
     }
+    // A Jupyter / Colab notebook: one file for every problem of the lab.
+    if (/\.ipynb$/i.test(file.name) || (/^\s*\{/.test(code) && code.includes('"cells"') && code.includes('"nbformat"'))) { uploadNotebook(file, code, stop); return; }
     saveCode(n, code);
     Site.set("pyfile", ckey(n), { name: file.name, time: Date.now() });
     loadEditor(n);
@@ -991,6 +1143,34 @@ function uploadPy(file) {
     runner.whenReady().then(() => { if (current === n && !runner.job) runTests(n); });
   };
   r.readAsText(file);
+}
+
+// The notebook: take its import / def / class lines (in the worker), use them for every problem, run all tests.
+async function uploadNotebook(file, text, stop) {
+  let nb = null;
+  try { nb = JSON.parse(text); } catch (e) { /* not JSON */ }
+  const cells = nb && Array.isArray(nb.cells)
+    ? nb.cells.filter((c) => c && c.cell_type === "code").map((c) => Array.isArray(c.source) ? c.source.join("") : String(c.source || ""))
+    : null;
+  if (!cells) { stop("This .ipynb file could not be read.", `<b>${esc(file.name)}</b> is not a Jupyter notebook. In Colab press <b>File → Download → Download .ipynb</b> and upload that file.`); return; }
+  if (!cells.some((c) => c.trim())) { stop("This notebook has no code.", `<b>${esc(file.name)}</b> has no code cells with code in them. Write your functions in Colab, then download the notebook again.`); return; }
+  if (runner.job) { $("#output").textContent = `Wait for the tests above to finish, then upload ${file.name} again.`; return; }
+  $("#output").textContent = runner.ready ? `Reading ${file.name}…` : `Loaded ${file.name}. It is read when Python is ready…`;
+  await runner.whenReady();
+  if (runner.job) { $("#output").textContent = `Wait for the tests above to finish, then upload ${file.name} again.`; return; }
+  const r = await runner.extract(cells);
+  if (!r || r.error) { stop("Could not read this notebook.", esc((r && r.error) || "unknown error")); return; }
+  const now = Date.now();
+  lab.problems.filter((p) => Site.counted(lab.id, p.num)).forEach((p) => {
+    saveCode(p.num, r.code);
+    Site.set("pyfile", ckey(p.num), { name: file.name, time: now, nb: true });
+  });
+  Site.set("ui", "nb:" + lab.id, { name: file.name, time: now, names: r.names, skipped: r.skipped, dropped: r.dropped });
+  if (current > 0) loadEditor(current);
+  drawUpload();
+  drawCard();
+  $("#output").textContent = `Loaded ${file.name}. Running the tests of every problem…`;
+  runTests(0);
 }
 
 /* ---------- lab switching + routing ---------- */

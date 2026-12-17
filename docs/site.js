@@ -84,9 +84,12 @@
   // not its Python Lab number (Lab 02 problem 7 shows as flowchart 3). Saved work keeps the real number.
   function flowNo(st, n) { const i = flowProblems(st).indexOf(n); return i < 0 ? n : i + 1; }
   // The problems a student must pass to finish the Python step: every problem that is not skipped.
-  function inClass(lab) { return (LABS[lab] ? LABS[lab].problems : []).map((p) => p.num).filter((n) => !skipped(lab, n)); }
+  function inClass(lab) { return (LABS[lab] ? LABS[lab].problems : []).map((p) => p.num).filter((n) => counted(lab, n)); }
   // A problem whose heading says *(skip …)* stays on the site, greyed out, and is not counted.
   function skipped(lab, n) { const p = (LABS[lab] ? LABS[lab].problems : []).find((x) => x.num === n); return !!p && /skip/i.test(p.when || ""); }
+  // A problem whose heading says *(check: by TA)* has no tests: the TA looks at it in class. It is not counted.
+  function taCheck(lab, n) { const p = (LABS[lab] ? LABS[lab].problems : []).find((x) => x.num === n); return !!p && !!p.ta; }
+  function counted(lab, n) { return !skipped(lab, n) && !taCheck(lab, n); }
   function flowNeeded(st) { return flowProblems(st).filter((n) => !skipped(st.lab, n)); }
 
   // ---------- progress ----------
@@ -1067,7 +1070,7 @@ html[data-goals="text"] .site-goals li:not(.h)::before{content:counter(g) ".";di
 
   window.Site = {
     ROOT, CFG, LABS, STEPS, sid, setSid, validSid, isTeacher, TEACHER, signOut, clearMyWork, ask, requireSid, get, set,
-    moduleOf, isOpen, exists, same, find, url, label, labNo, lessonNum, guideNum, guideTitle, inClass, skipped, flowNeeded, flowNo, flowProblems,
+    moduleOf, isOpen, exists, same, find, url, label, labNo, lessonNum, guideNum, guideTitle, inClass, skipped, taCheck, counted, flowNeeded, flowNo, flowProblems,
     lessonDone, guideDone, flowDone, flowCount, pyResults, pyPassed, stepDone, current, dueDate, pyStatus,
     nextBar, backBtn, prevStep, sideNav, initSide, lockedPage, whoHtml, injectCss, problemList, starsText,
     goals, progress, setProgress, foldNav, nowModule, howTo, hlPy, errorTip,

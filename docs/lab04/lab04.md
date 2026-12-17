@@ -22,6 +22,18 @@ Like the other labs, you will **not** use `input()`. Each problem is a **class**
 
 5. A `FAIL` line shows every step of the test, then what went wrong: `s = Stack(); s.push(3); s.pop() -> expected 3, got None`.
 
+### Or use Google Colab (nothing to install)
+
+You can write every problem in **one notebook** in Google Colab instead of the `.py` files.
+
+1. Open the starter notebook: [Open lab04.ipynb in Colab](https://colab.research.google.com/github/noswolf/DSA_SIIE/blob/main/docs/lab04/lab04.ipynb). Sign in with your Google account.
+2. Press **File → Save a copy in Drive**. Work in your copy, or your work is lost.
+3. Write each class in its cell. Run the **Quick check** cell under it: it prints `Quick check passed` when the examples work.
+4. Press **File → Download → Download .ipynb**.
+5. On the website, open **Lab 04 · Python**, open any problem and upload the `.ipynb` file. The tests run on **every** problem at once.
+
+The tests only use your `import`, `def` and `class` lines. Cells that draw graphs or measure time are not run by the tests.
+
 ### Rules
 
 - No `input()`. No `print()` for the answer — use `return`.
@@ -34,7 +46,9 @@ Like the other labs, you will **not** use `input()`. Each problem is a **class**
 | Problem | Submit |
 |---|---|
 | 1, 2 | `lab04_p1.py`, `lab04_p2.py` |
-| 3, 4, 5, 6 | `lab04_p3.py`, `lab04_p4.py`, `lab04_p5.py`, `lab04_p6.py` |
+| 3, 4, 5, 6, 7 | `lab04_p3.py`, `lab04_p4.py`, `lab04_p5.py`, `lab04_p6.py`, `lab04_p7.py` |
+
+Using Google Colab? Upload one `lab04.ipynb` file with all your classes instead of the `.py` files.
 
 ---
 
@@ -367,5 +381,78 @@ count(): add up the length of every bucket
 ```
 
 Careful: `[[]] * size` makes **one** list shared by every bucket. Use a loop with `append([])`.
+
+</details>
+
+---
+
+## Problem 7 — Follow the Chain
+
+<!-- stars: 3 -->
+
+A **chain** keeps its items in a list, but the order of the chain is **not** the order of the list. Each item says where the **next** item is:
+
+- `values[i]` is the item at index `i`.
+- `nxt[i]` is the index of the item that comes **after** item `i`, or `None` when item `i` is the last one.
+- `head` is the index of the **first** item, or `None` when the chain is empty.
+
+Some items in `values` may not be in the chain at all. Only the items you reach from `head` count.
+
+With `values = ["C", "A", "B"]`, `nxt = [None, 2, 0]` and `head = 1`: start at index 1 (`"A"`), then `nxt[1]` is 2 (`"B"`), then `nxt[2]` is 0 (`"C"`), then `nxt[0]` is `None`: stop. The chain is A, B, C.
+
+This is the idea of a **linked list**: you can only walk from one item to the next. In the real DSA lab each item is an object with a link to the next object, but the walk is the same.
+
+```python
+class Chain:
+    def __init__(self, values, nxt, head):
+```
+
+| Method | What it does | Returns |
+|---|---|---|
+| `to_list()` | walks the chain from `head` | a list of the items, in chain order |
+| `length()` | — | how many items are in the chain |
+| `insert_after(i, value)` | adds `value` at the end of `values`, and links it **right after** the item at index `i` | the index of the new item |
+
+```python
+c = Chain(["C", "A", "B"], [None, 2, 0], 1)
+c.to_list()             # ["A", "B", "C"]
+c.length()              # 3
+c.insert_after(1, "Z")  # 3: the new item is values[3]
+c.to_list()             # ["A", "Z", "B", "C"]
+```
+
+Follow `nxt`. Do not just go over `values` from left to right, and do not use `len(values)` for the length.
+
+<details><summary>Hint 1 — the idea</summary>
+
+Keep a variable `i` for "where am I now". Start with `i = self.head`. While `i` is not `None`: use `self.values[i]`, then move with `i = self.nxt[i]`.
+
+</details>
+
+<details><summary>Hint 2 — the steps</summary>
+
+`__init__`: keep the three values as `self.values`, `self.nxt`, `self.head`. `to_list`: the walk from Hint 1, appending each item. `length`: the same walk, counting. `insert_after(i, value)`: `new = len(self.values)` · `self.values.append(value)` · `self.nxt.append(self.nxt[i])` · `self.nxt[i] = new` · `return new`.
+
+</details>
+
+<details><summary>Hint 3 — pseudo-code</summary>
+
+```
+to_list():
+    out = empty list
+    i = head
+    while i is not None:
+        add values[i] to out
+        i = nxt[i]
+    return out
+insert_after(i, value):
+    new = len(values)
+    add value to the end of values
+    add nxt[i] to the end of nxt      (the new item points where item i pointed)
+    nxt[i] = new                      (item i now points to the new item)
+    return new
+```
+
+Check the order in `insert_after`: copy `nxt[i]` **before** you change it.
 
 </details>

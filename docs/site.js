@@ -719,6 +719,7 @@ html[data-goals="text"] .site-goals li:not(.h)::before{content:counter(g) ".";di
   const navOpen = {};
   function foldNav(ul, module) {
     injectCss();
+    if (module) set("ui", "lastModule", module);
     let m = 0;
     const groups = {};
     [...ul.children].forEach((li) => {
@@ -810,7 +811,8 @@ html[data-goals="text"] .site-goals li:not(.h)::before{content:counter(g) ".";di
     });
   }
   // The module the menu should open on pages that are not a step (Sandbox, About).
-  function nowModule() { const c = current(); return c ? c.module : Math.max(1, Math.min(isTeacher() ? CFG.modules.length : CFG.openModules, CFG.modules.length)); }
+  // The Sandbox and About are not steps, so the menu keeps the module of the last step page the student had open.
+  function nowModule() { const k = get("ui", "lastModule"); if (k && k >= 1 && k <= CFG.modules.length && (isTeacher() || isOpen(k))) return k; const c = current(); return c ? c.module : Math.max(1, Math.min(isTeacher() ? CFG.modules.length : CFG.openModules, CFG.modules.length)); }
   // How-to box that is open on the first visit and folded after that (the student can open it again).
   function howTo(id, title, html) {
     injectCss();

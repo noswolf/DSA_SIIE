@@ -10,29 +10,30 @@ Like the other labs, you will **not** use `input()`. Problems 1–6 are **functi
 
 ## How to work
 
-1. Read the problem. Write down the **inputs** (parameters) and the **output** (what you return).
-2. Work out 2–3 examples by hand. For the "steps" problems, count the steps on paper too.
-3. Write the Python. Each problem has its own file: `lab03_p1.py` for problem 1, `lab03_p2.py` for problem 2, and so on.
-4. Run the tests. **On the website:** open **Lab 03 · Python** on the Roadmap, open a problem, upload your file and press **Run problem N**. **On your computer:** put your files in the same folder as `test_lab03.py`, then run:
-
-   ```
-   python test_lab03.py        # all problems you have files for
-   python test_lab03.py 5      # only problem 5
-   ```
-
-5. Read every `FAIL` line and fix. A `TOO SLOW` line means your answer may be right, but your code needs too many steps for a big input. Think about Big-O.
-
-### Or use Google Colab (nothing to install)
-
-You can write every problem in **one notebook** in Google Colab instead of the `.py` files.
+Work in **Google Colab**: one notebook holds every problem, and there is nothing to install.
 
 1. Open the starter notebook: [Open lab03.ipynb in Colab](https://colab.research.google.com/github/noswolf/DSA_SIIE/blob/main/docs/lab03/lab03.ipynb). Sign in with your Google account.
 2. Press **File → Save a copy in Drive**. Work in your copy, or your work is lost.
-3. Write each function in its cell. Run the **Quick check** cell under it: it prints `Quick check passed` when the examples work.
-4. Press **File → Download → Download .ipynb**.
-5. On the website, open **Lab 03 · Python**, open any problem and upload the `.ipynb` file. The tests run on **every** problem at once.
+3. For each problem: read it, write down the **inputs** (parameters) and the **output** (what you return), and work out 2–3 examples by hand. For the "steps" problems, count the steps on paper too.
+4. Write the Python in its cell. Run the **Check** cell under it: it shows ✓ or ✗ for each example, the same examples as the website. A ✗ never stops **Runtime → Run all**, so you can work on the problems in any order.
+5. Press **File → Download → Download .ipynb**.
+6. On the website, open **Lab 03 · Python** and press **Upload your .ipynb**. The tests run on **every** problem at once. Read every `FAIL` line, fix your notebook, and upload again.
+
+A `TOO SLOW` line means your answer may be right, but your code needs too many steps for a big input. Think about Big-O.
 
 The tests only use your `import`, `def` and `class` lines. Cells that draw graphs or measure time are not run by the tests. So the problem 7 cell is not tested: your TA checks it.
+
+### Or work on your computer (.py files)
+
+No Google account, or no internet? Use one `.py` file for each problem instead: `lab03_p1.py` for problem 1, and so on.
+
+- **On the website:** open **Lab 03 · Python**, open a problem, upload its file and press **Run problem N**.
+- **On your computer:** put your files in the same folder as `test_lab03.py`, then run:
+
+  ```
+  python test_lab03.py        # all problems you have files for
+  python test_lab03.py 5      # only problem 5
+  ```
 
 ### Rules
 
@@ -45,11 +46,10 @@ The tests only use your `import`, `def` and `class` lines. Cells that draw graph
 
 | Problem | Submit |
 |---|---|
-| 1, 2 | `lab03_p1.py`, `lab03_p2.py` |
-| 3, 4, 5, 6 | `lab03_p3.py`, `lab03_p4.py`, `lab03_p5.py`, `lab03_p6.py` |
-| 7 | Show your graph to your TA in class (no file) |
+| 1–6 | your `lab03.ipynb`, uploaded on the website (one file for all six) |
+| 7 | Show your graph to your TA in class, in the same notebook |
 
-Using Google Colab? Upload one `lab03.ipynb` file with all your problems instead of the `.py` files. Problem 7 is still shown to your TA.
+Working with `.py` files instead? Upload `lab03_p1.py` … `lab03_p6.py`, one on each problem page.
 
 ---
 
@@ -359,11 +359,9 @@ Check the order: look for the partner **before** you add `nums[j]`, so `i` and `
 
 Measure how the running time of two functions grows when `n` grows, and draw both in one graph. The real DSA labs check Big-O this way. There is no test for this problem: **show your graph to your TA in class**.
 
-Use your `count_pairs` from problem 1 (O(N²)) and Python's `sum(range(n))` (O(N)).
+Use your `count_pairs` from problem 1 (O(N²)) and Python's `sum(range(n))` (O(N)). Write it in the problem 7 cell of your notebook: it already has the imports. Run the problem 1 cell first, so the notebook knows `count_pairs`.
 
 1. Make the sizes: `ns = np.linspace(10, 500, 20, dtype=int)` gives 20 whole numbers from 10 to 500.
-
-   If you work in a `.py` file, start it with `import timeit`, `import numpy as np` and `import matplotlib.pyplot as plt`. Also copy your `count_pairs` from problem 1 into the same file, so that `globals=globals()` can see it.
 
 2. For each `n` in `ns`, time each function with `timeit.timeit`, 10 runs each. Put the times in two lists.
 
@@ -373,7 +371,7 @@ Use your `count_pairs` from problem 1 (O(N²)) and Python's `sum(range(n))` (O(N
 
 3. Draw both lists against `ns` in **one** graph with `plt.plot`. Add `plt.xlabel`, `plt.ylabel`, `plt.title` and `plt.legend`.
 
-Easiest in Google Colab (the starter notebook has a cell for it). On your own computer it also works in a `.py` file: `pip install matplotlib numpy`, and end with `plt.show()`.
+Working with `.py` files? Make a new file, start it with `import timeit`, `import numpy as np` and `import matplotlib.pyplot as plt`, and copy your `count_pairs` from problem 1 into it, so that `globals=globals()` can see it. Run `pip install matplotlib numpy` once, and end the file with `plt.show()`.
 
 Be ready to answer your TA:
 

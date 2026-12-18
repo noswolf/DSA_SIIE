@@ -10,29 +10,30 @@ Like the other labs, you will **not** use `input()`. Each problem is a **class**
 
 ## How to work
 
-1. Read the problem. Write down the **attributes** (what each object remembers, set in `__init__`) and the **methods** (what each one returns).
-2. Work out an example by hand: make an object, call the methods one by one, and write down what each returns.
-3. Write the Python. Each problem has its own file: `lab04_p1.py` for problem 1, and so on.
-4. Run the tests. **On the website:** open **Lab 04 · Python** on the Roadmap, open a problem, upload your file and press **Run problem N**. **On your computer:** put your files in the same folder as `test_lab04.py`, then run:
-
-   ```
-   python test_lab04.py        # all problems you have files for
-   python test_lab04.py 4      # only problem 4
-   ```
-
-5. A `FAIL` line shows every step of the test, then what went wrong: `s = Stack(); s.push(3); s.pop() -> expected 3, got None`.
-
-### Or use Google Colab (nothing to install)
-
-You can write every problem in **one notebook** in Google Colab instead of the `.py` files.
+Work in **Google Colab**: one notebook holds every problem, and there is nothing to install.
 
 1. Open the starter notebook: [Open lab04.ipynb in Colab](https://colab.research.google.com/github/noswolf/DSA_SIIE/blob/main/docs/lab04/lab04.ipynb). Sign in with your Google account.
 2. Press **File → Save a copy in Drive**. Work in your copy, or your work is lost.
-3. Write each class in its cell. Run the **Quick check** cell under it: it prints `Quick check passed` when the examples work.
-4. Press **File → Download → Download .ipynb**.
-5. On the website, open **Lab 04 · Python**, open any problem and upload the `.ipynb` file. The tests run on **every** problem at once.
+3. For each problem: read it, write down the **attributes** (what each object remembers, set in `__init__`) and the **methods** (what each one returns). Make an object on paper, call the methods one by one, and write down what each returns.
+4. Write the Python in its cell. Run the **Check** cell under it: it shows ✓ or ✗ for each example, the same examples as the website. A ✗ never stops **Runtime → Run all**, so you can work on the problems in any order.
+5. Press **File → Download → Download .ipynb**.
+6. On the website, open **Lab 04 · Python** and press **Upload your .ipynb**. The tests run on **every** problem at once. Read every `FAIL` line, fix your notebook, and upload again.
+
+A `FAIL` line shows every step of the test, then what went wrong: `s = Stack(); s.push(3); s.pop() -> expected 3, got None`.
 
 The tests only use your `import`, `def` and `class` lines.
+
+### Or work on your computer (.py files)
+
+No Google account, or no internet? Use one `.py` file for each problem instead: `lab04_p1.py` for problem 1, and so on.
+
+- **On the website:** open **Lab 04 · Python**, open a problem, upload its file and press **Run problem N**.
+- **On your computer:** put your files in the same folder as `test_lab04.py`, then run:
+
+  ```
+  python test_lab04.py        # all problems you have files for
+  python test_lab04.py 4      # only problem 4
+  ```
 
 ### Rules
 
@@ -45,10 +46,9 @@ The tests only use your `import`, `def` and `class` lines.
 
 | Problem | Submit |
 |---|---|
-| 1, 2 | `lab04_p1.py`, `lab04_p2.py` |
-| 3, 4, 5, 6, 7 | `lab04_p3.py`, `lab04_p4.py`, `lab04_p5.py`, `lab04_p6.py`, `lab04_p7.py` |
+| 1–7 | your `lab04.ipynb`, uploaded on the website (one file for all seven) |
 
-Using Google Colab? Upload one `lab04.ipynb` file with all your classes instead of the `.py` files.
+Working with `.py` files instead? Upload `lab04_p1.py` … `lab04_p7.py`, one on each problem page.
 
 ---
 

@@ -4,36 +4,39 @@
 
 Like the other labs, you will **not** use `input()`. Each problem is a **class**. The test file makes objects from your class, calls the methods, and checks what they `return`.
 
-> Before this lab: the Python guide pages of Module 4 (classes and objects, methods, objects that hold a list, inheritance).
+> Before this lab: the Python guide pages of Module 4 (classes and objects, class attributes, methods, `__str__` and `__repr__`, objects that hold a list, inheritance, abstract base classes). Problems 4–7 each have their own guide page with a step-by-step picture: [Stack](https://noswolf.github.io/DSA_SIIE/guide-web/index.html#py-stack), [Circular queue](https://noswolf.github.io/DSA_SIIE/guide-web/index.html#py-queue), [Hash table](https://noswolf.github.io/DSA_SIIE/guide-web/index.html#py-hash), [A chain](https://noswolf.github.io/DSA_SIIE/guide-web/index.html#py-chain).
 
 ---
 
 ## How to work
 
-Work in **Google Colab**: one notebook holds every problem, and there is nothing to install.
+Each problem has its own file: `lab04_p1.py` for problem 1, `lab04_p2.py` for problem 2, and so on. This is the same as Lab 01 and Lab 02.
 
-1. Open the starter notebook: [Open lab04.ipynb in Colab](https://colab.research.google.com/github/noswolf/DSA_SIIE/blob/main/docs/lab04/lab04.ipynb). Sign in with your Google account.
-2. Press **File → Save a copy in Drive**. Work in your copy, or your work is lost.
-3. For each problem: read it, write down the **attributes** (what each object remembers, set in `__init__`) and the **methods** (what each one returns). Make an object on paper, call the methods one by one, and write down what each returns.
-4. Write the Python in its cell. Run the **Check** cell under it: it shows ✓ or ✗ for each example, the same examples as the website. A ✗ never stops **Runtime → Run all**, so you can work on the problems in any order.
-5. Press **File → Download → Download .ipynb**.
-6. On the website, open **Lab 04 · Python** and press **Upload your .ipynb**. The tests run on **every** problem at once. Read every `FAIL` line, fix your notebook, and upload again.
+1. Open a problem on the website and press **Download lab04_pN.py**. Open it in IDLE or VS Code.
+2. Read it. Write down the **attributes** (what each object remembers, set in `__init__`) and the **methods** (what each one returns). Make an object on paper, call the methods one by one, and write down what each returns.
+3. Write the Python. Keep the file name.
+4. Run the tests. **On the website:** on the same problem page, press **Upload** and choose your file. The tests run by themselves. **On your computer:** put your files in the same folder as `test_lab04.py`, then run:
+
+   ```
+   python test_lab04.py        # all problems you have files for
+   python test_lab04.py 4      # only problem 4
+   ```
+
+5. Read every `FAIL` line, fix your file, and upload it again.
 
 A `FAIL` line shows every step of the test, then what went wrong: `s = Stack(); s.push(3); s.pop() -> expected 3, got None`.
 
 The tests only use your `import`, `def` and `class` lines.
 
-### Or work on your computer (.py files)
+### Or work in Google Colab (one notebook)
 
-No Google account, or no internet? Use one `.py` file for each problem instead: `lab04_p1.py` for problem 1, and so on.
+Prefer Google Colab? One notebook holds every problem, and there is nothing to install. Upload one file, and the website tests every problem at once.
 
-- **On the website:** open **Lab 04 · Python**, open a problem, upload its file and press **Run problem N**.
-- **On your computer:** put your files in the same folder as `test_lab04.py`, then run:
-
-  ```
-  python test_lab04.py        # all problems you have files for
-  python test_lab04.py 4      # only problem 4
-  ```
+1. Open the starter notebook: [Open lab04.ipynb in Colab](https://colab.research.google.com/github/noswolf/DSA_SIIE/blob/main/docs/lab04/lab04.ipynb). Sign in with your Google account.
+2. Press **File → Save a copy in Drive**. Work in your copy, or your work is lost.
+3. Write the Python in its cell. Run the **Check** cell under it: it shows ✓ or ✗ for each example, the same examples as the website. A ✗ never stops **Runtime → Run all**, so you can work on the problems in any order.
+4. Press **File → Download → Download .ipynb**.
+5. On the website, open **Lab 04 · Python** and press **Upload your .ipynb**. The tests run on **every** problem at once. Read every `FAIL` line, fix your notebook, and upload again.
 
 ### Rules
 
@@ -46,9 +49,9 @@ No Google account, or no internet? Use one `.py` file for each problem instead: 
 
 | Problem | Submit |
 |---|---|
-| 1–7 | your `lab04.ipynb`, uploaded on the website (one file for all seven) |
+| 1–7 | `lab04_p1.py` … `lab04_p7.py`, uploaded on each problem page |
 
-Working with `.py` files instead? Upload `lab04_p1.py` … `lab04_p7.py`, one on each problem page.
+Working in Colab instead? Upload your `lab04.ipynb` once: it counts for all seven problems.
 
 ---
 
@@ -214,6 +217,8 @@ show():
 
 A **stack** is like a pile of plates: you add on top and take from the top. The last item in is the first item out.
 
+> New to stacks? Read the guide page [Stack](https://noswolf.github.io/DSA_SIIE/guide-web/index.html#py-stack) first. Its picture runs `push`, `pop` and `peek` step by step.
+
 Keep the items in a list inside the object. The top of the stack is the **end** of the list.
 
 ```python
@@ -269,6 +274,8 @@ size():       return len(items)
 ## Problem 5 — Circular Queue
 
 <!-- stars: 3.5 -->
+
+> New to queues? Read the guide page [Circular queue](https://noswolf.github.io/DSA_SIIE/guide-web/index.html#py-queue) first. Its picture shows `head` and `count`, and how the back wraps around to index 0.
 
 A **queue** is a line at a shop: the first item in is the first item out. A **circular queue** keeps the items in a **fixed** list of `capacity` places, and wraps around to index 0 when it reaches the end, with `%`.
 
@@ -327,6 +334,8 @@ dequeue():     if count == 0: return None
 ## Problem 6 — Hash Table
 
 <!-- stars: 4 -->
+
+> New to hash tables? Read the guide page [Hash table](https://noswolf.github.io/DSA_SIIE/guide-web/index.html#py-hash) first. Its picture puts keys into buckets, shows a collision, and finds a key.
 
 A **hash table** finds a value by its key in about one step, like a dictionary. It has `size` **buckets** (a list of lists). The key (a whole number) goes into bucket `key % size`. Two keys can land in the same bucket (for example 3 and 13 when size is 10), so each bucket is a **list** of `[key, value]` pairs.
 
@@ -389,6 +398,8 @@ Careful: `[[]] * size` makes **one** list shared by every bucket. Use a loop wit
 ## Problem 7 — Follow the Chain
 
 <!-- stars: 3 -->
+
+> New to chains? Read the guide page [A chain (linked list)](https://noswolf.github.io/DSA_SIIE/guide-web/index.html#py-chain) first. Its picture walks this very chain and shows `insert_after`.
 
 A **chain** keeps its items in a list, but the order of the chain is **not** the order of the list. Each item says where the **next** item is:
 

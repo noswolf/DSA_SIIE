@@ -144,9 +144,9 @@ a.step:hover{border-color:var(--accent)}
 </header>
 <div id="app"></div>
 
-<script src="site-config.js?v=20261218g"></script>
-<script src="lab-data.js?v=20261218g"></script>
-<script src="site.js?v=20261218g"></script>
+<script src="site-config.js?v=20261220c"></script>
+<script src="lab-data.js?v=20261220c"></script>
+<script src="site.js?v=20261220c"></script>
 <script>
 "use strict";
 const $ = (s) => document.querySelector(s);
@@ -318,7 +318,7 @@ function renderResults() {
         rows.push(`<tr${Site.skipped(labId, p.num) ? ' class="skip"' : ""}>
           <td class="c-st"><span class="stt ${s.status}">${LABEL[s.status]}</span></td>
           <td class="c-star">${starsHtml(p.stars)}</td>
-          <td class="c-name">${Site.skipped(labId, p.num) ? `${p.num} · ${esc(p.title)}` : `<a href="${Site.ROOT}lab-web/index.html#${labId}/p${p.num}">${p.num} · ${esc(p.title)}</a>`}${Site.skipped(labId, p.num) ? ' <span class="tag">(not needed)</span>' : ""}</td>
+          <td class="c-name">${Site.skipped(labId, p.num) ? `${p.num} · ${esc(p.title)}` : `<a href="${Site.ROOT}lab-web/index.html#${labId}/p${p.num}">${p.num} · ${esc(p.title)}</a>`}${Site.skipped(labId, p.num) ? ' <span class="tag">(not needed)</span>' : ""}${Site.challenge(labId, p.num) ? ' <span class="chal">Challenge</span> <span class="tag">(optional, not counted)</span>' : ""}</td>
           <td class="c-due dl">${note ? `<small>${note}</small>` : ""}</td>
         </tr>`);
       });

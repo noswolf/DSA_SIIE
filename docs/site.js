@@ -89,7 +89,9 @@
   function skipped(lab, n) { const p = (LABS[lab] ? LABS[lab].problems : []).find((x) => x.num === n); return !!p && /skip/i.test(p.when || ""); }
   // A problem whose heading says *(check: by TA)* has no tests: the TA looks at it in class. It is not counted.
   function taCheck(lab, n) { const p = (LABS[lab] ? LABS[lab].problems : []).find((x) => x.num === n); return !!p && !!p.ta; }
-  function counted(lab, n) { return !skipped(lab, n) && !taCheck(lab, n); }
+  // A problem whose heading says *(challenge …)* is optional: it stays open and testable, but it is not counted.
+  function challenge(lab, n) { const p = (LABS[lab] ? LABS[lab].problems : []).find((x) => x.num === n); return !!p && /challenge/i.test(p.when || ""); }
+  function counted(lab, n) { return !skipped(lab, n) && !taCheck(lab, n) && !challenge(lab, n); }
   function flowNeeded(st) { return flowProblems(st).filter((n) => !skipped(st.lab, n)); }
 
   // ---------- progress ----------
@@ -191,6 +193,8 @@ pre:not(.out):not(.output){border:1px solid var(--line)}
 .card.turn > .tag{background:var(--accent);color:var(--accent-ink);font-size:12.5px;padding:3px 11px}
 .tab.skip:not(.on),.ftab.skip:not(.on){opacity:.5;border-style:dashed;pointer-events:none;cursor:not-allowed}.plist li.skip{cursor:not-allowed}.plist li.skip a{opacity:.5;border-style:dashed;pointer-events:none}
 .skipnote{color:var(--muted);font-weight:400;font-size:12px}
+.ps.chal{border-color:var(--e-line);background:var(--e-bg);color:var(--e-ink)}
+.chal{display:inline-block;margin-left:4px;padding:0 7px;border:1px solid var(--e-line);border-radius:999px;background:var(--e-bg);color:var(--e-ink);font-weight:600;font-size:11px;line-height:18px;vertical-align:1px}
 tr.skip td{opacity:.5}
 .card.turn.solved{background:var(--d-bg);border-color:var(--d-line)}
 .card.turn.solved > .tag{background:var(--d-ink);color:var(--panel)}
@@ -1074,7 +1078,7 @@ html[data-goals="text"] .site-goals li:not(.h)::before{content:counter(g) ".";di
 
   window.Site = {
     ROOT, CFG, LABS, STEPS, sid, setSid, validSid, isTeacher, TEACHER, signOut, clearMyWork, ask, requireSid, get, set,
-    moduleOf, isOpen, exists, same, find, url, label, labNo, lessonNum, guideNum, guideTitle, inClass, skipped, taCheck, counted, flowNeeded, flowNo, flowProblems,
+    moduleOf, isOpen, exists, same, find, url, label, labNo, lessonNum, guideNum, guideTitle, inClass, skipped, taCheck, challenge, counted, flowNeeded, flowNo, flowProblems,
     lessonDone, guideDone, flowDone, flowCount, pyResults, pyPassed, stepDone, current, dueDate, pyStatus,
     nextBar, backBtn, prevStep, sideNav, initSide, lockedPage, whoHtml, injectCss, problemList, starsText,
     goals, progress, setProgress, foldNav, nowModule, howTo, hlPy, errorTip,

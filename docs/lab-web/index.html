@@ -264,6 +264,15 @@ table.t th{font-size:13px;color:var(--muted);font-weight:600}
   .chips{grid-template-columns:repeat(3,minmax(0,1fr))}
   .score{font-size:26px}
 }
+/* "How to use Colab" window: shown before a Colab link opens (plan 429) */
+dialog.cbhelp{border:1px solid var(--line);border-radius:14px;padding:0;width:min(520px,calc(100vw - 32px));background:var(--panel);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.25)}
+dialog.cbhelp::backdrop{background:rgba(15,18,24,.45)}
+dialog.cbhelp h3{margin:0;padding:18px 20px 4px;font-size:18px}
+dialog.cbhelp .b{padding:0 20px 6px;font-size:15px;line-height:1.55}
+dialog.cbhelp .b ol{margin:8px 0;padding-left:22px}
+dialog.cbhelp .b li{margin:6px 0}
+dialog.cbhelp .b ul{margin:6px 0;padding-left:18px;color:var(--muted)}
+dialog.cbhelp .f{display:flex;justify-content:flex-end;gap:8px;padding:12px 20px;border-top:1px solid var(--line);background:var(--soft);border-radius:0 0 14px 14px}
 </style>
 </head>
 <body>
@@ -291,17 +300,17 @@ table.t th{font-size:13px;color:var(--muted);font-weight:600}
     <div class="box lstep" id="tabox" hidden>
       <div class="bar"><span class="stt">Checked by your TA in class</span></div>
       <div class="tabody">
-        <p>This problem has no website test. Do it in Google Colab (or in a <code>.py</code> file with matplotlib on your computer), then show your graph to your TA and answer the questions. Use your <code>count_pairs</code> from problem 1.</p>
-        <a class="btn primary" id="tacolab" href="#" target="_blank" rel="noopener">Open the notebook in Colab</a>
+        <p>This problem has no website test. Make a new <code>.py</code> file on your computer (with matplotlib), or use the Google Colab notebook. Read the problem on the left: it says which functions to copy in and what to draw. Then show your graph to your TA and answer the questions.</p>
+        <a class="btn" id="tacolab" href="#" target="_blank" rel="noopener">Or open the notebook in Colab</a>
       </div>
     </div>
     <div class="box lstep" id="dlbox">
       <div class="bar"><span class="sn" aria-hidden="true">1</span><span class="stt" id="dltitle">Get the starter file</span></div>
       <div class="dlbody">
-        <a class="btn primary" id="dlcolab" href="#" target="_blank" rel="noopener" hidden>Open the notebook in Colab</a>
-        <span class="muted" id="dlcolabtext" hidden>Press <b>File → Save a copy in Drive</b> and write every problem in your copy. Run the <b>Check</b> cell under each problem: ✓ or ✗ for each example. Then press <b>File → Download → Download .ipynb</b>.</span>
         <button class="btn primary" id="dlstarter" type="button">Download starter</button>
         <span class="muted" id="dlpytext">Open it in IDLE or VS Code and fill in the function. Keep the name <b id="dlname">lab01_p1.py</b>. New to Python? <a id="setuplink" href="../guide-web/index.html#py-setup">Set up Python</a> first.</span>
+        <a class="btn" id="dlcolab" href="#" target="_blank" rel="noopener" hidden>Open the notebook in Colab</a>
+        <span class="muted" id="dlcolabtext" hidden>Prefer Google Colab? One notebook holds every problem. Press <b>File → Save a copy in Drive</b>, write in your copy, then <b>File → Download → Download .ipynb</b> and upload that file in step 2.</span>
       </div>
     </div>
 
@@ -309,7 +318,7 @@ table.t th{font-size:13px;color:var(--muted);font-weight:600}
       <div class="bar"><span class="sn" aria-hidden="true">2</span><span class="stt">Upload <span id="fname">lab01_p1.py</span></span></div>
       <div class="drop" id="drop">
         <button class="btn primary" id="upload" type="button">Upload <span id="fname2">lab01_p1.py</span></button>
-        <span>or drop the file here · upload again after every change<span id="nbok" hidden> · tests every problem at once · a <b>.py</b> file for this problem works too</span></span>
+        <span>or drop the file here · upload again after every change<span id="nbok" hidden> · a Colab <b>.ipynb</b> works too: it tests every problem at once</span></span>
         <input type="file" id="filein" accept=".py,.ipynb,text/x-python,text/plain,application/x-ipynb+json" class="sr" tabindex="-1">
       </div>
       <div class="upwarn" id="upwarn" role="alert" hidden></div>
@@ -360,9 +369,9 @@ table.t th{font-size:13px;color:var(--muted);font-weight:600}
 </div>
 
 <script>window.SITE_ROOT = "../";</script>
-<script src="../site-config.js?v=20261218g"></script>
-<script src="../lab-data.js?v=20261218g"></script>
-<script src="../site.js?v=20261218g"></script>
+<script src="../site-config.js?v=20261220c"></script>
+<script src="../lab-data.js?v=20261220c"></script>
+<script src="../site.js?v=20261220c"></script>
 <script>
 "use strict";
 const SITE_OK = Site.requireSid();
@@ -757,23 +766,24 @@ function drawUpload() {
   const f = Site.get("pyfile", ckey(n));
   const has = typeof loadCode(n) === "string";
   const code = has ? loadCode(n) : "";
-  // Labs with a notebook (lab03, lab04): Colab is the main way, the .py file of this problem is the backup.
+  // Every lab: the .py file of this problem is the main way (plan 428).
+  // Labs with a notebook (lab03, lab04) also offer Google Colab: one .ipynb for every problem, uploaded in step 2.
   const NB = !!lab.notebook, nbName = lab.id + ".ipynb";
-  $("#fname").textContent = NB ? nbName : name;
-  $("#fname2").textContent = NB ? nbName : name;
+  $("#fname").textContent = name;
+  $("#fname2").textContent = name;
   $("#dlname").textContent = name;
-  $("#dltitle").textContent = NB ? "Write it in Colab" : "Get the starter file";
+  $("#dltitle").textContent = "Get the starter file";
   $("#dlcolab").hidden = !NB; $("#dlcolabtext").hidden = !NB;
-  $("#dlcolab").href = colabUrl(lab.id); $("#dlcolab").textContent = "Open " + nbName + " in Colab →";
-  $("#dlstarter").classList.toggle("primary", !NB);
-  $("#dlstarter").textContent = NB ? "Or download " + name : "Download " + name;
-  $("#dlpytext").hidden = NB;
+  $("#dlcolab").href = colabUrl(lab.id); $("#dlcolab").textContent = "Or open " + nbName + " in Colab";
+  $("#dlstarter").classList.add("primary");
+  $("#dlstarter").textContent = "Download " + name;
+  $("#dlpytext").hidden = false;
   $("#upwarn").hidden = true; $("#drop").classList.remove("bad");
   const nb = has && f && f.nb;
   const notes = has ? uploadNotes(n, nb ? name : (f ? f.name : name), code) : [];
   if (nb) notes.push(...nbNotes(f));
   $("#upinfo").innerHTML = !has
-    ? (lab.notebook ? `No file yet. Download your notebook from Colab (<b>File → Download → Download .ipynb</b>), then upload it.` : `No file yet. Write your code on your computer, save it as <b>${esc(name)}</b>, then upload it.`)
+    ? `No file yet. Write your code on your computer, save it as <b>${esc(name)}</b>, then upload it.${lab.notebook ? ` Working in Colab? Upload your whole <b>${esc(nbName)}</b> here instead.` : ""}`
     : nb
       ? `Uploaded your notebook <b>${esc(f.name)}</b> · ${esc(fmtTime(f.time))}. It is used for every problem of this lab. Changed it? Download it from Colab again and upload it.`
         + `<span class="upnote">${nbSummary()}</span>`
@@ -804,8 +814,8 @@ function renderTabs() {
   for (const p of lab.problems) {
     const r = stOf(p.num) === "error" ? "fail" : stOf(p.num);
     const mk = r === "pass" ? '<span class="mk pass">✓</span>' : r === "fail" ? '<span class="mk fail">✗</span>' : "";
-    const sk = Site.skipped(lab.id, p.num), ta = Site.taCheck(lab.id, p.num);
-    tabs.push(`<a class="tab${current === p.num ? " on" : ""}${sk ? " skip" : ""}" ${sk ? 'aria-disabled="true" title="You do not need to do this problem"' : `href="#${lab.id}/p${p.num}"`}>${p.num} · ${esc(p.fn || p.title)}${sk ? ' <span class="skipnote">(not needed)</span>' : ""}${ta ? ' <span class="skipnote">(TA checks)</span>' : ""}${mk}</a>`);
+    const sk = Site.skipped(lab.id, p.num), ta = Site.taCheck(lab.id, p.num), ch = Site.challenge(lab.id, p.num);
+    tabs.push(`<a class="tab${current === p.num ? " on" : ""}${sk ? " skip" : ""}" ${sk ? 'aria-disabled="true" title="You do not need to do this problem"' : `href="#${lab.id}/p${p.num}"`}>${p.num} · ${esc(p.fn || p.title)}${sk ? ' <span class="skipnote">(not needed)</span>' : ""}${ta ? ' <span class="skipnote">(TA checks)</span>' : ""}${ch ? ' <span class="chal">Challenge</span>' : ""}${mk}</a>`);
   }
   $("#tabs").innerHTML = tabs.join("");
 }
@@ -827,14 +837,12 @@ function howtoHtml(inColumn) {
     : inColumn
       ? `<li>Press <b>Download ${mine}</b> below. Open it in IDLE or VS Code and write your code. Keep the file name <code>${mine}</code>.</li>
          <li>Press the blue <b>Upload ${mine}</b> button below. Upload it again after every change.</li>`
-      : `${lab.notebook ? "<li><b>No Google account or no internet?</b> Use one <code>.py</code> file for each problem instead:</li>" : ""}<li>Each problem has its own starter file: <code>${L}_p1.py</code> for problem 1, <code>${L}_p2.py</code> for problem 2, and so on. Open a problem and press <b>Download</b> to get it. Write your code in IDLE or VS Code. Keep the file name.</li>
-         <li>On the same problem page, press the blue <b>Upload</b> button. Upload the file again after every change.</li>`;
-  if (inColumn && !SHOW_EDITOR && lab.notebook) return `<ol><li>Write every problem in <b>one Colab notebook</b> (step 1), then upload it (step 2). You do not need a file for each problem.</li>
-    <li>Upload as often as you like: after one problem, or after all of them. Every problem is tested each time. Read every <code>FAIL</code> line, fix your notebook, download it again and upload it.</li>
-    <li>Keep the result box on your screen. Your TA will check it. If your teacher asks for a picture, press <b>Save result PNG</b>.</li></ol>`;
+      : `<li>Each problem has its own starter file: <code>${L}_p1.py</code> for problem 1, <code>${L}_p2.py</code> for problem 2, and so on. Open a problem and press <b>Download</b> to get it. Write your code in IDLE or VS Code. Keep the file name.</li>
+         <li>On the same problem page, press the blue <b>Upload</b> button. Upload the file again after every change.</li>${lab.notebook ? `<li><b>Prefer Google Colab?</b> See the Colab box under the problem list: one notebook for every problem.</li>` : ""}`;
   if (inColumn && !SHOW_EDITOR) return `<ol><li>Do steps <b>1 → 2 → 3</b> below for each problem. Each problem has its own file.</li>
     <li>Read every <code>FAIL</code> line, fix your code, then upload the file again. The tests run by themselves after each upload.</li>
-    <li>Keep the result box on your screen. Your TA will check it. If your teacher asks for a picture, press <b>Save result PNG</b>.</li></ol>`;
+    <li>Keep the result box on your screen. Your TA will check it. If your teacher asks for a picture, press <b>Save result PNG</b>.</li>${lab.notebook ? `
+    <li>Prefer Google Colab? Write every problem in one notebook and upload your <b>${esc(lab.id)}.ipynb</b> in step 2. It tests every problem at once.</li>` : ""}</ol>`;
   return `${inColumn ? "" : "<b>On this website</b>"}<ol>${steps}
     <li>Press <b>Run problem ${inColumn ? current : "N"}</b> to run the tests again. Read every <code>FAIL</code> line, fix your code, and run again.</li>
     <li>Keep the result box on your screen. Your TA will check it. If your teacher asks for a picture, press <b>Save result PNG</b>.</li></ol>`;
@@ -850,14 +858,14 @@ function renderSheet() {
       href: `#${lab.id}/p${p.num}`, num: p.num, title: p.title,
       sub: p.ta ? esc(whenText(p)) : `<code>${esc(p.fn)}(${esc((p.params || []).join(", "))})</code>${p.when ? ` · ${esc(p.when)}` : ""}${p.due ? ` · due ${esc(p.due)}` : ""}`,
       stars: p.stars,
-      status: Site.skipped(lab.id, p.num) ? { cls: "", text: "Not needed" } : p.ta ? { cls: "", text: "TA checks" } : statusOf(p),
+      status: Site.skipped(lab.id, p.num) ? { cls: "", text: "Not needed" } : p.ta ? { cls: "", text: "TA checks" } : Site.challenge(lab.id, p.num) && !(statusOf(p) || {}).text ? { cls: "chal", text: "Challenge" } : statusOf(p),
       skip: Site.skipped(lab.id, p.num),
     }));
     sheet.innerHTML = `<p class="kicker">Module ${lab.module} · ${esc(Site.labNo(lab.id))} · Python</p><h1>${esc(lab.title)}</h1>
-      <p class="lede">${lab.notebook ? "Write every problem in one Google Colab notebook, then upload it here. The tests check every problem at once." : `Write a function for each problem. Open a problem, upload its file (for example <code>${esc(fileName(1))}</code>) and run the tests.`}</p>
-      ${lab.notebook ? `<div class="colabbox" id="colabbox"><div class="cbtext"><b>Work in Google Colab</b> · nothing to install<ol><li>Open the notebook in Colab, press <b>File → Save a copy in Drive</b>, and write every problem in your copy.</li><li>In Colab press <b>File → Download → Download .ipynb</b>.</li><li>Press <b>Upload your .ipynb</b> here. Every problem is tested at once. Fix and upload again.</li></ol></div><div class="cbbtns"><a class="btn primary" href="${colabUrl(lab.id)}" target="_blank" rel="noopener">Open ${esc(lab.id)}.ipynb in Colab →</a><button type="button" class="btn primary" id="nbupload">Upload your .ipynb</button><input type="file" id="nbfile" accept=".ipynb,application/x-ipynb+json" hidden></div><p class="nbstatus" id="nbstatus" aria-live="polite">${nbState.lab === lab.id ? nbState.html : ""}</p></div>` : ""}
+      <p class="lede">Write a function for each problem. Open a problem, upload its file (for example <code>${esc(fileName(1))}</code>) and run the tests.</p>
       <details class="aboutlab"><summary>About this lab</summary><div class="howto" style="margin-top:6px">${howtoHtml(false)}</div>${lab.intro}</details>
-      ${Site.problemList(rows)}`;
+      ${Site.problemList(rows)}
+      ${lab.notebook ? `<div class="colabbox" id="colabbox"><div class="cbtext"><b>Or work in Google Colab</b> · one notebook for every problem, nothing to install<ol><li>Open the notebook in Colab, press <b>File → Save a copy in Drive</b>, and write every problem in your copy.</li><li>In Colab press <b>File → Download → Download .ipynb</b>.</li><li>Press <b>Upload your .ipynb</b> here. Every problem is tested at once. Fix and upload again.</li></ol></div><div class="cbbtns"><a class="btn" href="${colabUrl(lab.id)}" target="_blank" rel="noopener">Open ${esc(lab.id)}.ipynb in Colab →</a><button type="button" class="btn" id="nbupload">Upload your .ipynb</button><input type="file" id="nbfile" accept=".ipynb,application/x-ipynb+json" hidden></div><p class="nbstatus" id="nbstatus" aria-live="polite">${nbState.lab === lab.id ? nbState.html : ""}</p></div>` : ""}`;
     wireNbBox();
   } else {
     const p = lab.problems.find((x) => x.num === current);
@@ -1286,6 +1294,31 @@ $("#savepng").addEventListener("click", savePng);
 $("#chips").addEventListener("click", (e) => {
   const b = e.target.closest(".chip");
   if (b) location.hash = `#${lab.id}/p${b.dataset.p}`;
+});
+// Before a Google Colab link opens, show the steps of the Colab way (plan 429). OK opens Colab in a new tab, Back closes.
+function colabHelp(url) {
+  const d = document.createElement("dialog");
+  d.className = "cbhelp";
+  d.setAttribute("aria-labelledby", "cbhelp-t");
+  d.innerHTML = `<form method="dialog"><h3 id="cbhelp-t">How to work in Google Colab</h3><div class="b"><ol>
+    <li>Open the notebook and press <b>File → Save a copy in Drive</b>. Work in your copy.</li>
+    <li>Write every problem in your copy. Run the <b>Check</b> cell under each problem: ✓ or ✗ for each example.
+      <ul><li>You do not have to finish every problem first. You can upload your <b>.ipynb</b> any time, for example after each problem. The website tests what you have so far.</li></ul></li>
+    <li>Press <b>File → Download → Download .ipynb</b>, then press <b>Upload</b> on this website. Every problem is tested at once.</li>
+  </ol></div><div class="f"><button type="button" class="btn" data-v="back">Back</button><button type="button" class="btn primary" data-v="ok" autofocus>OK, open Colab</button></div></form>`;
+  document.body.appendChild(d);
+  const end = () => { if (d.open) d.close(); d.remove(); };
+  d.querySelector("[data-v=back]").addEventListener("click", end);
+  d.querySelector("[data-v=ok]").addEventListener("click", () => { window.open(url, "_blank", "noopener"); end(); });
+  d.addEventListener("cancel", (e) => { e.preventDefault(); end(); });
+  if (typeof d.showModal === "function") d.showModal(); else d.setAttribute("open", "");
+}
+// Every Colab link on this page (step 1, the TA box, the Colab box and the lab sheet) shows the steps first.
+document.addEventListener("click", (e) => {
+  const a = e.target.closest && e.target.closest('a[href^="https://colab.research.google.com/"]');
+  if (!a || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+  e.preventDefault();
+  colabHelp(a.href);
 });
 window.addEventListener("hashchange", route);
 

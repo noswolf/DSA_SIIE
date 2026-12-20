@@ -283,7 +283,10 @@ def load_cases(folder, lab):
     # Only small function cases go into lab-data.js (the Flowchart Lab and "Draw it first?" use them).
     # Class problems and big inputs (problem 5 of lab03 has 100,000 numbers) stay in the test file only.
     out = {}
-    for name, cases in mod.PROBLEMS:
+    for entry in mod.PROBLEMS:
+        if entry is None:  # a problem checked by the TA (no test) keeps its place in the list
+            continue
+        name, cases = entry
         small = []
         if name[:1].isupper():  # a class problem
             out[name] = small

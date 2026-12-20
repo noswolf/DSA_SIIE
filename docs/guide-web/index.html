@@ -88,6 +88,7 @@ table.t th{font-size:13px;color:var(--muted);font-weight:600}
 .card .tag.ex{background:var(--warn-soft);color:var(--ink)}
 .card .tag.solved{background:var(--ok-soft);color:var(--ok)}
 .card > p{margin:6px 0 12px}
+.tq{margin:6px 0 12px}.tq p{margin:6px 0}.tq ul{margin:6px 0;padding-left:22px}
 .card details{margin:10px 0 0}
 .card summary{cursor:pointer;color:var(--accent);font-weight:600}
 .btn{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:6px 13px;cursor:pointer;font-size:14px;line-height:1.4;display:inline-flex;align-items:center;gap:6px}
@@ -115,6 +116,85 @@ table.t th{font-size:13px;color:var(--muted);font-weight:600}
 .ob-cls{font-size:12px;font-weight:700;letter-spacing:.04em;color:var(--muted);margin-bottom:4px}
 .ob-obj table{border-collapse:collapse;font-family:var(--mono);font-size:14px}
 .ob-obj td{padding:2px 10px 2px 0}
+/* ---------- step-by-step pictures (block "viz") ---------- */
+.vz{--s1:#64748b;--s2:#0e7490;--s3:#4338ca;--s4:#be185d}
+@media (prefers-color-scheme: dark){.vz{--s1:#94a3b8;--s2:#22d3ee;--s3:#a5b4fc;--s4:#f472b6}}
+.vz-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:0 0 4px}
+.vz-k{font-size:12.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.vz-t{font-size:18px;font-weight:700;margin:0}
+.vz-say{margin:4px 0 14px;min-height:3.2em}
+.vz-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;align-items:start}
+.vz-code{margin:0;font-size:14px;line-height:1.6;padding:10px 0}
+.vz-code .ln{display:block;padding:0 14px;border-left:3px solid transparent;white-space:pre}
+.vz-code .ln.on{background:var(--hl);border-left-color:var(--hl-line)}
+.vz-code .ln.dim{opacity:.4}
+.vz-ns{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:0 0 10px;font-size:14px}
+.vz-ns .btn{font-family:var(--mono);padding:4px 10px}
+.vz-ns .btn.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+.vz-count{font-family:var(--mono);font-size:15px;margin:0 0 4px}
+.vz-count b{font-size:22px}
+.vz-dbl{font-size:14px;color:var(--muted);margin:0 0 8px;min-height:1.5em}
+.vz-dbl b{color:var(--ink)}
+.vz-svg{width:100%;height:auto;display:block}
+.vz-svg text{font-family:var(--mono);font-size:11px;fill:var(--muted)}
+.vz-svg .ax{stroke:var(--line);stroke-width:1}
+.vz-svg .gd{stroke:var(--soft);stroke-width:1}
+.vz-tbl td,.vz-tbl th{font-size:14px;padding-right:10px}
+.vz-tbl td+td{white-space:nowrap}
+.vz-legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin:6px 0 0;font-family:var(--mono);font-size:13px}
+.vz-legend i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:5px}
+.vz-nav{display:flex;align-items:center;gap:10px;margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}
+.vz-dots{display:flex;gap:6px;margin:0 auto;flex-wrap:wrap;justify-content:center}
+.vz-dot{width:12px;height:12px;border-radius:50%;background:var(--panel);border:2px solid var(--muted);padding:0;cursor:pointer}
+.vz-dot.seen{background:var(--muted)}
+.vz-dot.on{outline:2px solid var(--accent);outline-offset:2px;background:var(--accent);border-color:var(--accent)}
+/* names (panel) and objects (boxes) */
+.vm{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);gap:56px;align-items:start;padding:6px 2px}
+.vm-panel{border:2px solid var(--line);border-radius:12px;background:var(--soft);padding:8px 10px 10px;min-width:92px}
+.vm-cap{font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
+.vm-name{font-family:var(--mono);font-size:16px;font-weight:600;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:4px 12px;margin:0 0 8px;text-align:center}
+.vm-name.new,.vm-obj.new{animation:vmIn .35s ease-out}
+.vm-name.hl{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.vm-objs{display:flex;flex-direction:column;gap:14px;min-height:60px}
+.vm-obj{border:2px solid var(--s3,var(--accent));border-radius:12px;background:var(--panel);padding:6px 12px 8px;max-width:220px}
+.vm-obj.hl{box-shadow:0 0 0 3px var(--hl-line)}
+.vm-cls{font-size:12px;font-weight:700;color:var(--muted);margin:0 0 4px}
+.vm-obj table{border-collapse:collapse;font-family:var(--mono);font-size:15px}
+.vm-obj td{padding:2px 12px 2px 0}
+.vm-obj td.ch{background:var(--hl);border-radius:4px}
+.vm-empty{color:var(--muted);font-size:14px;margin:4px 0}
+.vm-arrows{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.vm-arrows path{fill:none;stroke:var(--muted);stroke-width:2}
+.vm-arrows path.hl{stroke:var(--accent);stroke-width:3}
+.vm-out{font-family:var(--mono);font-size:14px;background:var(--code);border-radius:8px;padding:6px 12px;margin:10px 0 0}
+@keyframes vmIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion: reduce){.vm-name.new,.vm-obj.new{animation:none}}
+.vz-nav .btn{white-space:nowrap}
+/* data-structure pictures (Module 4): slots in a lane, a history table */
+.ds{display:flex;flex-direction:column;gap:10px}
+.ds-lane{display:flex;gap:6px;flex-wrap:wrap;align-items:flex-end}
+.ds-col{display:flex;flex-direction:column-reverse;gap:6px;align-items:flex-start;min-height:60px;border-left:3px solid var(--line);border-right:3px solid var(--line);border-bottom:3px solid var(--line);border-radius:0 0 10px 10px;padding:6px 8px;width:max-content}
+.ds-slot{display:flex;flex-direction:column;align-items:center;gap:2px}
+.ds-cell{min-width:46px;height:40px;padding:0 10px;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:16px;font-weight:600;border:2px solid var(--line);border-radius:8px;background:var(--panel)}
+.ds-cell.empty{color:var(--muted);font-weight:400;border-style:dashed}
+.ds-cell.new{border-color:var(--d-line);background:var(--d-bg);color:var(--d-ink);animation:vmIn .35s ease-out}
+.ds-cell.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.ds-cell.gone{border-style:dashed;color:var(--muted);text-decoration:line-through;opacity:.8}
+.ds-i{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.ds-tag{font-size:12px;font-weight:700;color:var(--accent);min-height:16px;white-space:nowrap}
+.ds-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ds-row .ds-lbl{font-family:var(--mono);font-size:13px;color:var(--muted);min-width:76px}
+.ds-row.on .ds-lbl{color:var(--accent);font-weight:700}
+.ds-pair{font-family:var(--mono);font-size:14px;border:2px solid var(--line);border-radius:8px;padding:3px 9px;background:var(--panel)}
+.ds-pair.new{border-color:var(--d-line);background:var(--d-bg);color:var(--d-ink)}
+.ds-pair.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.ds-walk{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-family:var(--mono)}
+.ds-ret{font-family:var(--mono);font-size:14px;background:var(--code);border:1px solid var(--line);border-radius:8px;padding:6px 12px;margin:0}
+.ds-hist td,.ds-hist th{font-size:13px;padding:3px 10px 3px 0}
+.ds-hist td:nth-child(2),.ds-hist td:nth-child(3){font-family:var(--mono)}
+.ds-hist tr.on td{font-weight:700}
+@media (prefers-reduced-motion: reduce){.ds-cell.new{animation:none}}
+@media (max-width:520px){.vm{gap:34px}.vz-nav{flex-wrap:wrap}.vz-dots{order:-1;width:100%;margin:0 0 4px}.vz-nav [data-next]{margin-left:auto}.vz-nt{display:none}}
 /* ---------- multiple choice ---------- */
 .qcode{margin:0 0 12px}
 .qopts{display:flex;flex-wrap:wrap;gap:8px}
@@ -216,9 +296,9 @@ table.t th{font-size:13px;color:var(--muted);font-weight:600}
 </div>
 
 <script>window.SITE_ROOT = "../";</script>
-<script src="../site-config.js?v=20261218g"></script>
-<script src="../lab-data.js?v=20261218g"></script>
-<script src="../site.js?v=20261218g"></script>
+<script src="../site-config.js?v=20261220c"></script>
+<script src="../lab-data.js?v=20261220c"></script>
+<script src="../site.js?v=20261220c"></script>
 <script>
 "use strict";
 const SITE_OK = Site.requireSid();
@@ -571,7 +651,10 @@ plt.xlabel("n")
 plt.legend()
 plt.show()` },
       { type: "text", html: `<p><code>[n * n for n in xs]</code> is a <b>list comprehension</b>: a short way to write "make an empty list, loop, append". Both ways are fine in this course.</p>` },
-      { type: "try", key: "t1", q: "<code>table(n)</code> returns two lists <code>(xs, ys)</code>: <code>xs</code> is 1, 2, …, n and <code>ys</code> holds 2 × x for each x. Then the example plots them.", code:
+      { type: "try", key: "t1", q: `<p><code>table(n)</code> returns <b>two lists</b>:</p>
+        <ul><li><code>xs</code>: the numbers 1, 2, 3, … up to n.</li>
+        <li><code>ys</code>: each number in <code>xs</code>, times 2. For x = 3, y is 6.</li></ul>
+        <p>Example: <code>table(3)</code> returns <code>([1, 2, 3], [2, 4, 6])</code>. The code under your function then draws the points.</p>`, code:
 `import matplotlib.pyplot as plt
 
 def table(n):
@@ -584,26 +667,45 @@ xs, ys = table(10)
 plt.plot(xs, ys, "o")
 plt.show()
 `, checks: [['table(3)', '([1, 2, 3], [2, 4, 6])'], ['table(1)', '([1], [2])'], ['table(0)', '([], [])']],
-        hint: "<code>for x in range(1, n + 1):</code> then <code>xs.append(x)</code> and <code>ys.append(2 * x)</code>." },
+        hint: "Go through the numbers from 1 to n. Put each number at the end of <code>xs</code>. Put the number times 2 at the end of <code>ys</code>." },
     ],
   },
   {
     id: "py-steps", title: "Counting steps",
     lede: "A faster computer does not fix a slow program. What matters is how the steps grow when the input grows.",
-    goals: ["Move the N slider", "Count and plot real steps", "Solve 1 exercise"],
+    goals: ["Read the step table", "Count and plot real steps", "Solve 1 exercise"],
     blocks: [
       { type: "text", html: `
-        <p>Say one <b>step</b> is one run of the inside of a loop. Then we can count steps without a clock:</p>
-        <div class="tw"><table class="t"><thead><tr><th>Code shape</th><th>Steps for input size N</th><th>N = 1,000</th></tr></thead><tbody>
-          <tr><td>no loop: <code>nums[0]</code></td><td>1</td><td>1</td></tr>
-          <tr><td>halve until 1: <code>while n &gt; 1: n = n // 2</code></td><td>about log₂ N</td><td>about 10</td></tr>
-          <tr><td>one loop: <code>for x in nums:</code></td><td>N</td><td>1,000</td></tr>
-          <tr><td>a loop inside a loop: <code>for i … for j …</code></td><td>N × N</td><td>1,000,000</td></tr>
+        <p>Say one <b>step</b> is one run of the inside of a loop. Then we can count how much work code does, without a clock. Here are four shapes of code and their steps:</p>
+        <div class="tw"><table class="t"><thead><tr><th>Code shape</th><th>N = 1</th><th>N = 10</th><th>N = 100</th><th>N = 1,000</th><th>N = 10,000</th></tr></thead><tbody>
+          <tr><td>no loop</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td></tr>
+          <tr><td>halving</td><td>0</td><td>3</td><td>6</td><td>9</td><td>13</td></tr>
+          <tr><td>one loop</td><td>1</td><td>10</td><td>100</td><td>1,000</td><td>10,000</td></tr>
+          <tr><td>loop in a loop</td><td>1</td><td>100</td><td>10,000</td><td>1,000,000</td><td>100,000,000</td></tr>
         </tbody></table></div>
+        <p><b>What is N?</b> N is the <b>size of the input</b>. For a list, N is how many items it has. For a number <code>n</code>, N is just n. Read the table from left to right: N gets 10 times bigger each column.</p>
+        <ul>
+          <li><b>no loop</b>: always 1 step, however big N is.</li>
+          <li><b>halving</b>: cut N in half until 1 is left. Even 10,000 needs only 13 steps.</li>
+          <li><b>one loop</b>: one step per item, so the steps are N.</li>
+          <li><b>loop in a loop</b>: N steps for each of the N items, so N × N. 10,000 items already need 100 million steps.</li>
+        </ul>
         <p>Move the slider and watch the bars. The longest bar sets the scale, so the small ones almost disappear when N grows.</p>` },
       { type: "growth" },
-      { type: "run", title: "Count the steps of real code", note: "Each function returns how many times its inside ran. Change <code>n</code> to 100, then 1000.", code:
-`def one_loop(n):
+      { type: "run", title: "Count the steps of real code", note: "The same four shapes as the table, in the same order. Each function returns how many steps it did. Change <code>n</code> to 100, then 1000.", code:
+`def no_loop(n):
+    steps = 0
+    steps += 1          # no loop: this runs once
+    return steps
+
+def halving(n):
+    steps = 0
+    while n > 1:
+        n = n // 2      # cut n in half
+        steps += 1
+    return steps
+
+def one_loop(n):
     steps = 0
     for i in range(n):
         steps += 1
@@ -616,18 +718,12 @@ def loop_in_loop(n):
             steps += 1
     return steps
 
-def halving(n):
-    steps = 0
-    while n > 1:
-        n = n // 2
-        steps += 1
-    return steps
-
 n = 10
+print("no loop:     ", no_loop(n))
+print("halving:     ", halving(n))
 print("one loop:    ", one_loop(n))
-print("loop in loop:", loop_in_loop(n))
-print("halving:     ", halving(n))` },
-      { type: "run", title: "Plot the step counts", note: "The same counts, as a graph. Which line runs away?", code:
+print("loop in loop:", loop_in_loop(n))` },
+      { type: "run", title: "Plot the step counts", note: "The same counts, as a graph. When N gets bigger, which line goes up the fastest? That code becomes slow first.", code:
 `import matplotlib.pyplot as plt
 
 def loop_in_loop(n):
@@ -644,32 +740,40 @@ plt.xlabel("N")
 plt.ylabel("steps")
 plt.legend()
 plt.show()` },
-      { type: "try", key: "t1", q: "<code>count_triples(n)</code> counts the steps of three loops inside each other, each <code>for … in range(n)</code>. Use the loops (do not just write a formula).", code:
+      { type: "try", key: "t1", q: `<p><code>count_triples(n)</code> counts steps like <code>loop_in_loop</code> above, but with <b>three</b> loops, one inside the other:</p>
+        <ul><li>loop 1 runs n times,</li>
+        <li>inside loop 1, loop 2 runs n times,</li>
+        <li>inside loop 2, loop 3 runs n times,</li>
+        <li>inside loop 3, add 1 to <code>steps</code>.</li></ul>
+        <p>Example: <code>count_triples(2)</code> is 2 × 2 × 2 = <b>8</b>. <code>count_triples(3)</code> is 3 × 3 × 3 = <b>27</b>. Write the three loops. Do not just return <code>n * n * n</code>.</p>`, code:
 `def count_triples(n):
     steps = 0
     # three loops here
     return steps
 `, checks: [['count_triples(1)', '1'], ['count_triples(2)', '8'], ['count_triples(5)', '125'], ['count_triples(0)', '0']],
-        hint: "<code>for i in range(n):</code>, inside it <code>for j in range(n):</code>, inside it <code>for k in range(n):</code>, inside it <code>steps += 1</code>." },
+        hint: "Start from <code>loop_in_loop</code> above. It already has two loops. Put one more loop inside the second one, and count inside the new loop." },
     ],
   },
   {
     id: "py-bigo", title: "Big-O",
     lede: "Big-O is a short name for how the steps grow. It keeps only the part that matters when N is big.",
-    goals: ["Learn two rules", "Answer 6 Big-O questions"],
+    goals: ["Watch four shapes grow", "Learn two rules", "Answer 6 Big-O questions"],
     blocks: [
+      { type: "viz", kind: "bigo", title: "How do the steps grow when N grows?" },
       { type: "text", html: `
         <p>Two rules make a step count into Big-O:</p>
         <ol><li><b>Keep the part that grows fastest.</b> N² + 3N + 7 → N² (when N = 1,000,000, the 3N is tiny next to N²).</li>
         <li><b>Drop the number in front.</b> 5N → N. Two loops one after the other (N + N = 2N) are still O(N).</li></ol>
         <div class="tw"><table class="t"><thead><tr><th>Big-O</th><th>Name</th><th>Example</th></tr></thead><tbody>
-          <tr><td>O(1)</td><td>constant</td><td><code>nums[i]</code>, <code>len(nums)</code>, <code>nums.append(x)</code>, <code>x in a_set</code>, <code>d[key]</code></td></tr>
-          <tr><td>O(log N)</td><td>logarithmic</td><td>binary search: halve the list every step</td></tr>
+          <tr><td>O(1)</td><td>constant</td><td><code>nums[i]</code>, <code>len(nums)</code>, <code>nums.append(x)</code>, <code>d[key]</code></td></tr>
+          <tr><td>O(log N)</td><td>logarithmic</td><td>halving: cut N in half every step (<code>halving</code> on the last page)</td></tr>
           <tr><td>O(N)</td><td>linear</td><td>one loop over the list, <code>x in a_list</code>, <code>sum(nums)</code>, <code>max(nums)</code></td></tr>
-          <tr><td>O(N log N)</td><td></td><td><code>sorted(nums)</code></td></tr>
+          <tr><td>O(N log N)</td><td>linearithmic (also called loglinear)</td><td>good sorting methods, such as Python's <code>sorted(nums)</code>. You learn sorting later in the course.</td></tr>
           <tr><td>O(N²)</td><td>quadratic</td><td>a loop inside a loop; <code>x in a_list</code> inside a loop</td></tr>
+          <tr><td>O(cⁿ), for example O(2ⁿ)</td><td>exponential</td><td>try every yes/no choice of N items: 2 × 2 × … × 2 (N times). 30 items already give about a billion steps.</td></tr>
         </tbody></table></div>
-        <div class="watch">One short line can hide a loop. <code>x in a_list</code> checks the items one by one, so it is O(N). The same <code>x in a_set</code> or <code>key in a_dict</code> is O(1). This is why problems 5 and 6 of Lab 03 need a set or a dictionary.</div>` },
+        <p class="muted">The table goes from fastest (top) to slowest (bottom).</p>
+        <div class="watch">One short line can hide a loop. <code>x in a_list</code> checks the items one by one, so it is O(N), not O(1).</div>` },
       { type: "quiz", key: "q1", q: "What is the Big-O of this function?", code:
 `def total(nums):
     s = 0
@@ -689,7 +793,7 @@ plt.show()` },
     for x in a:
         if x in b:        # b is a list
             count += 1
-    return count`, options: ["O(N)", "O(N²)", "O(log N)", "O(1)"], answer: 1, why: "<code>x in b</code> on a list is a hidden loop. A loop inside a loop: O(N²). With <code>b = set(b)</code> first, it is O(N)." },
+    return count`, options: ["O(N)", "O(N²)", "O(log N)", "O(1)"], answer: 1, why: "<code>x in b</code> on a list is a hidden loop. A loop inside a loop: O(N²)." },
       { type: "quiz", key: "q4", q: "And this one?", code:
 `def last(nums):
     return nums[len(nums) - 1]`, options: ["O(1)", "O(N)", "O(log N)", "O(N²)"], answer: 0, why: "Reading one index is one step, however long the list is." },
@@ -714,116 +818,151 @@ plt.show()` },
   {
     id: "py-timeit", title: "Measuring time with timeit",
     lede: "Big-O tells you the shape. timeit measures real time, so you can check the shape on a real computer.",
-    goals: ["Time linear vs binary search", "Compare a list and a set", "Time code written as a string (np.linspace)", "Solve 1 exercise"],
+    goals: ["Time a function with timeit", "Plot the time for many sizes", "Compare two ways to solve one problem", "Solve 1 exercise"],
     blocks: [
       { type: "text", html: `
-        <p>The <code>timeit</code> module runs a piece of code many times and gives the total time in <b>seconds</b>:</p>
+        <p>The <code>timeit</code> module runs your code many times and tells you how many <b>seconds</b> it took in total. Three steps:</p>
+        <ol>
+          <li>Put the code you want to time inside a small function. Here we call it <code>run</code>.</li>
+          <li>Call <code>timeit.timeit(run, number=100)</code>. It runs <code>run</code> 100 times and gives the total seconds.</li>
+          <li>Divide by 100 to get the time of <b>one</b> run.</li>
+        </ol>
         <pre><code>import timeit
-t = timeit.timeit(lambda: sum(nums), number=100)   # run sum(nums) 100 times
-print(t / 100)                                     # seconds for one run</code></pre>
-        <p><code>lambda: …</code> wraps the code into a tiny function, so <code>timeit</code> can call it again and again.</p>
+
+nums = list(range(1000))
+
+def run():              # step 1: the code to time, inside a function
+    sum(nums)
+
+t = timeit.timeit(run, number=100)   # step 2: run it 100 times
+print(t / 100)                       # step 3: seconds for one run</code></pre>
+        <p>Write <code>run</code>, not <code>run()</code>: you give the function itself to <code>timeit</code>, and <code>timeit</code> calls it.</p>
         <p>Times change a little every run (the computer does other work too). Do not compare two single numbers. <b>Look at the shape of the graph</b> when N grows.</p>
         <p class="muted">Python on this page runs inside the browser and is slower than on your computer. The shapes are the same.</p>` },
-      { type: "run", title: "Linear search vs binary search", note: "Both find a number that is not in the list (the worst case). Press Run and compare the two lines.", code:
+      { type: "run", title: "Time one function", note: "Press Run. Then change 1000 to 10000. Does the time get about 10 times bigger?", code:
 `import timeit
-import matplotlib.pyplot as plt
 
-def linear_search(nums, target):
-    for i in range(len(nums)):
-        if nums[i] == target:
-            return i
-    return -1
+def total(nums):
+    s = 0
+    for x in nums:
+        s = s + x
+    return s
 
-def binary_search(nums, target):
-    lo, hi = 0, len(nums) - 1
-    while lo <= hi:
-        mid = (lo + hi) // 2
-        if nums[mid] == target:
-            return mid
-        if nums[mid] < target:
-            lo = mid + 1
-        else:
-            hi = mid - 1
-    return -1
+nums = list(range(1000))
 
-sizes = [1000, 2000, 4000, 8000, 16000]
-lin = []
-bin_ = []
-for n in sizes:
-    nums = list(range(n))
-    lin.append(timeit.timeit(lambda: linear_search(nums, -1), number=20) / 20)
-    bin_.append(timeit.timeit(lambda: binary_search(nums, -1), number=20) / 20)
-    print(n, "linear:", round(lin[-1] * 1000, 3), "ms   binary:", round(bin_[-1] * 1000, 4), "ms")
+def run():
+    total(nums)
 
-plt.plot(sizes, lin, "o-", label="linear search O(N)")
-plt.plot(sizes, bin_, "o-", label="binary search O(log N)")
-plt.xlabel("N")
-plt.ylabel("seconds")
-plt.legend()
-plt.show()` },
-      { type: "run", title: "x in list vs x in set", note: "The same question, two collections. Run it, then try bigger sizes.", code:
+t = timeit.timeit(run, number=100)
+print("seconds for one run:", t / 100)` },
+      { type: "run", title: "Time it for many sizes, then plot", note: "The same function for 5 sizes. Each size doubles. A straight line means O(N).", code:
 `import timeit
-import matplotlib.pyplot as plt
-
-sizes = [1000, 5000, 10000, 20000]
-t_list = []
-t_set = []
-for n in sizes:
-    a_list = list(range(n))
-    a_set = set(a_list)
-    t_list.append(timeit.timeit(lambda: -1 in a_list, number=200))
-    t_set.append(timeit.timeit(lambda: -1 in a_set, number=200))
-
-plt.plot(sizes, t_list, "o-", label="x in list: O(N)")
-plt.plot(sizes, t_set, "o-", label="x in set: O(1)")
-plt.xlabel("N")
-plt.ylabel("seconds for 200 look-ups")
-plt.legend()
-plt.show()` },
-      { type: "text", html: `
-        <p><b>The way the DSA labs write it.</b> The real labs give <code>timeit</code> the code as a <b>string</b>, make the sizes with <code>np.linspace</code>, and add a title:</p>
-        <pre><code>ns = np.linspace(1000, 20000, 10, dtype=int)   # 10 whole numbers from 1000 to 20000
-for n in ns:
-    t = timeit.timeit('total(nums)', setup=f'nums = list(range({n}))', globals=globals(), number=10)</code></pre>
-        <ul>
-          <li><code>'total(nums)'</code>: the code to time, as a string.</li>
-          <li><code>setup=…</code>: runs once before the timing (it is not timed). The <code>f'…{n}…'</code> puts the size in.</li>
-          <li><code>globals=globals()</code>: lets the string see your own functions, such as <code>total</code>.</li>
-        </ul>` },
-      { type: "run", title: "Your own function vs sorted()", note: "The same style as the real labs. Press Run: which line grows faster?", code:
-`import timeit
-import numpy as np
 import matplotlib.pyplot as plt
 
 def total(nums):
     s = 0
     for x in nums:
-        s += x
+        s = s + x
     return s
 
-ns = np.linspace(1000, 20000, 10, dtype=int)
-t_total = []
-t_sorted = []
-for n in ns:
-    t_total.append(timeit.timeit('total(nums)', setup=f'nums = list(range({n}))', globals=globals(), number=10))
-    t_sorted.append(timeit.timeit('sorted(nums)', setup=f'import random; nums = random.sample(range({n}), {n})', number=10))
+sizes = [1000, 2000, 4000, 8000, 16000]
+times = []
+for n in sizes:
+    nums = list(range(n))
+    def run():
+        total(nums)
+    t = timeit.timeit(run, number=20)
+    times.append(t / 20)
+    print(n, "items:", round(t / 20 * 1000, 3), "ms")
 
-plt.plot(ns, t_total, label="total: O(N)")
-plt.plot(ns, t_sorted, label="sorted: O(N log N)")
+plt.plot(sizes, times, "o-", label="total: O(N)")
 plt.xlabel("N")
-plt.ylabel("seconds for 10 runs")
-plt.title("A loop vs sorted()")
+plt.ylabel("seconds for one run")
 plt.legend()
 plt.show()` },
-      { type: "try", key: "t1", q: "<code>time_sum(n)</code> makes the list <code>list(range(n))</code>, then returns the seconds that <b>one</b> <code>sum()</code> of it takes, measured with <code>timeit</code> over 10 runs. The check only tests that you return a small positive number.", code:
+      { type: "text", html: `
+        <h2>Two ways to solve the same problem</h2>
+        <p><b>The problem:</b> add up all the numbers from 1 to n. For n = 4 the answer is 1 + 2 + 3 + 4 = 10.</p>
+        <ul>
+          <li><b>Way 1, a loop:</b> add the numbers one by one. n numbers, n steps: <b>O(N)</b>.</li>
+          <li><b>Way 2, a formula:</b> the answer is always <code>n * (n + 1) // 2</code>. For n = 4: 4 × 5 ÷ 2 = 10. One calculation, whatever n is: <b>O(1)</b>.</li>
+        </ul>
+        <p>Both give the same answer. Time both and see which one grows.</p>` },
+      { type: "run", title: "A loop vs a formula", note: "Both functions return the same number. Press Run and compare the two lines.", code:
+`import timeit
+import matplotlib.pyplot as plt
+
+def add_up_loop(n):
+    total = 0
+    for i in range(1, n + 1):
+        total = total + i
+    return total
+
+def add_up_formula(n):
+    return n * (n + 1) // 2
+
+print(add_up_loop(4), add_up_formula(4))   # the same answer: 10 10
+
+sizes = [1000, 2000, 4000, 8000, 16000]
+t_loop = []
+t_formula = []
+for n in sizes:
+    def run_loop():
+        add_up_loop(n)
+    def run_formula():
+        add_up_formula(n)
+    t_loop.append(timeit.timeit(run_loop, number=20) / 20)
+    t_formula.append(timeit.timeit(run_formula, number=20) / 20)
+
+plt.plot(sizes, t_loop, "o-", label="loop: O(N)")
+plt.plot(sizes, t_formula, "o-", label="formula: O(1)")
+plt.xlabel("n")
+plt.ylabel("seconds for one run")
+plt.legend()
+plt.show()` },
+      { type: "text", html: `
+        <details class="more"><summary>The way the DSA lab notebooks write it (read later)</summary>
+        <p>The lab notebooks give <code>timeit</code> the code as a <b>string</b> and make the sizes with <code>np.linspace</code>. It does the same thing as <code>run</code>:</p>
+        <pre><code>ns = np.linspace(1000, 20000, 10, dtype=int)   # 10 whole numbers from 1000 to 20000
+for n in ns:
+    nums = list(range(n))
+    t = timeit.timeit('total(nums)', globals=globals(), number=10)</code></pre>
+        <ul>
+          <li><code>'total(nums)'</code>: the code to time, written as a string.</li>
+          <li><code>globals=globals()</code>: lets the string see your own names, such as <code>total</code> and <code>nums</code>.</li>
+        </ul></details>` },
+      { type: "run", title: "Example: a function that returns the time", note: "Read it before the exercise. <code>time_total(n)</code> makes a list of n numbers, times <code>total</code> on it 10 times, and returns the seconds of one run.", code:
+`import timeit
+
+def total(nums):
+    s = 0
+    for x in nums:
+        s = s + x
+    return s
+
+def time_total(n):
+    nums = list(range(n))         # 1. make the list
+    def run():                    # 2. the code to time
+        total(nums)
+    t = timeit.timeit(run, number=10)
+    return t / 10                 # 3. seconds for one run
+
+print(time_total(1000))
+print(time_total(10000))` },
+      { type: "try", key: "t1", q: `<p>Write <code>time_sum(n)</code>. It is the same as <code>time_total</code> in the example above, but it times Python's own <code>sum(nums)</code> instead of <code>total(nums)</code>:</p>
+        <ol><li>make the list <code>nums = list(range(n))</code> (already done for you),</li>
+        <li>write a small function <code>run</code> that does <code>sum(nums)</code>,</li>
+        <li>time <code>run</code> 10 times and return the seconds of <b>one</b> run.</li></ol>
+        <p>The time is different on every computer, so the check only tests that you return a small positive number.</p>`, code:
 `import timeit
 
 def time_sum(n):
     nums = list(range(n))
-    # measure sum(nums) 10 times and return the time of one run
+    # 2. write run here
+    # 3. time it and return the time of one run
     return 0
 `, checks: [['0 < time_sum(1000) < 1', 'True'], ['isinstance(time_sum(10), float)', 'True']],
-        hint: "<code>t = timeit.timeit(lambda: sum(nums), number=10)</code> then <code>return t / 10</code>." },
+        hint: "Look at <code>time_total</code> in the example above. You only need to change what is inside <code>run</code>." },
     ],
   },
   /* ===================== Module 4: Basic OOP ===================== */
@@ -845,6 +984,7 @@ print(a.x, b.x)                 # 1 5</code></pre>
         <li><b>object</b>: one value made from the plan (<code>a</code> and <code>b</code>).</li>
         <li><b><code>__init__</code></b>: sets up a new object. Two underscores on each side.</li>
         <li><b><code>self</code></b>: the object that is being set up or used. <code>self.x = x</code> stores x <b>on this object</b>.</li></ul>` },
+      { type: "viz", kind: "names", title: "What happens in memory?" },
       { type: "objects" },
       { type: "run", title: "Make some objects", note: "Change the numbers, make a third point, print its attributes.", code:
 `class Point:
@@ -859,12 +999,83 @@ print("b is at", b.x, b.y)
 
 b.x = 0              # change one attribute of one object
 print("b is now at", b.x, b.y, "and a did not change:", a.x, a.y)` },
+      { type: "text", html: `
+        <h2>Each object has its own namespace</h2>
+        <p>A <b>namespace</b> is a table of names and their values. Every object has its own. <code>vars(a)</code> shows the namespace of <code>a</code> as a dictionary.</p>
+        <p>You can even add a new attribute to <b>one</b> object, outside the class. The other objects do not get it.</p>` },
+      { type: "run", title: "One object, one namespace", note: "The last line gives an error on purpose. Read it: <code>b</code> has no attribute <code>color</code>.", code:
+`class Point:
+    def __init__(self, x, y):
+        self.x = x
+        self.y = y
+
+a = Point(1, 2)
+b = Point(5, 5)
+a.color = "red"        # a new attribute, on a only
+
+print(vars(a))         # {'x': 1, 'y': 2, 'color': 'red'}
+print(vars(b))         # {'x': 5, 'y': 5}
+print(b.color)         # AttributeError` },
       { type: "try", key: "t1", q: "Write the class <code>Student</code>. <code>Student(\"Ann\", 3)</code> stores the name in <code>self.name</code> and the year in <code>self.year</code>.", code:
 `class Student:
     def __init__(self, name, year):
         pass   # store name and year here
 `, checks: [['Student("Ann", 3).name', '"Ann"'], ['Student("Ann", 3).year', '3'], ['s = Student("Bo", 1); s.year', '1']],
         hint: "Replace <code>pass</code> with <code>self.name = name</code> and <code>self.year = year</code>." },
+    ],
+  },
+  {
+    id: "py-classattr", title: "Class attributes",
+    lede: "Some data belongs to the class, not to one object. Every object of the class shares it.",
+    goals: ["Tell class and object attributes apart", "See what changes when you assign", "Answer 2 questions"],
+    blocks: [
+      { type: "text", html: `
+        <pre><code>class Dog:
+    legs = 4                        # class attribute: written in the class, no self
+
+    def __init__(self, name):
+        self.name = name            # object attribute: one for each dog
+
+a = Dog("Buddy")
+b = Dog("Max")
+print(a.legs, b.legs, Dog.legs)     # 4 4 4: one value, shared</code></pre>
+        <ul><li>A <b>class attribute</b> is written in the class body, without <code>self</code>. There is one copy, in the class.</li>
+        <li>An <b>object attribute</b> is set with <code>self.… =</code>. Each object has its own copy.</li></ul>
+        <p><b>How Python finds <code>a.legs</code>:</b> first it looks in the namespace of the object <code>a</code>. If <code>legs</code> is not there, it looks in the class <code>Dog</code>.</p>
+        <div class="watch"><code>a.legs = 3</code> does <b>not</b> change the class. It makes a new object attribute on <code>a</code> only, and that one hides the class value for <code>a</code>. To change it for every dog, write <code>Dog.legs = 3</code>.</div>` },
+      { type: "run", title: "Change the class, change an object", note: "Read the three print lines. Which dogs see each change?", code:
+`class Dog:
+    legs = 4
+
+    def __init__(self, name):
+        self.name = name
+
+a = Dog("Buddy")
+b = Dog("Max")
+
+Dog.legs = 5                 # change the class: every dog sees it
+print(a.legs, b.legs, Dog.legs)
+
+a.legs = 3                   # a new attribute on a only
+print(a.legs, b.legs, Dog.legs)
+
+print(vars(a), vars(b))      # legs is in the namespace of a only` },
+      { type: "quiz", key: "q1", q: "What does the last line print?", code:
+`class Cup:
+    size = "M"
+
+c1 = Cup()
+c2 = Cup()
+Cup.size = "L"
+print(c1.size, c2.size)`, options: ["M M", "L L", "M L"], answer: 1, why: "<code>Cup.size = \"L\"</code> changes the class attribute. Neither cup has its own <code>size</code>, so both find it in the class: L." },
+      { type: "quiz", key: "q2", q: "What does the last line print?", code:
+`class Cup:
+    size = "M"
+
+c1 = Cup()
+c2 = Cup()
+c1.size = "S"
+print(c1.size, c2.size, Cup.size)`, options: ["S S S", "S M M", "S M S"], answer: 1, why: "<code>c1.size = \"S\"</code> makes a new attribute on <code>c1</code> only. <code>c2</code> and the class still have M." },
     ],
   },
   {
@@ -890,7 +1101,8 @@ print(a.dist0())                  # 5.0  -> Python calls Point.dist0(a)
 a.move(1, 1)                      # a is now at (4, 5)</code></pre>
         <p>Every method has <code>self</code> first. You do <b>not</b> pass it: <code>a.move(1, 1)</code> gives <code>self = a</code>, <code>dx = 1</code>, <code>dy = 1</code>.</p>
         <div class="watch"><b>Return, not print.</b> Like the functions in the labs, a method gives its answer back with <code>return</code>. A method that only changes the object returns nothing (<code>None</code>).</div>
-        <p><code>__str__</code> is a special method: it gives the text that <code>print(a)</code> shows.</p>` },
+        <p><b>What is <code>self</code>?</b> A method lives in the class, and every object shares it. When you write <code>a.move(1, 1)</code>, Python runs <code>Point.move(a, 1, 1)</code>: the object before the dot becomes <code>self</code>. That is how one method knows which object to work on.</p>
+        <p><code>__str__</code> is a special method: it gives the text that <code>print(a)</code> shows. The next page is about it.</p>` },
       { type: "run", title: "Methods that read and methods that change", note: "Add a method <code>flip(self)</code> that swaps x and y, then call it.", code:
 `class Point:
     def __init__(self, x, y):
@@ -910,7 +1122,10 @@ a.move(1, 1)                      # a is now at (4, 5)</code></pre>
 a = Point(3, 4)
 print(a, "is", a.dist0(), "from (0, 0)")
 a.move(-3, 0)
-print("after move:", a)` },
+print("after move:", a)
+
+Point.move(a, 1, 1)      # the same as a.move(1, 1)
+print("after Point.move(a, 1, 1):", a)` },
       { type: "text", html: `<div class="watch"><b>Two common mistakes:</b> forgetting <code>self</code> in <code>def move(dx, dy):</code> gives "takes 2 positional arguments but 3 were given". Writing <code>x = x + dx</code> instead of <code>self.x = …</code> changes a local variable, not the object.</div>` },
       { type: "try", key: "t1", q: "Finish <code>Counter</code>: <code>add()</code> adds 1 to the count, <code>reset()</code> sets it back to 0, <code>value()</code> returns the count. A new counter starts at 0.", code:
 `class Counter:
@@ -926,7 +1141,56 @@ print("after move:", a)` },
     def value(self):
         return 0
 `, checks: [['c = Counter(); c.value()', '0'], ['c = Counter(); c.add(); c.add(); c.value()', '2'], ['c = Counter(); c.add(); c.reset(); c.add(); c.value()', '1']],
-        hint: "<code>add</code>: <code>self.count = self.count + 1</code>. <code>reset</code>: <code>self.count = 0</code>. <code>value</code>: <code>return self.count</code>." },
+        hint: "Each method changes or reads the attribute <code>self.count</code>. <code>add</code> makes it 1 bigger, <code>reset</code> puts 0 in it, and <code>value</code> gives it back with return." },
+    ],
+  },
+  {
+    id: "py-strrepr", title: "__str__ and __repr__",
+    lede: "Two special methods decide what an object looks like as text.",
+    goals: ["See an object with no text methods", "Write __str__ and __repr__", "Solve 1 exercise"],
+    blocks: [
+      { type: "text", html: `
+        <p>Print an object of a class without these methods, and you get something like <code>&lt;__main__.Point object at 0x7f3a…&gt;</code>: the class name and a memory address. Not useful. Two special methods fix it:</p>
+        <div class="tw"><table class="t"><thead><tr><th>Method</th><th>Who it is for</th><th>Used by</th></tr></thead><tbody>
+          <tr><td><code>__str__</code></td><td>people: easy to read</td><td><code>print(a)</code>, <code>str(a)</code></td></tr>
+          <tr><td><code>__repr__</code></td><td>programmers: exact, often looks like the code that makes the object</td><td><code>repr(a)</code>, a list of objects, the Python shell</td></tr>
+        </tbody></table></div>
+        <p>Both must <b>return</b> a string. If a class has only <code>__repr__</code>, <code>print</code> uses it too.</p>` },
+      { type: "run", title: "Three ways an object can look", note: "Remove <code>__str__</code> from the class and run again. What does the first print show now?", code:
+`class Point:
+    def __init__(self, x, y):
+        self.x = x
+        self.y = y
+
+    def __str__(self):
+        return "(" + str(self.x) + ", " + str(self.y) + ")"
+
+    def __repr__(self):
+        return "Point(" + str(self.x) + ", " + str(self.y) + ")"
+
+class Plain:
+    pass
+
+a = Point(3, 4)
+print(a)               # __str__: (3, 4)
+print(repr(a))         # __repr__: Point(3, 4)
+print([a, Point(0, 0)])   # a list shows each item with __repr__
+print(Plain())         # no text methods: a memory address` },
+      { type: "try", key: "t1", q: `<p>Finish <code>Rectangle</code>:</p>
+        <ul><li><code>__str__</code> returns <code>"Rectangle 3 x 4"</code> for <code>Rectangle(3, 4)</code>.</li>
+        <li><code>__repr__</code> returns <code>"Rectangle(3, 4)"</code>.</li></ul>`, code:
+`class Rectangle:
+    def __init__(self, width, height):
+        self.width = width
+        self.height = height
+
+    def __str__(self):
+        return ""
+
+    def __repr__(self):
+        return ""
+`, checks: [['str(Rectangle(3, 4))', '"Rectangle 3 x 4"'], ['repr(Rectangle(3, 4))', '"Rectangle(3, 4)"'], ['str(Rectangle(10, 2))', '"Rectangle 10 x 2"']],
+        hint: "Build the string with <code>+</code>, like <code>__str__</code> of Point above. The numbers must become strings first, with <code>str()</code>. Mind the spaces." },
     ],
   },
   {
@@ -980,7 +1244,46 @@ print(c1.count(), c1.items)` },
     def songs(self):
         return self.items
 `, checks: [['p = Playlist(); p.add("a"); p.add("b"); p.songs()', '["a", "b"]'], ['p = Playlist(); p.add("a"); p.remove("a")', 'True'], ['p = Playlist(); p.remove("x")', 'False'], ['p = Playlist(); p.add("a"); p.add("b"); p.remove("a"); p.songs()', '["b"]']],
-        hint: "<code>remove</code>: <code>if song in self.items:</code> then <code>self.items.remove(song)</code> and <code>return True</code>. After the if, <code>return False</code>." },
+        hint: "In <code>remove</code>, first check if the song is in the list. If it is, take it out of the list and return True. If it is not, return False." },
+      { type: "text", html: `
+        <h2>Example: students and a course</h2>
+        <p>An object can keep a list of <b>other objects</b>. Here each <code>Student</code> keeps its own data and has methods that change it. A <code>Course</code> keeps a list of students.</p>` },
+      { type: "run", title: "Student and Course", note: "Add a third student, and call <code>add_age</code> on one student. Which lines change?", code:
+`class Student:
+    def __init__(self, student_id, name, age):
+        self.student_id = student_id
+        self.name = name
+        self.age = age
+
+    def edit_name(self, new_name):
+        self.name = new_name
+
+    def add_age(self, years):
+        self.age = self.age + years
+
+class Course:
+    def __init__(self, code):
+        self.code = code
+        self.students = []            # a list of Student objects
+
+    def enroll(self, student):
+        self.students.append(student)
+
+    def names(self):
+        out = []
+        for s in self.students:
+            out.append(s.name)
+        return out
+
+nav = Student(68011222, "Nav", 19)
+ann = Student(68011223, "Ann", 20)
+dsa = Course("DSA")
+dsa.enroll(nav)
+dsa.enroll(ann)
+print(dsa.names())
+
+nav.edit_name("Nav-jung")             # change the student object
+print(dsa.names())                    # the course sees it: it holds the same object` },
     ],
   },
   {
@@ -1003,7 +1306,21 @@ class Dog(Animal):                   # Dog inherits from Animal
         return "Woof"</code></pre>
         <ul><li><code>class Dog(Animal)</code>: a Dog has every attribute and method of Animal.</li>
         <li><code>super().__init__(name)</code> runs the <code>__init__</code> of Animal.</li>
-        <li>A method with the same name in Dog <b>overrides</b> the one in Animal.</li></ul>` },
+        <li>A method with the same name in Dog <b>overrides</b> the one in Animal.</li></ul>
+        <h2>Why <code>super()</code>?</h2>
+        <p><code>super()</code> means "the parent class". <code>super().__init__(name)</code> lets the parent set up its own attributes, so the child does not copy that code. The child then adds only what is new.</p>
+        <pre><code>class Shape:
+    def __init__(self, name):
+        self.name = name
+
+class Circle(Shape):
+    def __init__(self, radius):
+        super().__init__("circle")   # Shape sets self.name = "circle"
+        self.radius = radius         # Circle adds its own attribute
+
+c = Circle(5)
+print(c.name, c.radius)              # circle 5</code></pre>
+        <div class="watch">If the child has its own <code>__init__</code> and forgets <code>super().__init__(…)</code>, the parent's <code>__init__</code> never runs. Then <code>c.name</code> gives an AttributeError.</div>` },
       { type: "run", title: "Animals", note: "Add a class <code>Cat(Animal)</code> whose <code>speak</code> returns \"Meow\".", code:
 `class Animal:
     def __init__(self, name):
@@ -1038,7 +1355,244 @@ for p in pets:
 class Square:
     pass
 `, checks: [['Square(3).area()', '9'], ['Square(1).width', '1'], ['isinstance(Square(2), Rectangle)', 'True']],
-        hint: "<code>class Square(Rectangle):</code> and <code>def __init__(self, side): super().__init__(side, side)</code>." },
+        hint: "Put <code>Rectangle</code> in brackets after the name <code>Square</code>, so Square inherits from it. In <code>__init__</code>, Square gets one number. Give it to the parent two times: once as the width and once as the height." },
+    ],
+  },
+  {
+    id: "py-abc", title: "Abstract base classes",
+    lede: "A base class can say: every child must write this method.",
+    goals: ["Read a base class with a must-write method", "Use ABC and abstractmethod", "Write Square"],
+    blocks: [
+      { type: "text", html: `
+        <p>Every shape has an area, but there is no formula for "a shape" in general. Only a circle or a square knows its formula. So the parent <code>Shape</code> only <b>names</b> the method. Each child must write it.</p>
+        <pre><code>class Shape:
+    def __init__(self, name):
+        self.name = name
+
+    def area(self):
+        raise NotImplementedError("each shape must write its own area")
+
+class Circle(Shape):
+    def __init__(self, radius):
+        super().__init__("circle")
+        self.radius = radius
+
+    def area(self):                  # Circle writes the method
+        return 3.14 * self.radius ** 2</code></pre>
+        <p><code>raise</code> stops the program with an error. So if a child forgets <code>area</code>, you find out as soon as you call it.</p>
+        <h2>The Python way: <code>ABC</code> and <code>@abstractmethod</code></h2>
+        <p>Python has a module for this. A class that inherits from <code>ABC</code> is an <b>abstract base class</b>. A method marked with <code>@abstractmethod</code> must be written by every child. Python then checks it for you, earlier: you cannot make an object of a class that still has a must-write method.</p>
+        <pre><code>from abc import ABC, abstractmethod
+
+class Shape(ABC):
+    @abstractmethod
+    def area(self):
+        pass
+
+Shape()      # TypeError: Can't instantiate abstract class Shape ...</code></pre>
+        <div class="watch">The <code>@</code> line goes right above the method. Spell it exactly: <code>@abstractmethod</code>.</div>` },
+      { type: "run", title: "Shapes with ABC", note: "Remove the <code>area</code> method of <code>Circle</code> and run again. Which line gives the error now?", code:
+`from abc import ABC, abstractmethod
+
+class Shape(ABC):
+    def __init__(self, name):
+        self.name = name
+
+    @abstractmethod
+    def area(self):
+        pass
+
+    def describe(self):                  # a normal method: every shape gets it
+        return self.name + " with area " + str(self.area())
+
+class Circle(Shape):
+    def __init__(self, radius):
+        super().__init__("circle")
+        self.radius = radius
+
+    def area(self):
+        return 3.14 * self.radius ** 2
+
+class Rect(Shape):
+    def __init__(self, w, h):
+        super().__init__("rect")
+        self.w = w
+        self.h = h
+
+    def area(self):
+        return self.w * self.h
+
+for s in [Circle(1), Rect(2, 3)]:
+    print(s.describe())
+
+try:
+    Shape("thing")
+except TypeError as e:
+    print("TypeError:", e)` },
+      { type: "try", key: "t1", q: `<p>Write <code>Square(side)</code> that inherits from <code>Shape</code>:</p>
+        <ul><li>its <code>name</code> is <code>"square"</code> (use <code>super().__init__</code>),</li>
+        <li>it keeps the side in <code>self.side</code>,</li>
+        <li><code>area()</code> returns side × side.</li></ul>`, code:
+`from abc import ABC, abstractmethod
+
+class Shape(ABC):
+    def __init__(self, name):
+        self.name = name
+
+    @abstractmethod
+    def area(self):
+        pass
+
+class Square(Shape):
+    pass
+`, checks: [['Square(3).area()', '9'], ['Square(2).name', '"square"'], ['isinstance(Square(1), Shape)', 'True']],
+        hint: "Look at <code>Rect</code> in the example above. Square is the same, with one number instead of two." },
+    ],
+  },
+  /* ----- data structures for Lab 04 problems 4–7: how they behave, not how to write them ----- */
+  {
+    id: "py-stack", title: "Stack",
+    lede: "A stack is a pile: you add on top and take from the top. The last item in is the first item out.",
+    goals: ["Watch a stack step by step", "Use a list as a stack", "Solve 1 exercise"],
+    blocks: [
+      { type: "text", html: `
+        <p>Think of a pile of plates. You put a plate on <b>top</b>, and you take a plate from the <b>top</b>. The plate you put last is the one you take first. This rule is called <b>LIFO</b>: Last In, First Out.</p>
+        <p>Where you meet stacks: the <b>Undo</b> button (the last change is undone first), the <b>Back</b> button of a web browser, and Python itself when one function calls another.</p>
+        <div class="tw"><table class="t"><thead><tr><th>Method (Lab 04 problem 4)</th><th>What it does</th></tr></thead><tbody>
+          <tr><td><code>push(item)</code></td><td>puts an item on top</td></tr>
+          <tr><td><code>pop()</code></td><td>takes the top item off and gives it back</td></tr>
+          <tr><td><code>peek()</code></td><td>gives back the top item, but leaves it there</td></tr>
+          <tr><td><code>is_empty()</code>, <code>size()</code></td><td>is it empty? how many items?</td></tr>
+        </tbody></table></div>` },
+      { type: "viz", kind: "stack", title: "Watch a stack" },
+      { type: "run", title: "The Back button of a browser", note: "A plain list works like a stack: <code>append</code> puts on top (the end), <code>pop()</code> takes from the top. Visit one more page, then press Back two times.", code:
+`history = []                 # the end of the list is the top
+
+history.append("home")
+history.append("news")
+history.append("sport")
+print("pages:", history)
+
+page = history.pop()         # Back: leave the page you are on
+print("left", page, "-> now on", history[-1])
+
+page = history.pop()
+print("left", page, "-> now on", history[-1])` },
+      { type: "try", key: "t1", q: `<p><code>reverse_word(word)</code> returns the word backwards. Use a list as a stack:</p>
+        <ol><li>push every letter of <code>word</code> onto the stack, from the first to the last,</li>
+        <li>then pop letters off one by one until the stack is empty, and join them.</li></ol>
+        <p>Example: <code>reverse_word("cat")</code> is <code>"tac"</code>. Do not use slicing (<code>[::-1]</code>).</p>`, code:
+`def reverse_word(word):
+    stack = []
+    # 1. push every letter
+
+    # 2. pop until empty
+    out = ""
+
+    return out
+`, checks: [['reverse_word("cat")', '"tac"'], ['reverse_word("a")', '"a"'], ['reverse_word("")', '""'], ['reverse_word("stack")', '"kcats"']],
+        hint: "The letter you push last is popped first, so the letters come out in the opposite order. Keep popping while the list is not empty, and add each letter to the end of <code>out</code>." },
+    ],
+  },
+  {
+    id: "py-queue", title: "Circular queue",
+    lede: "A queue is a line: the first item in is the first item out. A circular queue does it in a fixed list.",
+    goals: ["Watch a circular queue wrap around", "Wrap a number with %", "Solve 1 exercise"],
+    blocks: [
+      { type: "text", html: `
+        <p>A <b>queue</b> is a line at a shop. New people join at the <b>back</b>. The person at the <b>front</b> is served first. This rule is called <b>FIFO</b>: First In, First Out.</p>
+        <p>With a list, <code>pop(0)</code> takes the front item, but then every other item moves one place left. For a long line that is slow: O(N). A <b>circular queue</b> never moves the items. It keeps a fixed list of places and two numbers:</p>
+        <ul><li><code>head</code>: the index of the front item.</li>
+        <li><code>count</code>: how many items are in the queue.</li></ul>
+        <p>When the back reaches the end of the list, it <b>wraps around</b> to index 0, like the hands of a clock. Lab 04 problem 5 uses <code>enqueue(item)</code> (join at the back) and <code>dequeue()</code> (leave from the front).</p>` },
+      { type: "viz", kind: "queue", title: "Watch a circular queue" },
+      { type: "text", html: `
+        <h2>Wrap around with %</h2>
+        <p><code>%</code> gives the remainder of a division. For a list of 3 places, <code>i % 3</code> is always 0, 1 or 2, so it is always a real index:</p>
+        <div class="tw"><table class="t"><thead><tr><th>i</th><td>0</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td></tr></thead><tbody>
+          <tr><th>i % 3</th><td>0</td><td>1</td><td>2</td><td><b>0</b></td><td>1</td><td>2</td><td><b>0</b></td></tr></tbody></table></div>` },
+      { type: "run", title: "Walk around a list of 3 places", note: "Change 3 to 5. When does the index go back to 0?", code:
+`places = 3
+i = 0
+for step in range(8):
+    print("step", step, "-> index", i)
+    i = (i + 1) % places      # one place on, and wrap after the last` },
+      { type: "try", key: "t1", q: `<p>People sit around a round table. The seats are numbered 0, 1, …, <code>seats - 1</code>, and after the last seat comes seat 0 again.</p>
+        <p><code>seat_after(seat, steps, seats)</code> returns the seat you reach when you start at <code>seat</code> and move <code>steps</code> seats on.</p>
+        <p>Example: 6 seats, start at seat 4, move 3: seat 5, seat 0, seat 1. So <code>seat_after(4, 3, 6)</code> is <b>1</b>.</p>`, code:
+`def seat_after(seat, steps, seats):
+    return 0
+`, checks: [['seat_after(4, 3, 6)', '1'], ['seat_after(0, 2, 6)', '2'], ['seat_after(5, 1, 6)', '0'], ['seat_after(1, 12, 6)', '1']],
+        hint: "First add: start seat plus steps. That number can be too big. The remainder after dividing by the number of seats brings it back into 0 … seats − 1." },
+    ],
+  },
+  {
+    id: "py-hash", title: "Hash table",
+    lede: "A hash table finds a value by its key in about one step, by looking in one bucket only.",
+    goals: ["Watch keys go into buckets", "See a collision", "Solve 1 exercise"],
+    blocks: [
+      { type: "text", html: `
+        <p>Look for one key in a list of a million pairs, and you may check a million pairs: O(N). A <b>hash table</b> is faster. It splits the pairs into many small lists called <b>buckets</b>, and a key always goes into the same bucket:</p>
+        <p style="text-align:center"><b>bucket = key % number of buckets</b></p>
+        <p>To find a key, you work out its bucket and look in that bucket only. If the buckets are short, that is about one step: O(1). A Python dictionary works this way inside.</p>
+        <ul><li><b>Collision:</b> two keys in one bucket (3 and 8 with 5 buckets). Each bucket is a list, so both fit.</li>
+        <li>Lab 04 problem 6 uses <code>put(key, value)</code>, <code>get(key)</code>, <code>bucket_of(key)</code> and <code>count()</code>.</li></ul>` },
+      { type: "viz", kind: "hash", title: "Watch a hash table with 5 buckets" },
+      { type: "run", title: "Make the buckets the right way", note: "The two ways look the same at first. Read the last two lines: why do they differ?", code:
+`size = 3
+
+good = []
+for i in range(size):
+    good.append([])           # a NEW empty list each time
+
+bad = [[]] * size             # ONE list, 3 names for it
+
+good[0].append([3, "cat"])
+bad[0].append([3, "cat"])
+
+print("good:", good)          # only bucket 0 has the pair
+print("bad: ", bad)           # every bucket shows it: they are one list` },
+      { type: "try", key: "t1", q: `<p><code>bucket_sizes(keys, size)</code> returns a list of <code>size</code> numbers: how many of the keys go into bucket 0, bucket 1, and so on. A key goes into bucket <code>key % size</code>.</p>
+        <p>Example: <code>bucket_sizes([3, 8, 4, 10], 5)</code>. 3 and 8 go to bucket 3, 4 goes to bucket 4, 10 goes to bucket 0. So the answer is <code>[1, 0, 0, 2, 1]</code>.</p>`, code:
+`def bucket_sizes(keys, size):
+    counts = [0] * size
+    return counts
+`, checks: [['bucket_sizes([3, 8, 4, 10], 5)', '[1, 0, 0, 2, 1]'], ['bucket_sizes([], 3)', '[0, 0, 0]'], ['bucket_sizes([1, 2, 3, 4], 2)', '[2, 2]']],
+        hint: "Go through the keys. For each key, work out its bucket, and add 1 to the number at that index of <code>counts</code>." },
+    ],
+  },
+  {
+    id: "py-chain", title: "A chain (linked list)",
+    lede: "In a chain each item says where the next item is. You walk from the first item to the next, and on.",
+    goals: ["Walk a chain step by step", "See an insert change two links", "Solve 1 exercise"],
+    blocks: [
+      { type: "text", html: `
+        <p>A treasure hunt: each clue tells you where the next clue is. You cannot jump to the fifth clue: you must follow the clues from the first one. A <b>chain</b> (the idea of a <b>linked list</b>) works the same way.</p>
+        <p>In Lab 04 problem 7 the chain is kept in three parts:</p>
+        <ul><li><code>values[i]</code>: the item at index i.</li>
+        <li><code>nxt[i]</code>: the index of the item that comes after item i, or <code>None</code> for the last item.</li>
+        <li><code>head</code>: the index of the first item.</li></ul>
+        <p>Why do this? To add an item in the middle, a list must move every item after it. A chain only changes <b>two links</b>.</p>` },
+      { type: "viz", kind: "chain", title: "Walk a chain" },
+      { type: "run", title: "A treasure hunt with a dictionary", note: "The same walk, with place names. Add a new place between \"tree\" and \"well\": which two lines do you change?", code:
+`next_place = {
+    "gate": "tree",
+    "tree": "well",
+    "well": "boat",
+    "boat": None,          # the end of the hunt
+}
+
+place = "gate"             # where you start
+while place is not None:
+    print("go to", place)
+    place = next_place[place]
+print("found the treasure")` },
+      { type: "try", key: "t1", q: `<p><code>last_index(nxt, head)</code> returns the index of the <b>last</b> item of the chain: the one whose <code>nxt</code> is <code>None</code>. If the chain is empty (<code>head</code> is <code>None</code>), return <code>None</code>.</p>
+        <p>Example: <code>nxt = [None, 2, 0]</code>, <code>head = 1</code>. The walk is 1 → 2 → 0, and <code>nxt[0]</code> is None. So the answer is <b>0</b>.</p>`, code:
+`def last_index(nxt, head):
+    return None
+`, checks: [['last_index([None, 2, 0], 1)', '0'], ['last_index([None], 0)', '0'], ['last_index([1, 2, None], 0)', '2'], ['last_index([], None) is None', 'True']],
+        hint: "Walk the chain like the treasure hunt. Stop at the item whose next index is <code>None</code>, and give back where you are. Take care of the empty chain first." },
     ],
   },
 ];
@@ -1193,6 +1747,271 @@ function makeObjects(host) {
     m.className = "xp-msg" + (r.err ? " err" : ""); m.innerHTML = r.msg;
   });
 }
+
+/* ---------- step-by-step pictures (block { type: "viz", kind, title }) ----------
+   Each picture is a short story in steps with Back / Next, like a slide show.
+   "bigo": code with the counted line in yellow + a step counter + a graph (no boxes for steps).
+   "names": names on a panel, objects as boxes, arrows from names to objects. */
+const vzCode = (lines, on) => `<pre class="vz-code" data-nohl>${lines.map((l, i) => `<span class="ln${on.includes(i) ? " on" : ""}">${Site.hlPy(l) || " "}</span>`).join("")}</pre>`;
+const vzFmt = (v) => Number(v).toLocaleString("en-US");
+const VZ_NS = [1, 2, 4, 8, 16, 32, 64];
+const VZ_FN = {
+  o1: { name: "no loop", big: "O(1)", c: "--s1", f: () => 1, on: [1],
+    code: ["def first(nums):", "    item = nums[0]       # 1 step", "    return item"] },
+  log: { name: "halving", big: "O(log N)", c: "--s2", f: (n) => (n <= 1 ? 0 : Math.floor(Math.log2(n))), on: [3],
+    code: ["def halvings(n):", "    steps = 0", "    while n > 1:", "        n = n // 2       # 1 step", "        steps += 1", "    return steps"] },
+  n: { name: "one loop", big: "O(N)", c: "--s3", f: (n) => n, on: [3],
+    code: ["def total(nums):", "    s = 0", "    for x in nums:", "        s = s + x        # 1 step", "    return s"] },
+  n2: { name: "loop in a loop", big: "O(N²)", c: "--s4", f: (n) => n * n, on: [4],
+    code: ["def all_pairs(nums):", "    pairs = 0", "    for a in nums:", "        for b in nums:", "            pairs += 1   # 1 step", "    return pairs"] },
+};
+const VZ_HOW = { o1: "always 1", log: "halve until 1", n: "N", n2: "N × N" };
+const VIZ = {
+  bigo: {
+    steps: [
+      { t: "Count steps, not seconds", fns: ["n"], N: 4,
+        say: "Seconds change from computer to computer. So we count <b>steps</b>: how many times the yellow line runs. <b>N</b> is the size of the input, here how many numbers are in <code>nums</code>. Press the N buttons." },
+      { t: "Double the input", fns: ["n"], N: 8,
+        say: "Press N = 16, then 32, then 64. Each time N doubles. Read the grey line under the counter: the steps double too." },
+      { t: "No loop: O(1), constant", fns: ["o1"], N: 8,
+        say: "There is no loop. Reading <code>nums[0]</code> is 1 step, for 8 numbers or for a million. The graph stays flat." },
+      { t: "Halving: O(log N), logarithmic", fns: ["log"], N: 8,
+        say: "Each step cuts <code>n</code> in half. When N doubles, there is only <b>1 more</b> step. N = 64 needs just 6 steps." },
+      { t: "One loop: O(N), linear", fns: ["n"], N: 8,
+        say: "The loop visits each number once. N numbers, N steps. Double N and the steps double. The graph is a straight line." },
+      { t: "Loop in a loop: O(N²), quadratic", fns: ["n2"], N: 8,
+        say: "For each <code>a</code>, the inside loop goes over all N numbers again: N × N steps. Double N and the steps become <b>4 times</b> bigger." },
+      { t: "All four together", fns: ["o1", "log", "n", "n2"], N: 64,
+        say: "Same N, four shapes. At N = 64 they need 1, 6, 64 and 4,096 steps. The bigger N gets, the more the shape matters. <b>Big-O is the name of the shape.</b>" },
+    ],
+    draw: vzBigO,
+  },
+  names: {
+    code: ["class Point:", "    def __init__(self, x, y):", "        self.x = x", "        self.y = y", "", "a = Point(1, 2)", "b = Point(5, 5)", "c = a", "c.x = 9", "print(a.x)"],
+    steps: [
+      { t: "A class is a plan", on: [0, 1, 2, 3], names: {}, objs: [],
+        say: "Python reads the class. Nothing is made yet. The plan only says: every Point will keep an <code>x</code> and a <code>y</code>." },
+      { t: "Make an object", on: [5], names: { a: 1 }, objs: [{ id: 1, x: 1, y: 2 }], hl: ["a"], fresh: ["a", 1],
+        say: "<code>Point(1, 2)</code> makes a new object (a box). <code>__init__</code> stores x = 1 and y = 2 <b>in the box</b>. Then the name <code>a</code> points to it." },
+      { t: "A second object", on: [6], names: { a: 1, b: 2 }, objs: [{ id: 1, x: 1, y: 2 }, { id: 2, x: 5, y: 5 }], hl: ["b"], fresh: ["b", 2],
+        say: "Same plan, new box. It has its own <code>x</code> and <code>y</code>. Changing one box does not change the other." },
+      { t: "Two names, one object", on: [7], names: { a: 1, b: 2, c: 1 }, objs: [{ id: 1, x: 1, y: 2 }, { id: 2, x: 5, y: 5 }], hl: ["a", "c"], fresh: ["c"],
+        say: "<code>c = a</code> does <b>not</b> copy the box. It adds a second name that points to the <b>same</b> box as <code>a</code>. Count the boxes: still two." },
+      { t: "Change it through c", on: [8], names: { a: 1, b: 2, c: 1 }, objs: [{ id: 1, x: 9, y: 2 }, { id: 2, x: 5, y: 5 }], hl: ["c"], ch: [1, "x"],
+        say: "<code>c.x = 9</code> follows the arrow from <code>c</code> and changes x <b>inside the box</b>." },
+      { t: "Read it through a", on: [9], names: { a: 1, b: 2, c: 1 }, objs: [{ id: 1, x: 9, y: 2 }, { id: 2, x: 5, y: 5 }], hl: ["a"], out: "9",
+        say: "<code>a</code> points to the same box, so <code>a.x</code> is 9 too. Names point to objects, and two names can point to one object." },
+    ],
+    draw: vzNames,
+  },
+};
+function makeViz(host, kind) {
+  const V = VIZ[kind], n = V.steps.length, seen = new Set([0]), mem = {};
+  let at = 0;
+  host.innerHTML = `<div class="vz"><div class="vz-head"><span class="vz-k">Part <span data-k>1</span> of ${n}</span></div>
+    <p class="vz-t"></p><p class="vz-say" aria-live="polite"></p><div class="vz-stage"></div>
+    <div class="vz-nav"><button type="button" class="btn" data-prev>← Back</button><div class="vz-dots"></div><button type="button" class="btn primary" data-next></button></div></div>`;
+  const paint = () => {
+    const st = V.steps[at];
+    $("[data-k]", host).textContent = at + 1;
+    $(".vz-t", host).textContent = st.t;
+    $(".vz-say", host).innerHTML = st.say;
+    $(".vz-dots", host).innerHTML = V.steps.map((s, i) => `<button type="button" class="vz-dot${i === at ? " on" : seen.has(i) ? " seen" : ""}" data-go="${i}" aria-label="Part ${i + 1}: ${esc(s.t)}"></button>`).join("");
+    $("[data-prev]", host).disabled = at === 0;
+    $("[data-next]", host).innerHTML = at < n - 1 ? `Next<span class="vz-nt">: ${esc(V.steps[at + 1].t)}</span> →` : "Start again ↺";
+    V.draw($(".vz-stage", host), st, V, mem, at);
+  };
+  const go = (i) => { at = (i + n) % n; seen.add(at); paint(); };
+  $("[data-prev]", host).addEventListener("click", () => at > 0 && go(at - 1));
+  $("[data-next]", host).addEventListener("click", () => go(at + 1));
+  $(".vz-dots", host).addEventListener("click", (e) => { const d = e.target.closest("[data-go]"); if (d) go(+d.dataset.go); });
+  paint();
+}
+/* Big-O: counter + graph. mem[at] keeps the N picked on each step. */
+function vzBigO(stage, st, V, mem, at) {
+  const fns = st.fns, one = fns.length === 1, F = VZ_FN[fns[0]];
+  const yMax = one ? { o1: 8, log: 8, n: 64, n2: 4096 }[fns[0]] : 64;
+  let N = mem[at] || st.N, prevN = null;
+  stage.innerHTML = `<div class="vz-grid"><div>${one ? vzCode(F.code, F.on) : `<div class="tw"><table class="t vz-tbl"><thead><tr><th>Shape</th><th>Big-O</th><th>Steps<br>(N = <span data-n></span>)</th></tr></thead><tbody>${fns.map((k) => `<tr><td><span class="vz-legend"><span><i style="background:var(${VZ_FN[k].c})"></i>${VZ_FN[k].name}</span></span></td><td>${VZ_FN[k].big}</td><td class="vz-v" data-f="${k}" style="font-family:var(--mono)"></td></tr>`).join("")}</tbody></table></div>`}</div>
+    <div><div class="vz-ns" role="group" aria-label="Pick N"><span>N =</span>${VZ_NS.map((v) => `<button type="button" class="btn" data-n="${v}">${v}</button>`).join("")}</div>
+    ${one ? `<p class="vz-count">steps = <b data-c>0</b> <span class="muted" data-how></span></p><p class="vz-dbl" data-dbl></p>` : ""}
+    <svg class="vz-svg" viewBox="0 0 330 220" role="img" aria-label="Graph of steps against N"></svg>
+    ${one ? "" : `<div class="vz-legend">${fns.map((k) => `<span><i style="background:var(${VZ_FN[k].c})"></i>${VZ_FN[k].big}</span>`).join("")}</div>`}</div></div>`;
+  const svg = $("svg", stage), X0 = 44, X1 = 318, Y0 = 188, Y1 = 26;
+  const px = (n) => X0 + (n / 64) * (X1 - X0), py = (v) => Y0 - (Math.min(v, yMax) / yMax) * (Y0 - Y1);
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const graph = () => {
+    let g = "";
+    for (const t of [0, 0.5, 1]) g += `<line class="gd" x1="${X0}" x2="${X1}" y1="${py(yMax * t)}" y2="${py(yMax * t)}"/><text x="${X0 - 6}" y="${py(yMax * t) + 4}" text-anchor="end">${vzFmt(yMax * t)}</text>`;
+    for (const v of [0, 16, 32, 48, 64]) g += `<text x="${px(v)}" y="${Y0 + 16}" text-anchor="middle">${v}</text>`;
+    g += `<line class="ax" x1="${X0}" x2="${X1}" y1="${Y0}" y2="${Y0}"/><line class="ax" x1="${X0}" x2="${X0}" y1="${Y0}" y2="${Y1}"/>
+      <text x="${X1}" y="${Y0 + 30}" text-anchor="end">N →</text><text x="${X0 - 6}" y="${Y1 - 14}" text-anchor="start">steps ↑</text>`;
+    for (const k of fns) {
+      const f = VZ_FN[k], col = `var(${f.c})`;
+      const pts = (last) => { // stop where the line leaves the top of the chart
+        const o = [];
+        for (let i = 1; i <= last; i++) {
+          const v = f.f(i);
+          if (v > yMax) { const u = f.f(i - 1), x = i - 1 + (yMax - u) / (v - u); o.push(`${px(x).toFixed(1)},${py(yMax).toFixed(1)}`); break; }
+          o.push(`${px(i).toFixed(1)},${py(v).toFixed(1)}`);
+        }
+        return o;
+      };
+      const all = pts(64), upto = pts(N);
+      g += `<polyline points="${all.join(" ")}" fill="none" stroke="${col}" stroke-width="1.5" stroke-dasharray="3 4" opacity=".45"/>`;
+      g += `<polyline points="${upto.join(" ")}" fill="none" stroke="${col}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`;
+      for (const v of VZ_NS.filter((v) => v <= N)) if (f.f(v) <= yMax) g += `<circle cx="${px(v)}" cy="${py(f.f(v))}" r="${v === N ? 5 : 3}" fill="${col}"/>`;
+      if (f.f(N) > yMax) { let e = 1; while (f.f(e) <= yMax) e++; g += `<text x="${px(e) + 6}" y="${Y1 + 4}" style="fill:${col};font-weight:700">↑ ${vzFmt(f.f(N))} at N = ${N}: off the chart</text>`; }
+    }
+    svg.innerHTML = g;
+  };
+  const count = (from, to) => {
+    const el = $("[data-c]", stage); if (!el) return;
+    if (reduce || from === to) { el.textContent = vzFmt(to); return; }
+    const t0 = performance.now(), dur = 550;
+    const tick = (t) => { const p = Math.min(1, (t - t0) / dur); el.textContent = vzFmt(Math.round(from + (to - from) * p)); if (p < 1) requestAnimationFrame(tick); };
+    requestAnimationFrame(tick);
+  };
+  const paint = (animate) => {
+    stage.querySelectorAll("[data-n]").forEach((b) => { if (b.tagName === "BUTTON") { b.classList.toggle("on", +b.dataset.n === N); b.setAttribute("aria-pressed", +b.dataset.n === N); } });
+    graph();
+    if (one) {
+      const v = F.f(N), pv = prevN == null ? null : F.f(prevN);
+      count(animate && pv != null ? pv : v, v);
+      $("[data-how]", stage).textContent = fns[0] === "n2" ? `(${N} × ${N})` : fns[0] === "n" ? `(N = ${N})` : fns[0] === "log" ? `(halve ${N} until 1)` : "(always)";
+      let d = "";
+      if (prevN != null && prevN !== N) {
+        const r = pv ? v / pv : null, ch = v === pv ? "the same" : N === prevN * 2 && r ? (Number.isInteger(r) ? `× ${r}` : `+ ${v - pv}`) : `${vzFmt(pv)} → ${vzFmt(v)}`;
+        const ch2 = fns[0] === "log" && N === prevN * 2 ? `+ ${v - pv}` : ch;
+        d = `N went ${prevN} → ${N}${N === prevN * 2 ? " (doubled)" : ""}. Steps: ${vzFmt(pv)} → ${vzFmt(v)}${N === prevN * 2 ? ` <b>(${ch2})</b>` : ""}.`;
+      }
+      $("[data-dbl]", stage).innerHTML = d || "Press another N and watch the counter.";
+    } else {
+      $("span[data-n]", stage).textContent = N;
+      stage.querySelectorAll(".vz-v").forEach((td) => { td.textContent = vzFmt(VZ_FN[td.dataset.f].f(N)); });
+    }
+  };
+  $(".vz-ns", stage).addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-n]"); if (!b) return;
+    prevN = N; N = +b.dataset.n; mem[at] = N; paint(true);
+  });
+  paint(false);
+}
+/* Names and objects: a panel of names, object boxes, arrows drawn on top. */
+function vzNames(stage, st, V) {
+  const names = Object.keys(st.names), hl = st.hl || [], fresh = st.fresh || [];
+  const uid = "vm" + Math.random().toString(36).slice(2, 7);
+  stage.innerHTML = `<div class="vz-grid"><div>${vzCode(V.code, st.on)}</div>
+    <div><div class="vm"><div class="vm-panel"><p class="vm-cap">Names</p>${names.length ? names.map((k) => `<div class="vm-name${hl.includes(k) ? " hl" : ""}${fresh.includes(k) ? " new" : ""}" data-name="${k}">${k}</div>`).join("") : '<p class="vm-empty">none yet</p>'}</div>
+    <div><p class="vm-cap">Objects</p><div class="vm-objs">${st.objs.length ? st.objs.map((o) => {
+      const on = names.some((k) => st.names[k] === o.id && hl.includes(k)), ch = st.ch && st.ch[0] === o.id ? st.ch[1] : "";
+      return `<div class="vm-obj${on ? " hl" : ""}${fresh.includes(o.id) ? " new" : ""}" data-obj="${o.id}"><p class="vm-cls">Point object</p><table><tr><td>x</td><td class="${ch === "x" ? "ch" : ""}">${o.x}</td></tr><tr><td>y</td><td class="${ch === "y" ? "ch" : ""}">${o.y}</td></tr></table></div>`;
+    }).join("") : '<p class="vm-empty">No objects yet. A class alone makes none.</p>'}</div></div>
+    <svg class="vm-arrows" aria-hidden="true"><defs>
+      <marker id="${uid}a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--muted);stroke:none"/></marker>
+      <marker id="${uid}b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--accent);stroke:none"/></marker></defs><g></g></svg></div>
+    ${st.out ? `<p class="vm-out">output: ${esc(st.out)}</p>` : ""}</div></div>`;
+  const vm = $(".vm", stage), g = $(".vm-arrows g", stage);
+  const draw = () => {
+    if (!vm.isConnected) { ro.disconnect(); return; }
+    const box = vm.getBoundingClientRect();
+    g.innerHTML = names.map((k) => {
+      const a = $(`[data-name="${k}"]`, vm).getBoundingClientRect(), o = $(`[data-obj="${st.names[k]}"]`, vm).getBoundingClientRect();
+      const x1 = a.right - box.left + 2, y1 = a.top + a.height / 2 - box.top, x2 = o.left - box.left - 3, y2 = o.top + Math.min(o.height / 2, 22) - box.top;
+      const on = hl.includes(k), mx = (x1 + x2) / 2;
+      return `<path class="${on ? "hl" : ""}" d="M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}" marker-end="url(#${uid}${on ? "b" : "a"})"/>`;
+    }).join("");
+  };
+  const ro = new ResizeObserver(draw); ro.observe(vm);
+  if (document.fonts) document.fonts.ready.then(draw);
+  draw();
+}
+
+/* Data structures (Module 4): the code on the left, the structure on the right, and a history table.
+   Each step: { t, on, op, ret, say, ...the state the shape draws }. The history lists op + after of every step so far. */
+function vzDS(stage, st, V, mem, at) {
+  const rows = V.steps.slice(0, at + 1).filter((x) => x.op);
+  stage.innerHTML = `<div class="vz-grid"><div>${vzCode(V.code, st.on)}</div>
+    <div class="ds">${V.shape(st)}${st.ret !== undefined ? `<p class="ds-ret">returns ${esc(String(st.ret))}</p>` : ""}
+    ${rows.length ? `<div class="tw"><table class="t ds-hist"><thead><tr><th>#</th><th>Call</th><th>${esc(V.after)}</th></tr></thead><tbody>${rows.map((r, i) => `<tr${r === st ? ' class="on"' : ""}><td>${i + 1}</td><td>${esc(r.op)}</td><td>${esc(V.afterText(r))}</td></tr>`).join("")}</tbody></table></div>` : ""}</div></div>`;
+}
+const dsCell = (v, cls) => `<div class="ds-cell ${cls || ""}">${v === null || v === undefined ? "·" : esc(String(v))}</div>`;
+VIZ.stack = {
+  after: "Stack after (bottom → top)",
+  afterText: (r) => r.items.length ? r.items.join(", ") : "empty",
+  code: ["s = Stack()", "s.push(3)", "s.push(5)", "s.push(8)", "s.peek()      # 8", "s.pop()       # 8", "s.pop()       # 5", "s.size()      # 1", "s.pop()       # 3", "s.pop()       # None"],
+  shape: (st) => `<p class="vm-cap">The stack (top is up)</p><div class="ds-col">${st.items.map((v, i) => `<div class="ds-row">${dsCell(v, st.add && i === st.items.length - 1 ? "new" : st.look && i === st.items.length - 1 ? "on" : "")}<span class="ds-tag">${i === st.items.length - 1 ? "← top" : ""}</span></div>`).join("") || '<p class="vm-empty">empty</p>'}</div>${st.gone !== undefined ? `<div class="ds-row"><span class="ds-lbl">taken off</span>${dsCell(st.gone, "gone")}</div>` : ""}`,
+  steps: [
+    { t: "An empty stack", on: [0], op: "Stack()", items: [], say: "A new stack has no items. Think of an empty spot on the table for a pile of plates." },
+    { t: "push(3)", on: [1], op: "push(3)", items: [3], add: true, say: "<code>push</code> puts an item <b>on top</b>. The pile has one plate: 3." },
+    { t: "push(5)", on: [2], op: "push(5)", items: [3, 5], add: true, say: "5 goes on top of 3. The top is always the <b>last</b> item you pushed." },
+    { t: "push(8)", on: [3], op: "push(8)", items: [3, 5, 8], add: true, say: "8 goes on top. Now the pile is 3, 5, 8 from the bottom up." },
+    { t: "peek()", on: [4], op: "peek()", items: [3, 5, 8], look: true, ret: 8, say: "<code>peek</code> only <b>looks</b> at the top. It gives back 8 and the stack does not change." },
+    { t: "pop()", on: [5], op: "pop()", items: [3, 5], gone: 8, ret: 8, say: "<code>pop</code> <b>takes</b> the top item off and gives it back: 8. The last item in is the first item out." },
+    { t: "pop() again", on: [6], op: "pop()", items: [3], gone: 5, ret: 5, say: "The next pop takes 5. You can only reach the top: to get 3 you must take 5 and 8 first." },
+    { t: "size()", on: [7], op: "size()", items: [3], ret: 1, say: "<code>size</code> gives back how many items are in the stack: 1." },
+    { t: "pop() the last one", on: [8], op: "pop()", items: [], gone: 3, ret: 3, say: "3 comes off. The stack is empty again." },
+    { t: "pop() on an empty stack", on: [9], op: "pop()", items: [], ret: "None", say: "There is nothing to take. In Lab 04 the stack gives back <code>None</code> here, and does not crash." },
+  ],
+  draw: vzDS,
+};
+VIZ.queue = {
+  after: "Slots after (index 0, 1, 2)",
+  afterText: (r) => r.slots.map((v) => v === null ? "·" : v).join(", ") + `   head=${r.head} count=${r.count}`,
+  code: ["q = CircularQueue(3)", "q.enqueue(1)", "q.enqueue(2)", "q.enqueue(3)", "q.enqueue(4)   # False: full", "q.dequeue()    # 1", "q.enqueue(4)   # True", "q.dequeue()    # 2"],
+  shape: (st) => {
+    const cap = st.slots.length, back = (st.head + st.count) % cap;
+    return `<p class="vm-cap">The fixed list: ${cap} slots</p><div class="ds-lane">${st.slots.map((v, i) => `<div class="ds-slot"><span class="ds-tag">${st.count && i === st.head ? "front" : ""}</span>${dsCell(v, v === null ? "empty" : st.add === i ? "new" : st.look === i ? "on" : "")}<span class="ds-i">${i}</span><span class="ds-tag">${st.count < cap && i === back ? "next in ↑" : ""}</span></div>`).join("")}</div>
+      <p class="muted" style="margin:0">head = <b>${st.head}</b> (the index of the front) · count = <b>${st.count}</b> (how many items)</p>${st.gone !== undefined ? `<div class="ds-row"><span class="ds-lbl">taken out</span>${dsCell(st.gone, "gone")}</div>` : ""}`;
+  },
+  steps: [
+    { t: "Three empty slots", on: [0], op: "CircularQueue(3)", slots: [null, null, null], head: 0, count: 0, say: "The queue makes a list of 3 places <b>once</b>: <code>[None] * 3</code>. It never grows. <code>head</code> = 0 and <code>count</code> = 0." },
+    { t: "enqueue(1)", on: [1], op: "enqueue(1)", slots: [1, null, null], head: 0, count: 1, add: 0, ret: "True", say: "1 goes into the next free place at the back: index 0. Now count = 1. The front is index 0." },
+    { t: "enqueue(2)", on: [2], op: "enqueue(2)", slots: [1, 2, null], head: 0, count: 2, add: 1, ret: "True", say: "2 joins at the back of the line: index 1." },
+    { t: "enqueue(3)", on: [3], op: "enqueue(3)", slots: [1, 2, 3], head: 0, count: 3, add: 2, ret: "True", say: "3 goes into index 2. All 3 places are used: the queue is <b>full</b>." },
+    { t: "enqueue(4) when full", on: [4], op: "enqueue(4)", slots: [1, 2, 3], head: 0, count: 3, ret: "False", say: "No free place. <code>enqueue</code> gives back <code>False</code> and nothing changes." },
+    { t: "dequeue()", on: [5], op: "dequeue()", slots: [null, 2, 3], head: 1, count: 2, gone: 1, ret: 1, say: "The <b>first</b> item in leaves first: 1. The other items do <b>not</b> move. Only <code>head</code> moves on, to index 1." },
+    { t: "enqueue(4): wrap around", on: [6], op: "enqueue(4)", slots: [4, 2, 3], head: 1, count: 3, add: 0, ret: "True", say: "The back is after index 2, but there is no index 3. So it <b>wraps around</b> to index 0, the place that 1 left. That is why it is called circular. The <code>%</code> operator does the wrap: (1 + 2) % 3 = 0." },
+    { t: "dequeue() again", on: [7], op: "dequeue()", slots: [4, null, 3], head: 2, count: 2, gone: 2, ret: 2, say: "2 leaves, and head moves to index 2. The line is now 3, then 4: front at index 2, then index 0." },
+  ],
+  draw: vzDS,
+};
+VIZ.hash = {
+  after: "Buckets after",
+  afterText: (r) => r.b.map((x, i) => x.length ? i + ": " + x.map((q) => q[0] + "→" + q[1]).join(" ") : "").filter(Boolean).join("  |  ") || "all empty",
+  code: ["h = HashTable(5)", "h.put(3, \"cat\")", "h.put(8, \"dog\")", "h.put(4, \"owl\")", "h.get(8)       # \"dog\"", "h.put(3, \"cow\")", "h.get(13)      # None", "h.count()      # 3"],
+  shape: (st) => `<p class="vm-cap">buckets: a list of 5 lists</p><div class="ds">${st.b.map((x, i) => `<div class="ds-row${st.on2 === i ? " on" : ""}"><span class="ds-lbl">bucket ${i}</span>${x.length ? x.map((q, j) => `<span class="ds-pair${st.add && st.add[0] === i && st.add[1] === j ? " new" : st.look && st.look[0] === i && st.look[1] === j ? " on" : ""}">${q[0]}: ${esc(q[1])}</span>`).join("") : '<span class="ds-i">[ ]</span>'}</div>`).join("")}</div>${st.calc ? `<p class="muted" style="margin:0">${st.calc}</p>` : ""}`,
+  steps: [
+    { t: "Five empty buckets", on: [0], op: "HashTable(5)", b: [[], [], [], [], []], say: "The table is a list of 5 <b>buckets</b>. Each bucket is a small list of <code>[key, value]</code> pairs. All are empty." },
+    { t: "put(3, \"cat\")", on: [1], op: "put(3, \"cat\")", b: [[], [], [], [[3, "cat"]], []], on2: 3, add: [3, 0], calc: "bucket = 3 % 5 = <b>3</b>", say: "The key picks the bucket: <code>3 % 5</code> is 3. The pair goes into bucket 3." },
+    { t: "put(8, \"dog\"): the same bucket", on: [2], op: "put(8, \"dog\")", b: [[], [], [], [[3, "cat"], [8, "dog"]], []], on2: 3, add: [3, 1], calc: "bucket = 8 % 5 = <b>3</b>", say: "<code>8 % 5</code> is also 3. Two keys in one bucket is called a <b>collision</b>. That is fine: the bucket is a list, so both pairs fit." },
+    { t: "put(4, \"owl\")", on: [3], op: "put(4, \"owl\")", b: [[], [], [], [[3, "cat"], [8, "dog"]], [[4, "owl"]]], on2: 4, add: [4, 0], calc: "bucket = 4 % 5 = <b>4</b>", say: "4 goes into bucket 4." },
+    { t: "get(8)", on: [4], op: "get(8)", b: [[], [], [], [[3, "cat"], [8, "dog"]], [[4, "owl"]]], on2: 3, look: [3, 1], ret: "\"dog\"", calc: "bucket = 8 % 5 = <b>3</b> → look in bucket 3 only", say: "To find key 8, look in <b>one</b> bucket only: bucket 3. Compare the keys of its pairs: 3 no, 8 yes. That is why a hash table is fast: it skips the other buckets." },
+    { t: "put(3, \"cow\"): the key is there", on: [5], op: "put(3, \"cow\")", b: [[], [], [], [[3, "cow"], [8, "dog"]], [[4, "owl"]]], on2: 3, look: [3, 0], calc: "bucket = 3 % 5 = <b>3</b> → key 3 is there already", say: "Key 3 is already in bucket 3. So <code>put</code> <b>changes its value</b> to \"cow\". It does not add a second pair with key 3." },
+    { t: "get(13): not there", on: [6], op: "get(13)", b: [[], [], [], [[3, "cow"], [8, "dog"]], [[4, "owl"]]], on2: 3, ret: "None", calc: "bucket = 13 % 5 = <b>3</b> → no pair has key 13", say: "Key 13 would be in bucket 3. No pair there has key 13, so the answer is <code>None</code>." },
+    { t: "count()", on: [7], op: "count()", b: [[], [], [], [[3, "cow"], [8, "dog"]], [[4, "owl"]]], ret: 3, say: "There are 3 pairs in all the buckets together." },
+  ],
+  draw: vzDS,
+};
+VIZ.chain = {
+  after: "Chain order",
+  afterText: (r) => r.order.join(" → "),
+  code: ["values = [\"C\", \"A\", \"B\"]", "nxt    = [None, 2, 0]", "head   = 1", "c = Chain(values, nxt, head)", "c.to_list()          # [\"A\", \"B\", \"C\"]", "c.insert_after(1, \"Z\")   # 3", "c.to_list()          # [\"A\", \"Z\", \"B\", \"C\"]"],
+  shape: (st) => `<p class="vm-cap">values and nxt, side by side</p><div class="tw"><table class="t"><thead><tr><th>index</th>${st.values.map((_, i) => `<th>${i}</th>`).join("")}</tr></thead><tbody>
+      <tr><td>values</td>${st.values.map((v, i) => `<td><span class="ds-pair${st.at === i ? " on" : st.added === i ? " new" : ""}">${esc(v)}</span></td>`).join("")}</tr>
+      <tr><td>nxt</td>${st.nxt.map((v, i) => `<td style="font-family:var(--mono)">${v === null ? "None" : v}</td>`).join("")}</tr></tbody></table></div>
+    <p class="muted" style="margin:0">head = <b>${st.head}</b>${st.at !== undefined ? ` · i = <b>${st.at === null ? "None" : st.at}</b>` : ""}</p>
+    <p class="vm-cap" style="margin-top:6px">The chain, from head</p><div class="ds-walk">${st.order.map((v, j) => `<span class="ds-pair${st.seen !== undefined && j < st.seen ? " on" : ""}">${esc(v)}</span><span aria-hidden="true">→</span>`).join("")}<span class="ds-i">None</span></div>`,
+  steps: [
+    { t: "Three lists", on: [0, 1, 2], values: ["C", "A", "B"], nxt: [null, 2, 0], head: 1, order: ["A", "B", "C"], say: "The order of the chain is <b>not</b> the order of <code>values</code>. <code>nxt[i]</code> says which index comes after index i. <code>head</code> says where to start." },
+    { t: "Start at head", on: [4], values: ["C", "A", "B"], nxt: [null, 2, 0], head: 1, at: 1, seen: 1, order: ["A", "B", "C"], say: "Start where <code>head</code> says: index 1. <code>values[1]</code> is \"A\". It is the first item of the chain." },
+    { t: "Follow nxt", on: [4], values: ["C", "A", "B"], nxt: [null, 2, 0], head: 1, at: 2, seen: 2, order: ["A", "B", "C"], say: "Where after index 1? <code>nxt[1]</code> is 2. <code>values[2]</code> is \"B\"." },
+    { t: "Follow nxt again", on: [4], values: ["C", "A", "B"], nxt: [null, 2, 0], head: 1, at: 0, seen: 3, order: ["A", "B", "C"], say: "<code>nxt[2]</code> is 0. <code>values[0]</code> is \"C\"." },
+    { t: "None: stop", on: [4], op: "to_list()", values: ["C", "A", "B"], nxt: [null, 2, 0], head: 1, at: null, seen: 3, order: ["A", "B", "C"], ret: "[\"A\", \"B\", \"C\"]", say: "<code>nxt[0]</code> is None: there is no next item, so the walk stops. The chain is A, B, C." },
+    { t: "insert_after(1, \"Z\")", on: [5, 6], op: "insert_after(1, \"Z\")", values: ["C", "A", "B", "Z"], nxt: [null, 3, 0, 2], head: 1, added: 3, order: ["A", "Z", "B", "C"], ret: 3, say: "\"Z\" is added at the <b>end</b> of <code>values</code> (index 3), but in the chain it comes right after \"A\". Only two numbers in <code>nxt</code> change: A now points to Z, and Z points to B, where A pointed before. Nothing else moves." },
+  ],
+  draw: vzDS,
+};
 
 /* ---------- multiple-choice question ---------- */
 function makeQuiz(host, b, isDone, onSolved) {
@@ -1476,6 +2295,10 @@ function renderPage(pg) {
       const c = card("Explore", "", `<h3>Names and objects</h3><div class="host"></div>`, "plain");
       body.appendChild(c); makeObjects($(".host", c)); continue;
     }
+    if (b.type === "viz") {
+      const c = card("Picture it", "", `<h3>${esc(b.title)}</h3><div class="host"></div>`, "plain");
+      body.appendChild(c); makeViz($(".host", c), b.kind); continue;
+    }
     if (b.type === "quiz") {
       const qs = [b];
       while (pg.blocks[bi + 1] && pg.blocks[bi + 1].type === "quiz") qs.push(pg.blocks[++bi]);
@@ -1494,7 +2317,7 @@ function renderPage(pg) {
     }
     if (b.type === "try") {
       const k = pg.id + ":" + b.key, isDone = !!s[b.key];
-      const c = card(isDone ? "✓ Solved" : "Your turn · exercise", isDone ? "solved" : "", `<p>${b.q}</p><div class="host"></div>${b.hint ? `<details><summary>Hint</summary><p>${b.hint}</p></details>` : ""}`, "turn" + (isDone ? " solved" : ""));
+      const c = card(isDone ? "✓ Solved" : "Your turn · exercise", isDone ? "solved" : "", `<div class="tq">${b.q}</div><div class="host"></div>${b.hint ? `<details><summary>Hint</summary><p>${b.hint}</p></details>` : ""}`, "turn" + (isDone ? " solved" : ""));
       body.appendChild(c);
       codeBox($(".host", c), b.code, {
         checks: b.checks, saved: store.get("code:" + k),

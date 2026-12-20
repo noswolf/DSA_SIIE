@@ -2,7 +2,11 @@
 
 **Goal:** count how much work a function does, and write code that stays fast when the input is big.
 
-Like the other labs, you will **not** use `input()`. Problems 1–6 are **functions**: each one gets its values from its **parameters** and gives the answer back with **`return`**. Problem 7 is a graph that you show your TA. A test file calls your functions and checks the answers.
+Like the other labs, you will **not** use `input()`. Problems 1, 2, 3 and 8 are **functions**: each one gets its values from its **parameters** and gives the answer back with **`return`**. A test file calls your functions and checks the answers. Problems 7 and 9 are **graphs** that you show your TA: you time code with `timeit` and look at how the time grows.
+
+- **Do in class:** problems 1, 2, 3, 7, 8 and 9.
+- **Not needed:** problem 4 (it stays on the site, greyed out).
+- **Challenges (optional):** problems 5 and 6. They need a set or a dictionary in a new way. Try them if you have time. They do not count.
 
 > Before this lab: the Python guide pages of Module 3 (graphs with matplotlib, counting steps, Big-O, measuring time with `timeit`).
 
@@ -10,46 +14,49 @@ Like the other labs, you will **not** use `input()`. Problems 1–6 are **functi
 
 ## How to work
 
-Work in **Google Colab**: one notebook holds every problem, and there is nothing to install.
+Each problem has its own file: `lab03_p1.py` for problem 1, `lab03_p2.py` for problem 2, and so on. This is the same as Lab 01 and Lab 02.
 
-1. Open the starter notebook: [Open lab03.ipynb in Colab](https://colab.research.google.com/github/noswolf/DSA_SIIE/blob/main/docs/lab03/lab03.ipynb). Sign in with your Google account.
-2. Press **File → Save a copy in Drive**. Work in your copy, or your work is lost.
-3. For each problem: read it, write down the **inputs** (parameters) and the **output** (what you return), and work out 2–3 examples by hand. For the "steps" problems, count the steps on paper too.
-4. Write the Python in its cell. Run the **Check** cell under it: it shows ✓ or ✗ for each example, the same examples as the website. A ✗ never stops **Runtime → Run all**, so you can work on the problems in any order.
-5. Press **File → Download → Download .ipynb**.
-6. On the website, open **Lab 03 · Python** and press **Upload your .ipynb**. The tests run on **every** problem at once. Read every `FAIL` line, fix your notebook, and upload again.
+1. Open a problem on the website and press **Download lab03_pN.py**. Open it in IDLE or VS Code.
+2. Read it. Write down the **inputs** (parameters) and the **output** (what you return), and work out 2–3 examples by hand. For the "steps" problems, count the steps on paper too.
+3. Write the Python. Keep the file name.
+4. Run the tests. **On the website:** on the same problem page, press **Upload** and choose your file. The tests run by themselves. **On your computer:** put your files in the same folder as `test_lab03.py`, then run:
+
+   ```
+   python test_lab03.py        # all problems you have files for
+   python test_lab03.py 8      # only problem 8
+   ```
+
+5. Read every `FAIL` line, fix your file, and upload it again.
 
 A `TOO SLOW` line means your answer may be right, but your code needs too many steps for a big input. Think about Big-O.
 
-The tests only use your `import`, `def` and `class` lines. Cells that draw graphs or measure time are not run by the tests. So the problem 7 cell is not tested: your TA checks it.
+The tests only use your `import`, `def` and `class` lines. Code that draws graphs or measures time is not run by the tests. Problems 7 and 9 have no test: your TA checks them.
 
-### Or work on your computer (.py files)
+### Or work in Google Colab (one notebook)
 
-No Google account, or no internet? Use one `.py` file for each problem instead: `lab03_p1.py` for problem 1, and so on.
+Prefer Google Colab? One notebook holds every problem, and there is nothing to install. Upload one file, and the website tests every problem at once.
 
-- **On the website:** open **Lab 03 · Python**, open a problem, upload its file and press **Run problem N**.
-- **On your computer:** put your files in the same folder as `test_lab03.py`, then run:
-
-  ```
-  python test_lab03.py        # all problems you have files for
-  python test_lab03.py 5      # only problem 5
-  ```
+1. Open the starter notebook: [Open lab03.ipynb in Colab](https://colab.research.google.com/github/noswolf/DSA_SIIE/blob/main/docs/lab03/lab03.ipynb). Sign in with your Google account.
+2. Press **File → Save a copy in Drive**. Work in your copy, or your work is lost.
+3. Write the Python in its cell. Run the **Check** cell under it: it shows ✓ or ✗ for each example, the same examples as the website. A ✗ never stops **Runtime → Run all**, so you can work on the problems in any order.
+4. Press **File → Download → Download .ipynb**.
+5. On the website, open **Lab 03 · Python** and press **Upload your .ipynb**. The tests run on **every** problem at once. Read every `FAIL` line, fix your notebook, and upload again.
 
 ### Rules
 
 - No `input()`. No `print()` for the answer — use `return`.
-- The tests do **not** need matplotlib. Drawing graphs is for practice (see "Draw it" under problems 1 and 2). Problem 7 is a graph checked by your TA.
-- Problems 5 and 6 have one **big** test (100,000 numbers). Each problem must finish in 5 seconds.
+- The tests do **not** need matplotlib. Drawing graphs is for practice (see "Draw it" under problems 1 and 2). Problems 7 and 9 are graphs checked by your TA.
+- The challenges (problems 5 and 6) have one **big** test (100,000 numbers). Each problem must finish in 5 seconds.
 - Do not edit `test_lab03.py`.
 
 ### What to submit
 
 | Problem | Submit |
 |---|---|
-| 1–6 | your `lab03.ipynb`, uploaded on the website (one file for all six) |
-| 7 | Show your graph to your TA in class, in the same notebook |
+| 1, 2, 3, 8 (and the challenges 5, 6 if you try them) | `lab03_p1.py`, `lab03_p2.py`, `lab03_p3.py`, `lab03_p8.py`, uploaded on each problem page |
+| 7 and 9 | Show your graphs to your TA in class (a new `.py` file each, see the problem) |
 
-Working with `.py` files instead? Upload `lab03_p1.py` … `lab03_p6.py`, one on each problem page.
+Working in Colab instead? Upload your `lab03.ipynb` once: it counts for problems 1, 2, 3, 8, 5 and 6. Show the graphs of problems 7 and 9 in the same notebook.
 
 ---
 
@@ -57,7 +64,19 @@ Working with `.py` files instead? Upload `lab03_p1.py` … `lab03_p6.py`, one on
 
 <!-- stars: 1.5 -->
 
-This code looks at every **pair** of positions `i` and `j` with `i < j`:
+Think of a list with `n` items. Its **positions** are 0, 1, 2, … n − 1. A **pair** is two different positions `i` and `j`, with `i` before `j` (`i < j`).
+
+**Worked example, n = 3.** The positions are 0, 1, 2. Write every pair by hand:
+
+| i | j | pair |
+|---|---|---|
+| 0 | 1 | (0, 1) |
+| 0 | 2 | (0, 2) |
+| 1 | 2 | (1, 2) |
+
+There are **3** pairs. (1, 0) is not new: it is the pair (0, 1) again. (1, 1) is not a pair: it is one position.
+
+This code visits every pair once. Each visit is **one step**:
 
 ```python
 for i in range(n):
@@ -65,7 +84,9 @@ for i in range(n):
         ...   # one step
 ```
 
-Return how many steps it does for a given `n`. Use the two loops and count. (For fun: can you find a formula after?)
+For n = 3: when `i = 0`, `j` is 1 and 2 (2 steps). When `i = 1`, `j` is 2 (1 step). When `i = 2`, `j` has nothing left (0 steps). Total: 2 + 1 + 0 = **3** steps, the same as the table.
+
+**Your task:** return how many steps the code does for a given `n`. Use the two loops and count. (For fun: can you find a formula after?)
 
 ```python
 def count_pairs(n):
@@ -110,11 +131,34 @@ return count
 
 <!-- stars: 2 -->
 
-Look for `target` in the list `nums`, from the first item to the last. Each item you look at is **one step**.
+### Problem description
 
-Return a **tuple** `(index, steps)`: the index where you found `target` (the first one), and how many items you looked at. If `target` is not in the list, return `(-1, steps)`.
+**Linear search** is the simplest way to find a value in a list. You check the items **one by one**, from the first to the last:
 
-Do not use `nums.index()` or `in`: use a loop.
+- Look at the item at index 0. Is it `target`? If yes, you found it: stop.
+- If not, look at the next index, and so on.
+- If you reach the end of the list, `target` is not there.
+
+Each item you look at is **one step**. So the function also counts how many items it looked at.
+
+### Constraints
+
+- Use a loop and indexing (`nums[i]`) only.
+- Do **not** use `nums.index()`, `in`, `enumerate()` or slicing (`nums[a:b]`).
+- `nums` can be empty. It can hold the same number more than once: return the **first** index.
+
+### Output format
+
+Return a **tuple** of two numbers: `(index, steps)`.
+
+- `index`: the first index where `nums[index] == target`, or `-1` if `target` is not in the list.
+- `steps`: how many items you looked at.
+
+### Examples
+
+`linear_search([4, 8, 1, 9], 1)`: look at 4 (step 1), 8 (step 2), 1 (step 3): found at index 2. Return `(2, 3)`.
+
+`linear_search([4, 8, 1, 9], 7)`: look at all 4 items, none is 7. Return `(-1, 4)`.
 
 ```python
 def linear_search(nums, target):
@@ -161,7 +205,7 @@ return (-1, steps)
 
 Start with `n`. Divide it by 2 (with `//`) again and again until it is 1. Return how many times you divided.
 
-This number grows very slowly: it is about **log₂ n**. Binary search (problem 4) works the same way.
+This number grows very slowly: it is about **log₂ n**. Even for n = 1,000,000 you divide only 19 times.
 
 ```python
 def halvings(n):
@@ -202,7 +246,7 @@ return count
 
 ---
 
-## Problem 4 — Binary Search with Steps
+## Problem 4 — Binary Search with Steps *(skip: not needed)*
 
 <!-- stars: 3 -->
 
@@ -258,9 +302,11 @@ return (-1, steps)
 
 ---
 
-## Problem 5 — Has a Duplicate?
+## Problem 5 — Has a Duplicate? *(challenge: optional)*
 
 <!-- stars: 3 · speed -->
+
+> **Challenge, optional.** This problem does not count. It needs a new idea: a **set** or a **dictionary** used to remember what you have seen. Do problems 1, 2, 3, 7, 8 and 9 first.
 
 Return `True` if some number appears **more than once** in `nums`, else `False`.
 
@@ -303,11 +349,22 @@ return False
 
 ---
 
-## Problem 6 — Two Sum
+## Problem 6 — Two Sum *(challenge: optional)*
 
 <!-- stars: 3.5 · speed -->
 
+> **Challenge, optional.** This problem does not count. The fast way needs a **dictionary** used in a new way. Do problems 1, 2, 3, 7, 8 and 9 first.
+
 Find two **different positions** `i < j` with `nums[i] + nums[j] == target`. Return the tuple `(i, j)`.
+
+**What is a position?** It is the index of an item. In `nums = [3, 2, 4]`, position 0 holds 3, position 1 holds 2, position 2 holds 4.
+
+**Example:** `nums = [3, 2, 4]`, `target = 6`.
+
+- Positions 0 and 1: 3 + 2 = 5. No.
+- Positions 0 and 2: 3 + 4 = 7. No.
+- Positions 1 and 2: 2 + 4 = 6. **Yes.** Return `(1, 2)`.
+- 3 + 3 is also 6, but both 3s would be position 0. You cannot use one position two times.
 
 If there are many answers, return the one with the **smallest `j`**. If that `j` has many `i`, return the **smallest `i`**. If there is no answer, return `(-1, -1)`.
 
@@ -359,7 +416,9 @@ Check the order: look for the partner **before** you add `nums[j]`, so `i` and `
 
 Measure how the running time of two functions grows when `n` grows, and draw both in one graph. The real DSA labs check Big-O this way. There is no test for this problem: **show your graph to your TA in class**.
 
-Use your `count_pairs` from problem 1 (O(N²)) and Python's `sum(range(n))` (O(N)). Write it in the problem 7 cell of your notebook: it already has the imports. Run the problem 1 cell first, so the notebook knows `count_pairs`.
+Use your `count_pairs` from problem 1 (O(N²)) and Python's `sum(range(n))` (O(N)).
+
+**Get ready:** make a new file, for example `lab03_p7.py`. Start it with `import timeit`, `import numpy as np` and `import matplotlib.pyplot as plt`, then **copy your `count_pairs` from `lab03_p1.py` and paste it** under the imports, so that `globals=globals()` can see it. Run `pip install matplotlib numpy` once. End the file with `plt.show()`. (In Colab: use the problem 7 cell, which already has the imports. Run the problem 1 cell first.)
 
 1. Make the sizes: `ns = np.linspace(10, 500, 20, dtype=int)` gives 20 whole numbers from 10 to 500.
 
@@ -370,8 +429,6 @@ Use your `count_pairs` from problem 1 (O(N²)) and Python's `sum(range(n))` (O(N
    ```
 
 3. Draw both lists against `ns` in **one** graph with `plt.plot`. Add `plt.xlabel`, `plt.ylabel`, `plt.title` and `plt.legend`.
-
-Working with `.py` files? Make a new file, start it with `import timeit`, `import numpy as np` and `import matplotlib.pyplot as plt`, and copy your `count_pairs` from problem 1 into it, so that `globals=globals()` can see it. Run `pip install matplotlib numpy` once, and end the file with `plt.show()`.
 
 Be ready to answer your TA:
 
@@ -404,3 +461,101 @@ add the x label, the y label, a title and the legend
 ```
 
 </details>
+
+---
+
+## Problem 8 — In All Three Lists
+
+<!-- stars: 2 -->
+
+### Problem description
+
+You get three lists of numbers: `a`, `b` and `c`. Is there **one number that is in all three lists**? Return `True` if yes, `False` if no.
+
+### Constraints
+
+- Use loops and `if` only. Do **not** use a set or a dictionary.
+- A list can be empty. The three lists can have different lengths.
+
+### Output format
+
+Return a bool: `True` or `False` (not the string `"True"`).
+
+### Examples
+
+`in_all_three([50, 20, 80], [40, 30, 20], [20, 70, 90])`: 20 is in `a`, in `b` and in `c`. Return `True`.
+
+`in_all_three([40, 60, 80, 100], [10, 30, 50, 60], [10, 20, 30, 40])`: 60 is in `a` and `b` but not in `c`. 10 and 30 are in `b` and `c` but not in `a`. No number is in all three. Return `False`.
+
+```python
+def in_all_three(a, b, c):
+```
+
+| Call | Returns |
+|---|---|
+| `in_all_three([50, 20, 80], [40, 30, 20], [20, 70, 90])` | `True` |
+| `in_all_three([40, 60, 80, 100], [10, 30, 50, 60], [10, 20, 30, 40])` | `False` |
+| `in_all_three([1], [1], [1])` | `True` |
+| `in_all_three([], [1, 2], [1, 2])` | `False` |
+
+Problem 9 times two ways to solve this problem: three loops, and `in`.
+
+---
+
+## Problem 9 — Two Ways, One Graph *(check: by TA)*
+
+<!-- stars: 2 -->
+
+Two functions can solve the **same** problem with a different number of steps. Time both and see it on a graph. There is no test for this problem: **show your graph to your TA in class**.
+
+**Get ready:** make a new file, for example `lab03_p9.py`. Start it with `import timeit`, `import numpy as np` and `import matplotlib.pyplot as plt`, then **copy the two functions below and paste them** under the imports. End the file with `plt.show()`. (In Colab: the problem 9 cell already has the imports and both functions.)
+
+```python
+def way1(a, b, c):
+    # Way 1: three loops, one inside the other. O(N^3)
+    for x in a:
+        for y in b:
+            for z in c:
+                if x == y and y == z:
+                    return True
+    return False
+
+def way2(a, b, c):
+    # Way 2: one loop, and `in` (a hidden loop) for b and c. O(N^2)
+    for x in a:
+        if x in b and x in c:
+            return True
+    return False
+```
+
+The two ways:
+
+- **Way 1, three loops:** a loop over `a`, inside it a loop over `b`, inside it a loop over `c`. For lists of length n that is n × n × n steps: **O(N³)**.
+- **Way 2, `in`:** one loop over `a`, and for each `x` ask `x in b and x in c`. Each `in` on a list is a hidden loop of n steps, so this is about n × 2n steps: **O(N²)**.
+
+Both ways give the same answers. Time them like this:
+
+1. Make the sizes: `ns = np.linspace(10, 150, 8, dtype=int)` gives 8 whole numbers from 10 to 150.
+2. For each `n`, make three lists with **no** common number, so nothing is found and every loop runs to the end (the worst case):
+
+   ```python
+   a = list(range(0, n))
+   b = list(range(n, 2 * n))
+   c = list(range(2 * n, 3 * n))
+   ```
+
+3. Time each way 5 times with `timeit`, the same way as the Python guide page "Measuring time with timeit":
+
+   ```python
+   def run1():
+       way1(a, b, c)
+   t1.append(timeit.timeit(run1, number=5))
+   ```
+
+4. Draw both lists of times against `ns` in **one** graph. Add `plt.xlabel`, `plt.ylabel`, `plt.title` and `plt.legend`.
+
+Be ready to answer your TA:
+
+- Which way is faster for big `n`? Why?
+- When `n` is two times bigger, about how many times longer does each way take? (Hint: 2 × 2 × 2 and 2 × 2.)
+

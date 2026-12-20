@@ -30,7 +30,9 @@ window.SITE_LESSON_TITLES = {
 window.SITE_GUIDE_TITLES = {
   "py-setup": "Set up Python", "py-strings": "Strings", "py-lists": "Lists", "py-tuples": "Tuples", "py-dicts": "Dictionaries", "py-functions": "More about functions",
   "py-plots": "Drawing graphs with matplotlib", "py-steps": "Counting steps", "py-bigo": "Big-O", "py-timeit": "Measuring time with timeit",
-  "py-classes": "Classes and objects", "py-methods": "Methods", "py-objlists": "Objects that hold a list", "py-inherit": "Inheritance (short)",
+  "py-classes": "Classes and objects", "py-classattr": "Class attributes", "py-methods": "Methods", "py-strrepr": "__str__ and __repr__",
+  "py-objlists": "Objects that hold a list", "py-inherit": "Inheritance (short)", "py-abc": "Abstract base classes",
+  "py-stack": "Stack", "py-queue": "Circular queue", "py-hash": "Hash table", "py-chain": "A chain (linked list)",
 };
 window.SITE_CONFIG = {
   // Projector mode (the "Projector mode" button in the menu). false = hidden for now; the code is kept. Set true to bring it back.
@@ -76,7 +78,7 @@ window.SITE_CONFIG = {
     {
       n: 4, title: "Basic OOP",
       steps: [
-        { kind: "guides", pages: ["py-classes", "py-methods", "py-objlists", "py-inherit"] },
+        { kind: "guides", pages: ["py-classes", "py-classattr", "py-methods", "py-strrepr", "py-objlists", "py-inherit", "py-abc", "py-stack", "py-queue", "py-hash", "py-chain"] },
         { kind: "python", lab: "lab04" },
       ],
     },

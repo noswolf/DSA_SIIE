@@ -370,9 +370,9 @@ dialog.cbhelp .f{display:flex;justify-content:flex-end;gap:8px;padding:12px 20px
 </div>
 
 <script>window.SITE_ROOT = "../";</script>
-<script src="../site-config.js?v=20261220f"></script>
-<script src="../lab-data.js?v=20261220f"></script>
-<script src="../site.js?v=20261220f"></script>
+<script src="../site-config.js?v=20261220g"></script>
+<script src="../lab-data.js?v=20261220g"></script>
+<script src="../site.js?v=20261220g"></script>
 <script>
 "use strict";
 const SITE_OK = Site.requireSid();
@@ -770,8 +770,8 @@ function drawUpload() {
   // Every lab: the .py file of this problem is the main way (plan 428).
   // Labs with a notebook (lab03, lab04) also offer Google Colab: one .ipynb for every problem, uploaded in step 2.
   const NB = !!lab.notebook, nbName = lab.id + ".ipynb";
-  $("#fname").textContent = name;
-  $("#fname2").textContent = name;
+  $("#fname").textContent = NB ? name + " or " + nbName : name;
+  $("#fname2").textContent = NB ? name + " or " + nbName : name;
   $("#dlname").textContent = name;
   $("#dltitle").textContent = "Get the starter file";
   $("#dlcolab").hidden = !NB; $("#dlcolabtext").hidden = !NB;

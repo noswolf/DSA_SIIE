@@ -171,6 +171,7 @@ table.t th{font-size:13px;color:var(--muted);font-weight:600}
 .colabbox{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 0 18px;padding:12px 14px;border:1px solid var(--line);background:var(--soft);border-radius:10px;font-size:15px}
 .colabbox .cbtext{flex:1 1 320px;min-width:0}
 .colabbox .cbtext ol{margin:6px 0 0;padding-left:22px}
+.colabbox .cbnote{margin:8px 0 0;color:var(--muted)}
 .colabbox .cbbtns{display:flex;flex-wrap:wrap;gap:8px}
 .colabbox.over{border-color:var(--accent,#4338ca);outline:2px dashed var(--accent,#4338ca);outline-offset:-4px}
 .colabbox .nbstatus{flex:1 1 100%;margin:0;font-size:14px;line-height:1.5}
@@ -300,8 +301,8 @@ dialog.cbhelp .f{display:flex;justify-content:flex-end;gap:8px;padding:12px 20px
     <div class="box lstep" id="tabox" hidden>
       <div class="bar"><span class="stt">Checked by your TA in class</span></div>
       <div class="tabody">
-        <p>This problem has no website test. Make a new <code>.py</code> file on your computer (with matplotlib), or use the Google Colab notebook. Read the problem on the left: it says which functions to copy in and what to draw. Then show your graph to your TA and answer the questions.</p>
-        <a class="btn" id="tacolab" href="#" target="_blank" rel="noopener">Or open the notebook in Colab</a>
+        <p>This problem has no website test. Do it in a <b>notebook</b> (<code>.ipynb</code>): Google Colab, or the same file in Jupyter or VS Code. Read the problem on the left. In class, your TA checks your notebook: the code, the graph and your answers.</p>
+        <a class="btn primary" id="tacolab" href="#" target="_blank" rel="noopener">Open the notebook in Colab</a>
       </div>
     </div>
     <div class="box lstep" id="dlbox">
@@ -369,9 +370,9 @@ dialog.cbhelp .f{display:flex;justify-content:flex-end;gap:8px;padding:12px 20px
 </div>
 
 <script>window.SITE_ROOT = "../";</script>
-<script src="../site-config.js?v=20261220c"></script>
-<script src="../lab-data.js?v=20261220c"></script>
-<script src="../site.js?v=20261220c"></script>
+<script src="../site-config.js?v=20261220f"></script>
+<script src="../lab-data.js?v=20261220f"></script>
+<script src="../site.js?v=20261220f"></script>
 <script>
 "use strict";
 const SITE_OK = Site.requireSid();
@@ -815,7 +816,7 @@ function renderTabs() {
     const r = stOf(p.num) === "error" ? "fail" : stOf(p.num);
     const mk = r === "pass" ? '<span class="mk pass">✓</span>' : r === "fail" ? '<span class="mk fail">✗</span>' : "";
     const sk = Site.skipped(lab.id, p.num), ta = Site.taCheck(lab.id, p.num), ch = Site.challenge(lab.id, p.num);
-    tabs.push(`<a class="tab${current === p.num ? " on" : ""}${sk ? " skip" : ""}" ${sk ? 'aria-disabled="true" title="You do not need to do this problem"' : `href="#${lab.id}/p${p.num}"`}>${p.num} · ${esc(p.fn || p.title)}${sk ? ' <span class="skipnote">(not needed)</span>' : ""}${ta ? ' <span class="skipnote">(TA checks)</span>' : ""}${ch ? ' <span class="chal">Challenge</span>' : ""}${mk}</a>`);
+    tabs.push(`<a class="tab${current === p.num ? " on" : ""}${sk ? " skip" : ""}" ${sk ? 'aria-disabled="true" title="You do not need to do this problem"' : `href="#${lab.id}/p${p.num}"`}>${p.num} · ${esc(ta ? p.title : (p.fn || p.title))}${sk ? ' <span class="skipnote">(not needed)</span>' : ""}${ta ? ' <span class="skipnote">(TA checks)</span>' : ""}${ch ? ' <span class="chal">Challenge</span>' : ""}${mk}</a>`);
   }
   $("#tabs").innerHTML = tabs.join("");
 }
@@ -844,7 +845,7 @@ function howtoHtml(inColumn) {
     <li>Keep the result box on your screen. Your TA will check it. If your teacher asks for a picture, press <b>Save result PNG</b>.</li>${lab.notebook ? `
     <li>Prefer Google Colab? Write every problem in one notebook and upload your <b>${esc(lab.id)}.ipynb</b> in step 2. It tests every problem at once.</li>` : ""}</ol>`;
   return `${inColumn ? "" : "<b>On this website</b>"}<ol>${steps}
-    <li>Press <b>Run problem ${inColumn ? current : "N"}</b> to run the tests again. Read every <code>FAIL</code> line, fix your code, and run again.</li>
+    <li>The tests run by themselves after each upload. Read every <code>FAIL</code> line, fix your code, and upload again. (<b>Run problem ${inColumn ? current : "N"}</b> runs the same tests again without a new upload.)</li>
     <li>Keep the result box on your screen. Your TA will check it. If your teacher asks for a picture, press <b>Save result PNG</b>.</li></ol>`;
 }
 
@@ -865,7 +866,7 @@ function renderSheet() {
       <p class="lede">Write a function for each problem. Open a problem, upload its file (for example <code>${esc(fileName(1))}</code>) and run the tests.</p>
       <details class="aboutlab"><summary>About this lab</summary><div class="howto" style="margin-top:6px">${howtoHtml(false)}</div>${lab.intro}</details>
       ${Site.problemList(rows)}
-      ${lab.notebook ? `<div class="colabbox" id="colabbox"><div class="cbtext"><b>Or work in Google Colab</b> · one notebook for every problem, nothing to install<ol><li>Open the notebook in Colab, press <b>File → Save a copy in Drive</b>, and write every problem in your copy.</li><li>In Colab press <b>File → Download → Download .ipynb</b>.</li><li>Press <b>Upload your .ipynb</b> here. Every problem is tested at once. Fix and upload again.</li></ol></div><div class="cbbtns"><a class="btn" href="${colabUrl(lab.id)}" target="_blank" rel="noopener">Open ${esc(lab.id)}.ipynb in Colab →</a><button type="button" class="btn" id="nbupload">Upload your .ipynb</button><input type="file" id="nbfile" accept=".ipynb,application/x-ipynb+json" hidden></div><p class="nbstatus" id="nbstatus" aria-live="polite">${nbState.lab === lab.id ? nbState.html : ""}</p></div>` : ""}`;
+      ${lab.notebook ? `<div class="colabbox" id="colabbox"><div class="cbtext"><b>Or work in Google Colab</b> · one notebook for every problem, nothing to install<ol><li>Open the notebook in Colab, press <b>File → Save a copy in Drive</b>, and write every problem in your copy.</li><li>In Colab press <b>File → Download → Download .ipynb</b>.</li><li>Press <b>Upload your .ipynb</b> here. Every problem is tested at once. Fix and upload again.</li></ol><p class="cbnote">You do not have to finish every problem first: upload any time, for example after each problem. The website tests what you have so far.${taNote()}</p></div><div class="cbbtns"><a class="btn" href="${colabUrl(lab.id)}" target="_blank" rel="noopener">Open ${esc(lab.id)}.ipynb in Colab →</a><button type="button" class="btn" id="nbupload">Upload your .ipynb</button><input type="file" id="nbfile" accept=".ipynb,application/x-ipynb+json" hidden></div><p class="nbstatus" id="nbstatus" aria-live="polite">${nbState.lab === lab.id ? nbState.html : ""}</p></div>` : ""}`;
     wireNbBox();
   } else {
     const p = lab.problems.find((x) => x.num === current);
@@ -1274,6 +1275,13 @@ function route() {
 }
 
 /* ---------- start ---------- */
+// "Problems 7 and 9 (graphs) …": the problems the TA checks, which are done only in the notebook.
+function taNote() {
+  const ns = lab.problems.filter((p) => p.ta).map((p) => p.num);
+  if (!ns.length) return "";
+  const list = ns.length === 1 ? "Problem " + ns[0] : "Problems " + ns.slice(0, -1).join(", ") + " and " + ns[ns.length - 1];
+  return ` ${list} (graphs) are done only in the notebook: your TA checks ${ns.length === 1 ? "it" : "them"}.`;
+}
 function start() {
 $("#who").innerHTML = Site.whoHtml();
 Site.initSide(document.querySelector(".app"), $("#sideHide"), $("#sideShow"));
@@ -1303,7 +1311,7 @@ function colabHelp(url) {
   d.innerHTML = `<form method="dialog"><h3 id="cbhelp-t">How to work in Google Colab</h3><div class="b"><ol>
     <li>Open the notebook and press <b>File → Save a copy in Drive</b>. Work in your copy.</li>
     <li>Write every problem in your copy. Run the <b>Check</b> cell under each problem: ✓ or ✗ for each example.
-      <ul><li>You do not have to finish every problem first. You can upload your <b>.ipynb</b> any time, for example after each problem. The website tests what you have so far.</li></ul></li>
+      <ul><li>You do not have to finish every problem first. You can upload your <b>.ipynb</b> any time, for example after each problem. The website tests what you have so far.${taNote()}</li></ul></li>
     <li>Press <b>File → Download → Download .ipynb</b>, then press <b>Upload</b> on this website. Every problem is tested at once.</li>
   </ol></div><div class="f"><button type="button" class="btn" data-v="back">Back</button><button type="button" class="btn primary" data-v="ok" autofocus>OK, open Colab</button></div></form>`;
   document.body.appendChild(d);
@@ -1314,6 +1322,15 @@ function colabHelp(url) {
   if (typeof d.showModal === "function") d.showModal(); else d.setAttribute("open", "");
 }
 // Every Colab link on this page (step 1, the TA box, the Colab box and the lab sheet) shows the steps first.
+// The lab sheets (.md) link to the guide with full URLs, so the links also work on GitHub.
+// On this website, open those pages here instead (on a test copy of the site too).
+const SITE_URL = "https://noswolf.github.io/DSA_SIIE/";
+document.addEventListener("click", (e) => {
+  const a = e.target.closest && e.target.closest('a[href^="' + SITE_URL + '"]');
+  if (!a || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+  e.preventDefault();
+  location.href = (window.SITE_ROOT || "../") + a.href.slice(SITE_URL.length);
+});
 document.addEventListener("click", (e) => {
   const a = e.target.closest && e.target.closest('a[href^="https://colab.research.google.com/"]');
   if (!a || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;

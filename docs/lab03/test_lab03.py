@@ -12,6 +12,7 @@ Run one problem only:  python test_lab03.py 3
 import copy
 import importlib
 import math
+import os
 import sys
 import threading
 import time
@@ -239,6 +240,10 @@ def check(number, name, cases):
     return True
 
 
+NOT_NEEDED = {4}       # problem 4: not needed (it stays on the website, greyed out)
+CHALLENGES = {5, 6}    # optional, not counted
+
+
 def main():
     chosen = range(1, len(PROBLEMS) + 1)
     if len(sys.argv) > 1:
@@ -253,16 +258,30 @@ def main():
 
     tested = [n for n in chosen if PROBLEMS[n - 1] is not None]
     if not tested:
-        print("Problem %d is a graph: show it to your TA in class. It has no test." % chosen[0])
+        print("Problem %d is a graph in your notebook (.ipynb): your TA checks it in class. It has no test." % chosen[0])
         return
+    if len(chosen) > 1:
+        # All problems: the same count as the website. Problem 4 is not needed,
+        # and the challenges (5, 6) are tested only if you made their files. They do not count.
+        tested = [n for n in tested if n not in NOT_NEEDED
+                  and (n not in CHALLENGES or os.path.exists("lab03_p%d.py" % n))]
     score = 0
+    total = 0
+    tried = []
     for number in tested:
         name, cases = PROBLEMS[number - 1]
-        if check(number, name, cases):
-            score += 1
+        ok = check(number, name, cases)
+        if number in CHALLENGES and len(chosen) > 1:
+            tried.append((number, ok))
+            continue
+        total += 1
+        score += ok
     print("-" * 40)
-    print("Score: %d/%d" % (score, len(tested)))
-
+    print("Score: %d/%d" % (score, total))
+    if tried:
+        print("Challenges (not counted): %d/%d passed" % (sum(ok for _, ok in tried), len(tried)))
+    if len(chosen) > 1:
+        print("Problems 7 and 9 are graphs in your notebook: your TA checks them.")
 
 if __name__ == "__main__":
     main()

@@ -144,9 +144,9 @@ a.step:hover{border-color:var(--accent)}
 </header>
 <div id="app"></div>
 
-<script src="site-config.js?v=20261220c"></script>
-<script src="lab-data.js?v=20261220c"></script>
-<script src="site.js?v=20261220c"></script>
+<script src="site-config.js?v=20261220f"></script>
+<script src="lab-data.js?v=20261220f"></script>
+<script src="site.js?v=20261220f"></script>
 <script>
 "use strict";
 const $ = (s) => document.querySelector(s);
@@ -238,7 +238,9 @@ function renderRoadmap() {
   $("#crumb").innerHTML = "<b>Roadmap</b>";
   const showRes = Site.CFG.showResults !== false;
   $("#topright").innerHTML = `${showRes ? '<a class="btn" href="#results">Results</a>' : ""}${Site.whoHtml()}`;
-  const cur = Site.current();
+  // Continue opens the first unfinished step of "This week" (thisWeek in site-config.js), then any older step left.
+  const weekMods = new Set(Site.CFG.thisWeek || []);
+  const cur = Site.STEPS.find((st) => weekMods.has(st.module) && Site.isOpen(st.module) && Site.exists(st) && !Site.stepDone(st)) || Site.current();
   // group lessons of a module into one card
   const modules = Site.CFG.modules.map((w) => {
     const cards = [];

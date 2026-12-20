@@ -76,7 +76,8 @@
   const labNo = (lab) => "Lab " + String(lab).replace(/\D/g, "");
   function label(st) {
     if (st.kind === "lesson") return (window.SITE_LESSON_TITLES && window.SITE_LESSON_TITLES[st.id]) ? `Lesson ${lessonNum(st.id)} — ${window.SITE_LESSON_TITLES[st.id]}` : `Lesson ${lessonNum(st.id)}`;
-    if (st.kind === "guide") return `Python ${guideNum(st.id)} — ${guideTitle(st.id)}`;
+    // No running number here: the guide page itself says "Module 3 · Python guide 2 of 4" (one way to count).
+    if (st.kind === "guide") return `Python guide · ${guideTitle(st.id)}`;
     return labNo(st.lab) + (st.kind === "flow" ? " · Flowchart" : " · Python");
   }
   function flowProblems(st) { return st.problems || [1, 2]; }
@@ -193,6 +194,7 @@ pre:not(.out):not(.output){border:1px solid var(--line)}
 .card.turn > .tag{background:var(--accent);color:var(--accent-ink);font-size:12.5px;padding:3px 11px}
 .tab.skip:not(.on),.ftab.skip:not(.on){opacity:.5;border-style:dashed;pointer-events:none;cursor:not-allowed}.plist li.skip{cursor:not-allowed}.plist li.skip a{opacity:.5;border-style:dashed;pointer-events:none}
 .skipnote{color:var(--muted);font-weight:400;font-size:12px}
+.tab.on .skipnote{color:inherit;opacity:.85}
 .ps.chal{border-color:var(--e-line);background:var(--e-bg);color:var(--e-ink)}
 .chal{display:inline-block;margin-left:4px;padding:0 7px;border:1px solid var(--e-line);border-radius:999px;background:var(--e-bg);color:var(--e-ink);font-weight:600;font-size:11px;line-height:18px;vertical-align:1px}
 tr.skip td{opacity:.5}
@@ -391,7 +393,7 @@ table.t code{white-space:nowrap}
 /* clearer text */
 .lede{color:var(--ink);opacity:.82;line-height:1.6}
 .card > p,.card .do li,.prose p,.prose li{line-height:1.7}
-@media (max-width:600px){table.t{font-size:14.5px}table.t th,table.t td{padding:7px 8px}table.t code{white-space:normal}main table.t{display:block;overflow-x:auto}}
+@media (max-width:600px){table.t{font-size:14.5px}table.t th,table.t td{padding:7px 8px}table.t code{white-space:normal}main table.t{display:block;overflow-x:auto;width:max-content;max-width:100%}}
 /* "Clear my work" under the last page of a class day, and the question box */
 .site-clear{max-width:var(--page-w,860px);margin:14px auto 0;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;font-size:14px;color:var(--muted)}
 .site-clear button{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;padding:6px 12px;font:inherit;cursor:pointer}
@@ -404,7 +406,7 @@ dialog.site-dlg .b p{margin:8px 0}
 dialog.site-dlg .f{display:flex;justify-content:flex-end;gap:8px;padding:12px 20px;border-top:1px solid var(--line);background:var(--soft);border-radius:0 0 14px 14px}
 dialog.site-dlg .f button{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:9px;padding:7px 14px;font:inherit;cursor:pointer}
 dialog.site-dlg .f .red{border-color:var(--bad);color:var(--bad)}
-@media (max-width:600px){.site-next{grid-template-columns:1fr 1.4fr}.site-next .site-back,.site-next .site-go{justify-self:stretch;width:auto;white-space:normal;text-align:center;justify-content:center;padding:11px 12px}.site-go{width:100%;justify-content:center;margin-left:0}.plist a{flex-wrap:wrap;gap:8px 12px;padding:12px 14px}.plist .pstars{margin-left:48px}.plist .ps{margin-left:auto}.plist .pt + .ps{margin-left:48px}}
+@media (max-width:600px){.site-next{grid-template-columns:1fr 1.4fr}.site-next .site-back,.site-next .site-go{justify-self:stretch;width:auto;white-space:normal;text-align:center;justify-content:center;padding:11px 12px}.site-go{width:100%;justify-content:center;margin-left:0}.plist a{flex-wrap:wrap;gap:8px 12px;padding:12px 14px}.plist .pt{flex:1 1 calc(100% - 60px)}.plist .pstars{margin-left:48px}.plist .ps{margin-left:auto}.plist .pt + .ps{margin-left:48px}}
 /* "You will" row, style set by goalsStyle in site-config.js (html[data-goals]):
    boxes = three white cards (looks like buttons) · text = one quiet line, no boxes (default) · off = hidden */
 /* Menu groups (sideCurrentModuleOnly): one box per kind of step, like the Roadmap cards */

@@ -2,7 +2,7 @@
 
 **Goal:** count how much work a function does, and write code that stays fast when the input is big.
 
-Like the other labs, you will **not** use `input()`. Problems 1, 2, 3 and 8 are **functions**: each one gets its values from its **parameters** and gives the answer back with **`return`**. A test file calls your functions and checks the answers. Problems 7 and 9 are **graphs** that you show your TA: you time code with `timeit` and look at how the time grows.
+Like the other labs, you will **not** use `input()`. Problems 1, 2, 3 and 8 are **functions**: each one gets its values from its **parameters** and gives the answer back with **`return`**. A test file calls your functions and checks the answers. Problems 7 and 9 are **graphs** in a notebook (`.ipynb`): you time code with `timeit`, look at how the time grows, and your TA checks your notebook.
 
 - **Do in class:** problems 1, 2, 3, 7, 8 and 9.
 - **Not needed:** problem 4 (it stays on the site, greyed out).
@@ -30,7 +30,9 @@ Each problem has its own file: `lab03_p1.py` for problem 1, `lab03_p2.py` for pr
 
 A `TOO SLOW` line means your answer may be right, but your code needs too many steps for a big input. Think about Big-O.
 
-The tests only use your `import`, `def` and `class` lines. Code that draws graphs or measures time is not run by the tests. Problems 7 and 9 have no test: your TA checks them.
+The tests only use your `import`, `def` and `class` lines. Code that draws graphs or measures time is not run by the tests.
+
+**Problems 7 and 9 are different:** do them in a notebook (`.ipynb`), not in a `.py` file. They have no website test: your TA checks your notebook (the code, the graph and your answers). See "Or work in Google Colab" below to get the notebook.
 
 ### Or work in Google Colab (one notebook)
 
@@ -45,7 +47,7 @@ Prefer Google Colab? One notebook holds every problem, and there is nothing to i
 ### Rules
 
 - No `input()`. No `print()` for the answer — use `return`.
-- The tests do **not** need matplotlib. Drawing graphs is for practice (see "Draw it" under problems 1 and 2). Problems 7 and 9 are graphs checked by your TA.
+- The tests do **not** need matplotlib. Drawing graphs is for practice (see "Draw it" under problems 1 and 2). Problems 7 and 9 are graphs in your notebook, checked by your TA.
 - The challenges (problems 5 and 6) have one **big** test (100,000 numbers). Each problem must finish in 5 seconds.
 - Do not edit `test_lab03.py`.
 
@@ -54,9 +56,9 @@ Prefer Google Colab? One notebook holds every problem, and there is nothing to i
 | Problem | Submit |
 |---|---|
 | 1, 2, 3, 8 (and the challenges 5, 6 if you try them) | `lab03_p1.py`, `lab03_p2.py`, `lab03_p3.py`, `lab03_p8.py`, uploaded on each problem page |
-| 7 and 9 | Show your graphs to your TA in class (a new `.py` file each, see the problem) |
+| 7 and 9 | your notebook `lab03.ipynb` (Colab, Jupyter or VS Code): your TA checks the code, the graph and your answers in class |
 
-Working in Colab instead? Upload your `lab03.ipynb` once: it counts for problems 1, 2, 3, 8, 5 and 6. Show the graphs of problems 7 and 9 in the same notebook.
+Working in Colab for every problem? Upload your `lab03.ipynb` once: it counts for problems 1, 2, 3, 8, 5 and 6. Problems 7 and 9 are in the same notebook.
 
 ---
 
@@ -414,11 +416,11 @@ Check the order: look for the partner **before** you add `nums[j]`, so `i` and `
 
 <!-- stars: 2 -->
 
-Measure how the running time of two functions grows when `n` grows, and draw both in one graph. The real DSA labs check Big-O this way. There is no test for this problem: **show your graph to your TA in class**.
+Measure how the running time of two functions grows when `n` grows, and draw both in one graph. The real DSA labs check Big-O this way. There is no test for this problem: **your TA checks your notebook in class**, the same as last year's labs.
 
 Use your `count_pairs` from problem 1 (O(N²)) and Python's `sum(range(n))` (O(N)).
 
-**Get ready:** make a new file, for example `lab03_p7.py`. Start it with `import timeit`, `import numpy as np` and `import matplotlib.pyplot as plt`, then **copy your `count_pairs` from `lab03_p1.py` and paste it** under the imports, so that `globals=globals()` can see it. Run `pip install matplotlib numpy` once. End the file with `plt.show()`. (In Colab: use the problem 7 cell, which already has the imports. Run the problem 1 cell first.)
+**Get ready:** Do it in your **notebook** (`.ipynb`): open [lab03.ipynb in Colab](https://colab.research.google.com/github/noswolf/DSA_SIIE/blob/main/docs/lab03/lab03.ipynb), or open the same file in Jupyter or VS Code. Use the problem 7 cell: it already has the imports. The notebook needs your `count_pairs`: write it in the problem 1 cell (or paste it from your `lab03_p1.py`) and run that cell first.
 
 1. Make the sizes: `ns = np.linspace(10, 500, 20, dtype=int)` gives 20 whole numbers from 10 to 500.
 
@@ -430,7 +432,7 @@ Use your `count_pairs` from problem 1 (O(N²)) and Python's `sum(range(n))` (O(N
 
 3. Draw both lists against `ns` in **one** graph with `plt.plot`. Add `plt.xlabel`, `plt.ylabel`, `plt.title` and `plt.legend`.
 
-Be ready to answer your TA:
+Write your answers in the answer cell under the graph. Your TA reads them and may ask you to explain:
 
 - Which line goes up faster? Why?
 - What is the Big-O of each line?
@@ -506,9 +508,9 @@ Problem 9 times two ways to solve this problem: three loops, and `in`.
 
 <!-- stars: 2 -->
 
-Two functions can solve the **same** problem with a different number of steps. Time both and see it on a graph. There is no test for this problem: **show your graph to your TA in class**.
+Two functions can solve the **same** problem with a different number of steps. Time both and see it on a graph. There is no test for this problem: **your TA checks your notebook in class**, the same as last year's labs.
 
-**Get ready:** make a new file, for example `lab03_p9.py`. Start it with `import timeit`, `import numpy as np` and `import matplotlib.pyplot as plt`, then **copy the two functions below and paste them** under the imports. End the file with `plt.show()`. (In Colab: the problem 9 cell already has the imports and both functions.)
+**Get ready:** Do it in your **notebook** (`.ipynb`): open [lab03.ipynb in Colab](https://colab.research.google.com/github/noswolf/DSA_SIIE/blob/main/docs/lab03/lab03.ipynb), or open the same file in Jupyter or VS Code. Use the problem 9 cell: it already has the imports and the two functions below.
 
 ```python
 def way1(a, b, c):
@@ -554,7 +556,7 @@ Both ways give the same answers. Time them like this:
 
 4. Draw both lists of times against `ns` in **one** graph. Add `plt.xlabel`, `plt.ylabel`, `plt.title` and `plt.legend`.
 
-Be ready to answer your TA:
+Write your answers in the answer cell under the graph. Your TA reads them and may ask you to explain:
 
 - Which way is faster for big `n`? Why?
 - When `n` is two times bigger, about how many times longer does each way take? (Hint: 2 × 2 × 2 and 2 × 2.)

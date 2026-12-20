@@ -155,14 +155,18 @@ table.t th{font-size:13px;color:var(--muted);font-weight:600}
 .vm-name{font-family:var(--mono);font-size:16px;font-weight:600;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:4px 12px;margin:0 0 8px;text-align:center}
 .vm-name.new,.vm-obj.new{animation:vmIn .35s ease-out}
 .vm-name.hl{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
-.vm-objs{display:flex;flex-direction:column;gap:14px;min-height:60px}
-.vm-obj{border:2px solid var(--s3,var(--accent));border-radius:12px;background:var(--panel);padding:6px 12px 8px;max-width:220px}
+.vm-objs{display:flex;flex-direction:column;align-items:flex-start;gap:14px;min-height:60px;padding-right:48px}
+.vm-obj{border:2px solid var(--s3,var(--accent));border-radius:12px;background:var(--panel);padding:6px 12px 8px;width:max-content}
 .vm-obj.hl{box-shadow:0 0 0 3px var(--hl-line)}
 .vm-cls{font-size:12px;font-weight:700;color:var(--muted);margin:0 0 4px}
 .vm-obj table{border-collapse:collapse;font-family:var(--mono);font-size:15px}
 .vm-obj td{padding:2px 12px 2px 0}
 .vm-obj td.ch{background:var(--hl);border-radius:4px}
 .vm-empty{color:var(--muted);font-size:14px;margin:4px 0}
+.vm-obj.cls{border-color:var(--s2,var(--accent));background:var(--soft)}
+.vm-obj.lst{border-color:var(--s4,var(--accent))}
+.vm-none{font-size:13px;color:var(--muted);margin:2px 0 0}
+.vm-arrows path.up{stroke-dasharray:5 5}
 .vm-arrows{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
 .vm-arrows path{fill:none;stroke:var(--muted);stroke-width:2}
 .vm-arrows path.hl{stroke:var(--accent);stroke-width:3}
@@ -296,9 +300,9 @@ table.t th{font-size:13px;color:var(--muted);font-weight:600}
 </div>
 
 <script>window.SITE_ROOT = "../";</script>
-<script src="../site-config.js?v=20261220c"></script>
-<script src="../lab-data.js?v=20261220c"></script>
-<script src="../site.js?v=20261220c"></script>
+<script src="../site-config.js?v=20261220f"></script>
+<script src="../lab-data.js?v=20261220f"></script>
+<script src="../site.js?v=20261220f"></script>
 <script>
 "use strict";
 const SITE_OK = Site.requireSid();
@@ -1043,6 +1047,7 @@ print(a.legs, b.legs, Dog.legs)     # 4 4 4: one value, shared</code></pre>
         <li>An <b>object attribute</b> is set with <code>self.… =</code>. Each object has its own copy.</li></ul>
         <p><b>How Python finds <code>a.legs</code>:</b> first it looks in the namespace of the object <code>a</code>. If <code>legs</code> is not there, it looks in the class <code>Dog</code>.</p>
         <div class="watch"><code>a.legs = 3</code> does <b>not</b> change the class. It makes a new object attribute on <code>a</code> only, and that one hides the class value for <code>a</code>. To change it for every dog, write <code>Dog.legs = 3</code>.</div>` },
+      { type: "viz", kind: "classattr", title: "Where does Python find a.legs?" },
       { type: "run", title: "Change the class, change an object", note: "Read the three print lines. Which dogs see each change?", code:
 `class Dog:
     legs = 4
@@ -1103,6 +1108,7 @@ a.move(1, 1)                      # a is now at (4, 5)</code></pre>
         <div class="watch"><b>Return, not print.</b> Like the functions in the labs, a method gives its answer back with <code>return</code>. A method that only changes the object returns nothing (<code>None</code>).</div>
         <p><b>What is <code>self</code>?</b> A method lives in the class, and every object shares it. When you write <code>a.move(1, 1)</code>, Python runs <code>Point.move(a, 1, 1)</code>: the object before the dot becomes <code>self</code>. That is how one method knows which object to work on.</p>
         <p><code>__str__</code> is a special method: it gives the text that <code>print(a)</code> shows. The next page is about it.</p>` },
+      { type: "viz", kind: "methods", title: "What is self while a method runs?" },
       { type: "run", title: "Methods that read and methods that change", note: "Add a method <code>flip(self)</code> that swaps x and y, then call it.", code:
 `class Point:
     def __init__(self, x, y):
@@ -1210,6 +1216,7 @@ print(Plain())         # no text methods: a memory address` },
         return len(self.items)</code></pre>
         <p>The user of <code>Cart</code> only calls <code>add</code> and <code>count</code>. How the items are kept is hidden inside. Later you can change the inside (for example to a dictionary) without changing the code that uses the cart.</p>
         <p><b>Two names, one object.</b> <code>c2 = c1</code> does not copy the object: both names point to the <b>same</b> object, so a change through one name shows through the other. Try it in the explorer below with <code>c = a</code>.</p>` },
+      { type: "viz", kind: "objlist", title: "A cart and its list in memory" },
       { type: "objects" },
       { type: "run", title: "Two carts, and two names for one cart", note: "Read the output line by line. Why does <code>c1</code> change?", code:
 `class Cart:
@@ -1904,8 +1911,11 @@ function vzNames(stage, st, V) {
   stage.innerHTML = `<div class="vz-grid"><div>${vzCode(V.code, st.on)}</div>
     <div><div class="vm"><div class="vm-panel"><p class="vm-cap">Names</p>${names.length ? names.map((k) => `<div class="vm-name${hl.includes(k) ? " hl" : ""}${fresh.includes(k) ? " new" : ""}" data-name="${k}">${k}</div>`).join("") : '<p class="vm-empty">none yet</p>'}</div>
     <div><p class="vm-cap">Objects</p><div class="vm-objs">${st.objs.length ? st.objs.map((o) => {
-      const on = names.some((k) => st.names[k] === o.id && hl.includes(k)), ch = st.ch && st.ch[0] === o.id ? st.ch[1] : "";
-      return `<div class="vm-obj${on ? " hl" : ""}${fresh.includes(o.id) ? " new" : ""}" data-obj="${o.id}"><p class="vm-cls">Point object</p><table><tr><td>x</td><td class="${ch === "x" ? "ch" : ""}">${o.x}</td></tr><tr><td>y</td><td class="${ch === "y" ? "ch" : ""}">${o.y}</td></tr></table></div>`;
+      const on = names.some((k) => st.names[k] === o.id && hl.includes(k)), ch = st.ch && st.ch[0] === o.id ? st.ch[1] : null;
+      // o.f: [[name, value], ...] (default: x and y of a Point) · a value { ref: id } is an arrow to another box
+      const f = o.f || [["x", o.x], ["y", o.y]];
+      const rows = f.length ? `<table>${f.map(([k, v]) => `<tr><td>${esc(k)}</td><td class="${ch === k ? "ch" : ""}"${v && v.ref !== undefined ? ` data-ref="${v.ref}"` : ""}>${v && v.ref !== undefined ? "●" : esc(String(v))}</td></tr>`).join("")}</table>` : `<p class="vm-none">${esc(o.none || "nothing of its own")}</p>`;
+      return `<div class="vm-obj${on || (st.hlo || []).includes(o.id) ? " hl" : ""}${fresh.includes(o.id) ? " new" : ""}${o.kind ? " " + o.kind : ""}" data-obj="${o.id}"${o.up !== undefined ? ` data-up="${o.up}"` : ""}><p class="vm-cls">${esc(o.cls || "Point object")}</p>${rows}</div>`;
     }).join("") : '<p class="vm-empty">No objects yet. A class alone makes none.</p>'}</div></div>
     <svg class="vm-arrows" aria-hidden="true"><defs>
       <marker id="${uid}a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--muted);stroke:none"/></marker>
@@ -1921,6 +1931,16 @@ function vzNames(stage, st, V) {
       const on = hl.includes(k), mx = (x1 + x2) / 2;
       return `<path class="${on ? "hl" : ""}" d="M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}" marker-end="url(#${uid}${on ? "b" : "a"})"/>`;
     }).join("");
+    // Arrows between boxes (a field that holds another object, or "not here? look in the class"): out to the right and back.
+    const side = (from, to, cls, dy) => {
+      const a = from.getBoundingClientRect(), o = to.getBoundingClientRect();
+      const x1 = a.right - box.left + 4, y1 = a.top + (dy === undefined ? a.height / 2 : dy) - box.top;
+      const x2 = o.right - box.left + 3, y2 = o.top + Math.min(o.height / 2, 22) - box.top;
+      const xo = Math.max(x1, x2) + 46;
+      return `<path class="${cls}" d="M${x1},${y1} C${xo},${y1} ${xo},${y2} ${x2},${y2}" marker-end="url(#${uid}${cls.includes("hl") ? "b" : "a"})"/>`;
+    };
+    vm.querySelectorAll("[data-ref]").forEach((td) => { const t = $(`[data-obj="${td.dataset.ref}"]`, vm); if (t) g.innerHTML += side(td, t, (st.hlref || []).includes(+td.dataset.ref) ? "hl" : ""); });
+    vm.querySelectorAll("[data-up]").forEach((ob) => { const t = $(`[data-obj="${ob.dataset.up}"]`, vm); if (t) g.innerHTML += side(ob.querySelector(".vm-cls"), t, "up" + ((st.hlup || []).includes(+ob.dataset.obj) ? " hl" : "")); });
   };
   const ro = new ResizeObserver(draw); ro.observe(vm);
   if (document.fonts) document.fonts.ready.then(draw);
@@ -1936,6 +1956,58 @@ function vzDS(stage, st, V, mem, at) {
     ${rows.length ? `<div class="tw"><table class="t ds-hist"><thead><tr><th>#</th><th>Call</th><th>${esc(V.after)}</th></tr></thead><tbody>${rows.map((r, i) => `<tr${r === st ? ' class="on"' : ""}><td>${i + 1}</td><td>${esc(r.op)}</td><td>${esc(V.afterText(r))}</td></tr>`).join("")}</tbody></table></div>` : ""}</div></div>`;
 }
 const dsCell = (v, cls) => `<div class="ds-cell ${cls || ""}">${v === null || v === undefined ? "·" : esc(String(v))}</div>`;
+VIZ.classattr = {
+  code: ["class Dog:", "    legs = 4", "", "    def __init__(self, name):", "        self.name = name", "", "a = Dog(\"Buddy\")", "b = Dog(\"Max\")", "print(a.legs)", "a.legs = 3", "print(a.legs, b.legs)"],
+  steps: [
+    { t: "The class is a box too", on: [0, 1], names: { Dog: 0 }, objs: [{ id: 0, cls: "class Dog", kind: "cls", f: [["legs", 4]] }], hl: ["Dog"], fresh: ["Dog", 0],
+      say: "Python makes the class. <code>legs = 4</code> is written in the class, so it is stored <b>in the class box</b>. There is one copy." },
+    { t: "Two dogs, each with a name", on: [6, 7], names: { Dog: 0, a: 1, b: 2 }, objs: [{ id: 0, cls: "class Dog", kind: "cls", f: [["legs", 4]] }, { id: 1, cls: "Dog object", f: [["name", '"Buddy"']], up: 0 }, { id: 2, cls: "Dog object", f: [["name", '"Max"']], up: 0 }], hl: ["a", "b"], fresh: ["a", "b", 1, 2],
+      say: "Each object gets its own <code>name</code> from <code>self.name = name</code>. There is no <code>legs</code> in the objects. The dashed arrow means: \"not here? look in the class\"." },
+    { t: "a.legs: not in a, so look in the class", on: [8], names: { Dog: 0, a: 1, b: 2 }, objs: [{ id: 0, cls: "class Dog", kind: "cls", f: [["legs", 4]] }, { id: 1, cls: "Dog object", f: [["name", '"Buddy"']], up: 0 }, { id: 2, cls: "Dog object", f: [["name", '"Max"']], up: 0 }], hl: ["a"], hlup: [1], hlo: [0], out: "4",
+      say: "Python looks for <code>legs</code> in the box of <code>a</code>. It is not there, so Python follows the dashed arrow to the class and finds 4." },
+    { t: "a.legs = 3 adds legs to a only", on: [9], names: { Dog: 0, a: 1, b: 2 }, objs: [{ id: 0, cls: "class Dog", kind: "cls", f: [["legs", 4]] }, { id: 1, cls: "Dog object", f: [["name", '"Buddy"'], ["legs", 3]], up: 0 }, { id: 2, cls: "Dog object", f: [["name", '"Max"']], up: 0 }], hl: ["a"], ch: [1, "legs"],
+      say: "Assigning through <code>a</code> writes <b>into the box of a</b>. The class still has 4. Now <code>a</code> has its own <code>legs</code>." },
+    { t: "Each dog finds its own answer", on: [10], names: { Dog: 0, a: 1, b: 2 }, objs: [{ id: 0, cls: "class Dog", kind: "cls", f: [["legs", 4]] }, { id: 1, cls: "Dog object", f: [["name", '"Buddy"'], ["legs", 3]], up: 0 }, { id: 2, cls: "Dog object", f: [["name", '"Max"']], up: 0 }], hl: ["a", "b"], hlup: [2], hlo: [0], out: "3 4",
+      say: "<code>a.legs</code> is found in <code>a</code>: 3. <code>b.legs</code> is not in <code>b</code>, so Python looks in the class: 4. To change it for every dog, write <code>Dog.legs = 3</code>." },
+  ],
+  draw: vzNames,
+};
+VIZ.methods = {
+  code: ["class Point:", "    def __init__(self, x, y):", "        self.x = x", "        self.y = y", "", "    def move(self, dx, dy):", "        self.x = self.x + dx", "        self.y = self.y + dy", "", "a = Point(3, 4)", "b = Point(0, 0)", "a.move(1, 1)"],
+  steps: [
+    { t: "Two points", on: [9, 10], names: { a: 1, b: 2 }, objs: [{ id: 1, x: 3, y: 4 }, { id: 2, x: 0, y: 0 }], hl: ["a", "b"], fresh: ["a", "b", 1, 2],
+      say: "Two objects, each with its own <code>x</code> and <code>y</code>. The method <code>move</code> lives in the class: one copy for every point." },
+    { t: "a.move(1, 1) is Point.move(a, 1, 1)", on: [11], names: { a: 1, b: 2 }, objs: [{ id: 1, x: 3, y: 4 }, { id: 2, x: 0, y: 0 }], hl: ["a"],
+      say: "Python turns <code>a.move(1, 1)</code> into <code>Point.move(a, 1, 1)</code>. The object before the dot is passed in first." },
+    { t: "Inside move, self is a", on: [5], names: { a: 1, b: 2, self: 1, dx: "v1", dy: "v2" }, objs: [{ id: 1, x: 3, y: 4 }, { id: 2, x: 0, y: 0 }, { id: "v1", cls: "int", f: [["", 1]] }, { id: "v2", cls: "int", f: [["", 1]] }], hl: ["self", "a"], fresh: ["self", "dx", "dy"],
+      say: "While <code>move</code> runs, the name <code>self</code> points to the <b>same box</b> as <code>a</code>. <code>dx</code> and <code>dy</code> get 1 and 1." },
+    { t: "self.x = self.x + dx", on: [6], names: { a: 1, b: 2, self: 1, dx: "v1", dy: "v2" }, objs: [{ id: 1, x: 4, y: 4 }, { id: 2, x: 0, y: 0 }, { id: "v1", cls: "int", f: [["", 1]] }, { id: "v2", cls: "int", f: [["", 1]] }], hl: ["self"], ch: [1, "x"],
+      say: "<code>self.x</code> follows the arrow from <code>self</code>: it is the x of <code>a</code>. 3 + 1 = 4." },
+    { t: "self.y = self.y + dy", on: [7], names: { a: 1, b: 2, self: 1, dx: "v1", dy: "v2" }, objs: [{ id: 1, x: 4, y: 5 }, { id: 2, x: 0, y: 0 }, { id: "v1", cls: "int", f: [["", 1]] }, { id: "v2", cls: "int", f: [["", 1]] }], hl: ["self"], ch: [1, "y"],
+      say: "Same for y: 4 + 1 = 5. <code>b</code> is not touched: <code>self</code> never pointed to it." },
+    { t: "The method ends", on: [11], names: { a: 1, b: 2 }, objs: [{ id: 1, x: 4, y: 5 }, { id: 2, x: 0, y: 0 }], hl: ["a"], out: "a is now (4, 5), b is still (0, 0)",
+      say: "When <code>move</code> ends, the names <code>self</code>, <code>dx</code> and <code>dy</code> are gone. The change stays <b>in the box</b> of <code>a</code>. <code>move</code> returns nothing (<code>None</code>)." },
+  ],
+  draw: vzNames,
+};
+VIZ.objlist = {
+  code: ["class Cart:", "    def __init__(self):", "        self.items = []", "", "    def add(self, name):", "        self.items.append(name)", "", "c1 = Cart()", "c2 = Cart()", "c1.add(\"pen\")", "c3 = c1", "c3.add(\"cup\")", "print(c1.count(), c2.count())"],
+  steps: [
+    { t: "A cart keeps a list inside", on: [7, 1, 2], names: { c1: 1 }, objs: [{ id: 1, cls: "Cart object", f: [["items", { ref: 11 }]] }, { id: 11, cls: "list", kind: "lst", f: [], none: "[ ] empty" }], hl: ["c1"], fresh: ["c1", 1, 11], hlref: [11],
+      say: "<code>Cart()</code> makes a cart box. <code>self.items = []</code> makes a <b>new list</b>, and the field <code>items</code> points to it." },
+    { t: "A second cart, a second list", on: [8], names: { c1: 1, c2: 2 }, objs: [{ id: 1, cls: "Cart object", f: [["items", { ref: 11 }]] }, { id: 11, cls: "list", kind: "lst", f: [], none: "[ ] empty" }, { id: 2, cls: "Cart object", f: [["items", { ref: 12 }]] }, { id: 12, cls: "list", kind: "lst", f: [], none: "[ ] empty" }], hl: ["c2"], fresh: ["c2", 2, 12], hlref: [12],
+      say: "<code>__init__</code> runs again, so <code>c2</code> gets its <b>own</b> new list. The two carts do not share items." },
+    { t: "c1.add(\"pen\")", on: [9, 4, 5], names: { c1: 1, c2: 2 }, objs: [{ id: 1, cls: "Cart object", f: [["items", { ref: 11 }]] }, { id: 11, cls: "list", kind: "lst", f: [["0", '"pen"']] }, { id: 2, cls: "Cart object", f: [["items", { ref: 12 }]] }, { id: 12, cls: "list", kind: "lst", f: [], none: "[ ] empty" }], hl: ["c1"], hlref: [11], ch: [11, "0"],
+      say: "<code>self</code> is <code>c1</code>, so <code>self.items</code> is the list of <code>c1</code>. <code>append</code> puts \"pen\" at index 0 of that list only." },
+    { t: "c3 = c1: two names, one cart", on: [10], names: { c1: 1, c2: 2, c3: 1 }, objs: [{ id: 1, cls: "Cart object", f: [["items", { ref: 11 }]] }, { id: 11, cls: "list", kind: "lst", f: [["0", '"pen"']] }, { id: 2, cls: "Cart object", f: [["items", { ref: 12 }]] }, { id: 12, cls: "list", kind: "lst", f: [], none: "[ ] empty" }], hl: ["c1", "c3"], fresh: ["c3"],
+      say: "<code>c3 = c1</code> does not copy the cart. <code>c3</code> points to the <b>same</b> cart box, and so to the same list." },
+    { t: "c3.add(\"cup\") changes c1 too", on: [11], names: { c1: 1, c2: 2, c3: 1 }, objs: [{ id: 1, cls: "Cart object", f: [["items", { ref: 11 }]] }, { id: 11, cls: "list", kind: "lst", f: [["0", '"pen"'], ["1", '"cup"']] }, { id: 2, cls: "Cart object", f: [["items", { ref: 12 }]] }, { id: 12, cls: "list", kind: "lst", f: [], none: "[ ] empty" }], hl: ["c3"], hlref: [11], ch: [11, "1"],
+      say: "Follow the arrows: <code>c3</code> → the cart → its list. \"cup\" goes into the list that <code>c1</code> also uses." },
+    { t: "Count both carts", on: [12], names: { c1: 1, c2: 2, c3: 1 }, objs: [{ id: 1, cls: "Cart object", f: [["items", { ref: 11 }]] }, { id: 11, cls: "list", kind: "lst", f: [["0", '"pen"'], ["1", '"cup"']] }, { id: 2, cls: "Cart object", f: [["items", { ref: 12 }]] }, { id: 12, cls: "list", kind: "lst", f: [], none: "[ ] empty" }], hl: ["c1", "c2"], out: "2 0",
+      say: "<code>c1</code> has 2 items (\"pen\" and \"cup\"). <code>c2</code> still has its own empty list: 0. (<code>count</code> returns <code>len(self.items)</code>.)" },
+  ],
+  draw: vzNames,
+};
 VIZ.stack = {
   after: "Stack after (bottom → top)",
   afterText: (r) => r.items.length ? r.items.join(", ") : "empty",

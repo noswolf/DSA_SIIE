@@ -72,7 +72,7 @@ window.SITE_CONFIG = {
       n: 3, title: "matplotlib + Big-O",
       steps: [
         { kind: "guides", pages: ["py-plots", "py-steps", "py-bigo", "py-timeit"] },
-        { kind: "python", lab: "lab03" },
+        // Lab 03 is not used this year. To show it again, add back: { kind: "python", lab: "lab03" },
       ],
     },
     {

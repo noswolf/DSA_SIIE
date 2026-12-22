@@ -147,6 +147,10 @@
 @media (prefers-color-scheme: dark){.site-go{background:#2fa564;color:#0b1a11!important}.site-go.off{background:var(--soft);color:var(--muted)!important}}
 .site-who{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);white-space:nowrap}
 .site-who b{font-family:var(--mono);color:var(--ink)}
+/* The ID is big, so a TA who walks by can read it. In the left menu it is a card. */
+.site-who.id b{font-size:20px;letter-spacing:.04em}
+.side .site-who.id{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:0 8px;padding:8px 12px 10px;border:2px solid var(--accent);border-radius:12px;background:var(--panel)}
+.side .site-who.id b{grid-column:1/-1;grid-row:2;font-size:30px;line-height:1.2;letter-spacing:.03em}
 .site-who button{border:0;background:none;color:var(--accent);font:inherit;cursor:pointer;padding:0;text-decoration:underline}
 .site-lock{max-width:640px;margin:60px auto;text-align:center}
 .site-lock h1{font-size:26px}
@@ -651,6 +655,8 @@ html[data-goals="text"] .site-goals li:not(.h)::before{content:counter(g) ".";di
   // « hides the left menu, ☰ Menu brings it back. The choice is kept for the student ID, on every page.
   function initSide(app, hideBtn, showBtn) {
     const apply = (off) => { app.classList.toggle("side-off", off); set("ui", "sideOff", off); };
+    // The menu is hidden: the ID stays on the screen, next to the Menu button.
+    if (NEED_ID && sid() && !isTeacher()) showBtn.innerHTML = `☰ Menu <b style="font:700 18px var(--mono)">${sid()}</b>`;
     apply(!!get("ui", "sideOff"));
     hideBtn.addEventListener("click", () => { apply(true); showBtn.focus(); });
     showBtn.addEventListener("click", () => { apply(false); hideBtn.focus(); });
@@ -754,6 +760,8 @@ html[data-goals="text"] .site-goals li:not(.h)::before{content:counter(g) ".";di
   function foldNav(ul, module) {
     injectCss();
     if (module) set("ui", "lastModule", module);
+    const mod = CFG.modules.find((x) => x.n === module);
+    if (mod && mod.flowSandbox === false) ul.querySelectorAll('a[href$="#sandbox"]').forEach((a) => a.parentElement.remove());
     let m = 0;
     const groups = {};
     [...ul.children].forEach((li) => {
@@ -866,7 +874,7 @@ html[data-goals="text"] .site-goals li:not(.h)::before{content:counter(g) ".";di
     injectCss();
     if (!NEED_ID) return "";
     if (isTeacher()) return `<span class="site-who"><b>Teacher mode</b> · all modules open<button type="button" data-site-signout>Exit</button></span>`;
-    return `<span class="site-who">ID <b>${sid()}</b><button type="button" data-site-signout>Not you?</button></span>`;
+    return `<span class="site-who id"><span>Student ID</span><b>${sid()}</b><button type="button" data-site-signout>Not you?</button></span>`;
   }
   document.addEventListener("click", (e) => {
     if (e.target.closest && e.target.closest("[data-site-signout]")) signOut();

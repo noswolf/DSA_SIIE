@@ -28,16 +28,6 @@ A `FAIL` line shows every step of the test, then what went wrong: `a = BankAccou
 
 The tests only use your `import`, `def` and `class` lines.
 
-### Or work in Google Colab (one notebook)
-
-Prefer Google Colab? One notebook holds every problem, and there is nothing to install. Upload one file, and the website tests every problem at once.
-
-1. Open the starter notebook: [Open lab04.ipynb in Colab](https://colab.research.google.com/github/noswolf/DSA_SIIE/blob/main/docs/lab04/lab04.ipynb). Sign in with your Google account.
-2. Press **File → Save a copy in Drive**. Work in your copy, or your work is lost.
-3. Write the Python in its cell. Run the **Check** cell under it: it shows ✓ or ✗ for each example, the same examples as the website. A ✗ never stops **Runtime → Run all**, so you can work on the problems in any order.
-4. Press **File → Download → Download .ipynb**.
-5. On the website, open **Lab 04 · Python** and press **Upload your .ipynb**. The tests run on **every** problem at once. Read every `FAIL` line, fix your notebook, and upload again.
-
 ### Rules
 
 - No `input()`. No `print()` for the answer — use `return`.
@@ -51,8 +41,6 @@ Prefer Google Colab? One notebook holds every problem, and there is nothing to i
 | Problem | Submit |
 |---|---|
 | 1–11 | `lab04_p1.py` … `lab04_p11.py`, uploaded on each problem page |
-
-Working in Colab instead? Upload your `lab04.ipynb` once: it counts for all eleven problems.
 
 ---
 

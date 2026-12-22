@@ -38,7 +38,7 @@ Rules for TAs and AI agents who edit the website in `docs/`. Paths in this file 
 
 ## Main site: Roadmap and pages
 
-- `index.html` = type the 8-digit student ID → Roadmap → Results page (`#results`). The ID is kept in `sessionStorage` because lab-room computers are shared. The "Not you?" button signs out.
+- `index.html` = type the 8-digit student ID → Roadmap → Results page (`#results`). The ID is kept in `sessionStorage` because lab-room computers are shared. The "Not you?" button signs out. The ID is shown big in the left menu (and next to the Menu button when the menu is hidden), so TAs can read it when they check work. The footer of `index.html` names the people who made the site.
 - `site-config.js`: the step order of each module · `requireId: true` · **`openModules`** = TAs unlock modules by changing this number and pushing before class (there is no unlock button on the site). Inside open modules students move freely; they cannot skip to a locked module. `endOfDayModules` = modules whose last page has the "Clear my work on this computer" button.
 - The current values are in `site-config.js`. Before Module 3 or 4 opens, the `n: 3` / `n: 4` entries must go back into `modules` (ask the TA who maintains the site for the full config). `lab-data.js` already has lab03–04.
 - Step kinds in a module: `lessons` (ids match `LESSONS` in `flowchart-web/index.html` + titles in `SITE_LESSON_TITLES`) · `flow` · `guides` (titles in `SITE_GUIDE_TITLES` match `PAGES` in `guide-web/index.html`) · `python`.
@@ -80,7 +80,7 @@ Rules for TAs and AI agents who edit the website in `docs/`. Paths in this file 
 - Starter files hold only the function + docstring: no `pass`, no other code.
 - The "Draw it first?" box links to the Sandbox. It shows when the lab has a Flowchart, for problem 3 and up, and when test values are numbers / strings.
 - The "Run all tests" button and the in-page code editor are hidden (`#runall` `hidden` · `SHOW_EDITOR = false`).
-- lab04: a case in `test_lab04.py` = `(class args, [(method, args, expected)])` · args `None` = read an attribute · `ANY` = value not checked · `New("Book", "Dune", 1965)` = an object made from the student's own class (as the case's class args, or inside method args) · `name="b"` keeps it so a step `"b.available"` can look at it again · `STR("6/8")` = must return an object (not a string) that prints as this · steps `CANNOT` = the class must be abstract. `lab04.ipynb` problems 4–11 check cells use the same cases.
+- lab04: a case in `test_lab04.py` = `(class args, [(method, args, expected)])` · args `None` = read an attribute · `ANY` = value not checked · `New("Book", "Dune", 1965)` = an object made from the student's own class (as the case's class args, or inside method args) · `name="b"` keeps it so a step `"b.available"` can look at it again · `STR("6/8")` = must return an object (not a string) that prints as this · steps `CANNOT` = the class must be abstract. Lab 04 uses `.py` files only: `NO_NOTEBOOK` in `build_lab_data.py` hides the Colab notebook, and `lab04.ipynb` is not linked from the website.
 
 ## Check after editing
 

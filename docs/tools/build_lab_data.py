@@ -304,6 +304,10 @@ def load_cases(folder, lab):
     return out
 
 
+# Labs that use .py files only: the website shows no Colab notebook for them, even if labNN.ipynb is there.
+NO_NOTEBOOK = {"lab04"}
+
+
 def find_labs():
     labs = {}
     for folder in sorted(ROOT.glob("lab[0-9][0-9]")):
@@ -339,7 +343,7 @@ def find_labs():
             "starters": starters,
             "test": test.read_text(encoding="utf-8"),
             # labNN.ipynb next to the sheet: a starter notebook for Google Colab (the Python Lab shows a link to it)
-            "notebook": (folder / (lab + ".ipynb")).exists(),
+            "notebook": lab not in NO_NOTEBOOK and (folder / (lab + ".ipynb")).exists(),
         }
         print("%s: %d problems  (%s)" % (lab, len(problems), title.encode("ascii", "replace").decode()))
     return labs

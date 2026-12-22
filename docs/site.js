@@ -351,6 +351,17 @@ table.t th{background:var(--t-bg);color:var(--t-ink);font-size:12px;text-transfo
 .qd.ok{background:var(--d-bg);border-color:var(--d-line);color:var(--d-ink)}
 .qd.on{background:var(--accent);border-color:var(--accent);color:#fff;outline:0;box-shadow:0 4px 12px rgba(29,78,216,.25)}
 /* Python Lab, Roadmap */
+/* the text sheet and the numbered boxes of a lab page (Python Lab, Flowchart Lab, OOP Sandbox) */
+.sheet{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px 24px}
+.sheet .kicker{margin:0;color:var(--muted);font-size:13px;letter-spacing:.06em;text-transform:uppercase}
+.sheet h1{font-size:26px;line-height:1.25;margin:2px 0 10px;letter-spacing:-.01em}
+.sheet p{margin:10px 0}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;flex-shrink:0}
+.lstep > .bar:first-child{display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding:10px 12px;border-bottom:1px solid var(--line)}
+.lstep .stt{font-weight:700;font-size:15px;margin-right:auto}
+.lstep .stt span{font-family:var(--mono);font-size:14px}
+.lstep .sn{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--soft);color:var(--muted);font-weight:700;font-size:14px}
+@media (max-width:960px){.sheet{padding:18px 16px}}
 .lstep,.box{border-radius:14px;box-shadow:var(--shadow)}
 .lstep .sn{font-family:var(--mono)}
 .step{border-radius:14px;box-shadow:var(--shadow)}

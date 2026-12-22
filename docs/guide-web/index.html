@@ -171,15 +171,18 @@ table.t th{font-size:13px;color:var(--muted);font-weight:600}
 .st-host{border-top:1px solid var(--line);background:var(--panel);padding:14px}
 .st-wait{margin:0;font-size:14px}
 .stepping .code .hlwrap,.stepping .code textarea,.stepping .code .out,.stepping [data-run],.stepping [data-reset],.host:not(.stepping) [data-edit]{display:none}
-.st .wb-ctrl{border:0;padding:0}
+.st .wb-ctrl{border:0;padding:8px 0;position:sticky;top:0;z-index:3;background:var(--panel)}
 .st .speed input{width:120px}
 .st-count{margin-left:auto;font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
-.st-say{margin:12px 0;padding:10px 14px;border-left:4px solid var(--hl-line);background:var(--bg);border-radius:0 10px 10px 0;min-height:100px}
+.st-say{margin:12px 0;padding:10px 14px;border-left:4px solid var(--hl-line);background:var(--bg);border-radius:0 10px 10px 0;min-height:78px}
 .st-t{font-size:17px}.st-t.bad,.st-err{color:var(--bad)}
 .st-say p{margin:2px 0 0;font-size:15px;line-height:1.6}
-.st-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:16px;align-items:start}
+/* the code on top, then the picture and the output side by side. No box scrolls inside: each one is as tall as what is in it. */
+.st-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+.st-left{display:contents}
+.st-join{order:2}.st-scene{order:3}.st-outbox{order:4}
 .st-h{margin:0 0 6px;font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
-.st-code{position:relative;margin:0 0 12px;padding:8px 0;font-size:13px;line-height:1.65;max-height:520px;overflow:auto}
+.st-code{order:1;grid-column:1/-1;margin:0;padding:8px 0;font-size:13px;line-height:1.65;overflow:visible}
 .st-code .ln{display:grid;grid-template-columns:30px minmax(0,1fr);padding:0 8px 0 0;border-left:4px solid transparent;white-space:pre-wrap;overflow-wrap:anywhere}
 .st-code .ln i{font-style:normal;color:var(--muted);text-align:right;padding-right:9px;user-select:none}
 .st-code .ln.on{background:var(--hl);border-left-color:var(--hl-line)}
@@ -226,10 +229,36 @@ table.t th{font-size:13px;color:var(--muted);font-weight:600}
 @keyframes stPop{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
 @keyframes stOut{from{opacity:0;transform:translateX(-120px) scale(.6)}to{opacity:1;transform:none}}
 @keyframes stIn{from{opacity:0;transform:translateY(-22px)}to{opacity:1;transform:none}}
-@media (max-width:900px){.st-grid{grid-template-columns:1fr}.st-scene{order:-1}.st-code{max-height:300px}}
 @media (max-width:520px){.st-line,.st-heads{grid-template-columns:150px minmax(0,1fr)}.st-belt{padding-left:8px;justify-content:center}.st-say{min-height:120px}}
+/* the page shape of the OOP Sandbox: like a lab page, but half and half. Left: the picture. Right: the code and the output. */
+.lay-split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start;max-width:1400px;margin:0 auto}
+.lay-split .right{display:flex;flex-direction:column;gap:14px;min-width:0}
+.lay-split .right details.site-how{margin:0}
+.lay-split .st-host{background:none;border-top:1px solid var(--line);margin:16px 0 0;padding:16px 0 0}
+.lay-split .st-grid{display:block}
+.lay-split .st-left{display:none}
+.lay-split .speed input{width:54px}.lay-split .st-count{white-space:nowrap}
+.lay-split .st-join{margin:0 0 14px}
+.lay-split .code{border:0;border-radius:0;box-shadow:none}
+.lay-split .st-code,.lay-split .st-out{margin:0;border:0;border-radius:0}
+.lay-split .out{border-top:0}
+.lay-split .code textarea{min-height:300px}
+.lay-split #sbmsg{margin:0;padding:8px 14px;border-bottom:1px solid var(--line);font-size:14px}.lay-split #sbmsg:empty{display:none}
+.stepping [data-at="out"] .out{display:none}
+@media (max-width:960px){.st-grid,.lay-split{grid-template-columns:minmax(0,1fr)}.st-code{order:3}.st-join{order:1}.st-scene{order:2}.lay-split:not(.stepping) .right{order:-1}}
+/* the pieces of text that a method joins with + */
+.st-join{grid-column:1/-1;border:2px solid var(--hl-line);border-radius:10px;padding:8px 12px 10px}
+.st-join[hidden]{display:none}
+.st-join>p{margin:0 0 6px;font-size:13.5px;color:var(--muted)}
+.st-pcs{display:flex;flex-wrap:wrap;align-items:flex-end;gap:6px;font-family:var(--mono);font-size:15px}
+.st-pcs>span{display:flex;flex-direction:column;align-items:center;gap:2px}
+.st-pcs small{font-size:12px;color:var(--muted)}
+.st-pcs b{border:2px solid var(--line);border-radius:6px;padding:0 7px;background:var(--panel);white-space:pre;line-height:1.6}
+.st-pcs .from b{background:var(--hl);border-color:var(--hl-line)}
+.st-pcs .sum b{border-color:var(--c-ok,var(--ok));background:var(--ok-soft);white-space:pre-wrap}
+.st-pcs i{font-style:normal;color:var(--muted);line-height:1.9}
 /* ---------- OOP Sandbox page ---------- */
-.sbx textarea{min-height:300px}
+.sb-wide{padding:20px 0 60px}
 /* ---------- multiple choice ---------- */
 .qcode{margin:0 0 12px}
 .qopts{display:flex;flex-wrap:wrap;gap:8px}
@@ -251,7 +280,8 @@ table.t th{font-size:13px;color:var(--muted);font-weight:600}
 @media (max-width:560px){.gr-row{grid-template-columns:78px minmax(0,1fr) 62px;gap:6px}}
 /* ---------- code box ---------- */
 .code{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--code)}
-.code textarea{display:block;width:100%;border:0;background:transparent;color:var(--ink);font-size:14px;line-height:1.55;padding:12px 14px;resize:vertical;tab-size:4;white-space:pre;overflow:auto;min-height:60px}
+.code textarea{display:block;width:100%;border:0;background:transparent;color:var(--ink);font-size:14px;line-height:1.55;padding:12px 14px;resize:none;tab-size:4;white-space:pre-wrap;overflow-wrap:anywhere;overflow:hidden;field-sizing:content;min-height:60px}
+.code .hlwrap > pre.hl{white-space:pre-wrap;overflow-wrap:anywhere}
 .code .bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 10px;border-top:1px solid var(--line);background:var(--panel)}
 .code .bar .st{font-size:13px;color:var(--muted);margin-left:auto}
 .out{margin:0;border-top:1px solid var(--line);background:var(--panel);border-radius:0;font-size:14px;white-space:pre-wrap;word-break:break-word;min-height:44px;color:var(--ink)}
@@ -331,9 +361,9 @@ table.t th{font-size:13px;color:var(--muted);font-weight:600}
 </div>
 
 <script>window.SITE_ROOT = "../";</script>
-<script src="../site-config.js?v=20261222d"></script>
-<script src="../lab-data.js?v=20261222d"></script>
-<script src="../site.js?v=20261222d"></script>
+<script src="../site-config.js?v=20261223a"></script>
+<script src="../lab-data.js?v=20261223a"></script>
+<script src="../site.js?v=20261223a"></script>
 <script>
 "use strict";
 const SITE_OK = Site.requireSid();
@@ -1722,6 +1752,7 @@ function stepView(host, rec, code, fullOut) {
         say.push(`It works on the box ${N(me[1][1])}. That box is ${C(me[0])} now.`);
         if (ev.def && ev.def !== ev.self) say.push(`${esc(ev.self)} has no ${C(ev.fn)} of its own, so Python uses the one from <b>${esc(ev.def)}</b>.`);
       } else say.push(`The arrow jumps into ${C(ev.fn)}.`);
+      if (c.join) say.push("It joins small pieces of text into one text.");
     } else if (ev.k === "ret") {
       changes(); t = `${esc(ev.fn)} is done`;
       if (ev.val && !(ev.val[0] === "v" && ev.val[1] === "None")) say.push(`It gives back <b>${val(ev.val, c)}</b>.`);
@@ -1761,10 +1792,13 @@ function stepView(host, rec, code, fullOut) {
     <div class="st-say" aria-live="polite"></div>
     <div class="st-grid">
       <div class="st-left"><pre class="st-code" data-nohl>${lines.map((l, i) => `<span class="ln" data-l="${i + 1}"><i>${i + 1}</i><span>${Site.hlPy(l) || " "}</span></span>`).join("")}</pre>
-        <p class="st-h">Output</p><pre class="st-out" data-nohl></pre></div>
+        <div class="st-outbox"><p class="st-h">Output</p><pre class="st-out" data-nohl></pre></div></div>
+      <div class="st-join" hidden></div>
       <div class="st-scene"></div>
     </div></div>`;
-  const q = (s) => $(s, host);
+  // In the Sandbox the code and the output sit in their own boxes, on the right.
+  const root = host.closest(".lay-split") || host, q = (s) => $(s, root);
+  if (root !== host) { $('[data-at="code"]', root).prepend(q(".st-code")); $('[data-at="out"]', root).append(q(".st-out")); }
   const rows = (r) => `<div class="st-rows">${r.map(([a, v, cls]) => `<div class="${cls || ""}"><span>${esc(a)}</span><b>${v}</b></div>`).join("")}</div>`;
 
   const draw = (fwd) => {
@@ -1773,13 +1807,18 @@ function stepView(host, rec, code, fullOut) {
     q(".st-say").innerHTML = `<b class="st-t${s.bad ? " bad" : ""}">${s.t}</b><p>${s.h}</p>`;
     q(".st-count").textContent = `Step ${k} of ${last}`;
     Site.paintRunBar(host, { playing: !!timer, started: k > 0, over: k === last, what: "code" });
-    host.querySelectorAll(".st-code .ln").forEach((l) => {
+    root.querySelectorAll(".st-code .ln").forEach((l) => {
       const n = +l.dataset.l;
       l.classList.toggle("on", n === c.line); l.classList.toggle("bad", n === c.line && !!s.bad);
     });
-    const on = q(".st-code .ln.on"), pre = q(".st-code");
-    if (on && pre.scrollHeight > pre.clientHeight) pre.scrollTop = on.offsetTop - pre.clientHeight / 2;
     q(".st-out").textContent = fullOut.slice(0, c.out) || " ";
+
+    // return "(" + str(self.x) + ...: each piece of text, and then the whole text
+    const jn = ev.join || c.join, jb = q(".st-join"), whole = ev.join && ev.val;
+    jb.hidden = !jn;
+    if (jn) jb.innerHTML = `<p>${whole ? "The pieces are one text now:" : "The pieces of text that <b>+</b> joins:"}</p><div class="st-pcs">`
+      + jn.map(([src, v, fixed]) => fixed ? `<span><b>"${esc(v)}"</b></span>` : `<span class="from"><small>${esc(src)}</small><b>${v === null ? "?" : `"${esc(v)}"`}</b></span>`).join("<i>+</i>")
+      + (whole ? `<i>=</i><span class="sum"><b>${esc(ev.val[1]).replace(/^(?:'|&#39;)(.*)(?:'|&#39;)$/, '"$1"')}</b></span>` : "") + "</div>";
 
     const top = c.frames[c.frames.length - 1], inFn = c.frames.length > 1, was = p ? p.work : [];
     const changed = (n, a) => d.attrs.some((x) => x.n === n && x.k === a);
@@ -1817,7 +1856,7 @@ function stepView(host, rec, code, fullOut) {
   };
   const stop = () => { clearInterval(timer); timer = null; };
   const go = (n) => { const to = Math.max(0, Math.min(last, n)); if (to === k) return; const fwd = to === k + 1; k = to; if (k === last) stop(); draw(fwd); };
-  const play = () => { stop(); timer = setInterval(() => { if (!host.isConnected || !q(".st")) { stop(); return; } go(k + 1); }, ST_DELAY[+q('[data-a="speed"]').value]); draw(false); };
+  const play = () => { stop(); timer = setInterval(() => { if (!host.isConnected || !$(".st", host)) { stop(); return; } go(k + 1); }, ST_DELAY[+q('[data-a="speed"]').value]); draw(false); };
   host.onclick = (e) => {
     const b = e.target.closest("button[data-a]"); if (!b || b.disabled) return;
     const a = b.dataset.a;
@@ -2282,8 +2321,60 @@ def _tr_snap(st, frames):
         objs[n] = {"n": n, "cls": type(o).__name__, "attrs": at}
     return {"frames": fr, "objs": [objs[n] for n in sorted(objs)], "classes": classes}
 
+def _tr_returns(code):
+    """Line -> the parts of a return that joins text with +, like return "(" + str(self.x) + ")"."""
+    import ast
+    def flat(n):
+        if isinstance(n, ast.BinOp) and isinstance(n.op, ast.Add):
+            return flat(n.left) + flat(n.right)
+        return [n]
+    try:
+        tree = ast.parse(code)
+    except (SyntaxError, ValueError, RecursionError):
+        return {}
+    out = {}
+    for n in ast.walk(tree):
+        if isinstance(n, ast.Return) and isinstance(n.value, ast.BinOp):
+            p = flat(n.value)
+            if 1 < len(p) <= 12:
+                out[n.lineno] = p
+    return out
+
+def _tr_join(st, frame):
+    """The parts of the return on this line: [code, text or None, is it a fixed text]. None when it joins no text."""
+    import ast
+    parts = st["rets"].get(frame.f_lineno)
+    if not parts:
+        return None
+    no = object()
+    def look(n):
+        # only plain names and values in a box: reading them runs no code of the student
+        if isinstance(n, ast.Constant):
+            return n.value
+        if isinstance(n, ast.Name):
+            return frame.f_locals.get(n.id, frame.f_globals.get(n.id, no))
+        if isinstance(n, ast.Attribute) and isinstance(n.value, ast.Name):
+            o = frame.f_locals.get(n.value.id, no)
+            try:
+                return vars(o).get(n.attr, no)
+            except TypeError:
+                return no
+        if isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id in ("str", "repr") and len(n.args) == 1 and not n.keywords and n.func.id not in frame.f_globals:
+            v = look(n.args[0])
+            if type(v) in (int, float, bool, str):
+                return str(v) if n.func.id == "str" else repr(v)
+        return no
+    out = []
+    for n in parts:
+        v = look(n)
+        if v is not no and type(v) is not str:
+            return None
+        src = ast.unparse(n)
+        out.append([src if len(src) <= 24 else src[:23] + "...", None if v is no else v[:40], isinstance(n, ast.Constant)])
+    return out if any(p[1] is not None for p in out) else None
+
 def _tr_start(code, buf):
-    st = {"num": {}, "keep": [], "classes": [], "steps": [], "pend": None, "raised": None, "over": False, "lines": code.splitlines()}
+    st = {"rets": _tr_returns(code), "num": {}, "keep": [], "classes": [], "steps": [], "pend": None, "raised": None, "over": False, "lines": code.splitlines()}
     lines = st["lines"]
 
     def body(co):
@@ -2364,6 +2455,8 @@ def _tr_start(code, buf):
             ev = st["pend"] or {"k": "line"}
             st["pend"] = None
             add(frame, frame.f_lineno, ev)
+            if st["steps"] and not st["over"]:
+                st["steps"][-1]["join"] = _tr_join(st, frame)
             return tr
         if event == "return":
             if co.co_name == "<module>":
@@ -2383,7 +2476,8 @@ def _tr_start(code, buf):
                     add(frame, frame.f_lineno, nx({"k": "filled", "cls": type(me).__name__, "n": st["num"].get(id(me))}))
                     st["pend"] = {"k": "made", "n": st["num"].get(id(me)), "cls": type(me).__name__}
             else:
-                st["pend"] = nx({"k": "ret", "fn": co.co_name, "def": owner(me, co), "val": _tr_val(arg, st)})
+                st["pend"] = nx({"k": "ret", "fn": co.co_name, "def": owner(me, co), "val": _tr_val(arg, st),
+                                 "join": _tr_join(st, frame) if type(arg) is str else None})
             return tr
         if event == "exception":
             st["raised"] = frame
@@ -2563,7 +2657,16 @@ function codeBox(host, code, opts) {
   host.innerHTML = `<div class="code"><textarea spellcheck="false" autocomplete="off" aria-label="Python code" rows="${Math.max(3, code.split("\n").length + 1)}"></textarea>
     <div class="bar"><button type="button" class="btn primary" data-run>${opts.checks ? "Run and check" : "Run"}</button>${opts.steps ? '<button type="button" class="btn" data-edit>← Edit code</button>' : ""}${opts.noReset ? "" : '<button type="button" class="btn ghost" data-reset>Reset code</button>'}<span class="st pystat"></span></div>
     <pre class="out"><span class="muted">Press ${opts.checks ? "Run and check" : "Run"}. What your code prints shows here.</span></pre><div class="graphs"></div></div>${opts.steps ? `<div class="st-host">${ST_WAIT}</div>` : ""}${opts.checks ? '<ul class="res"></ul>' : ""}`;
+  // opts.frame: the page shape around the pieces. Each piece moves to its place (data-at).
+  if (opts.frame) {
+    const move = [["pic", $(".st-host", host)], ["code", $(".code", host)], ["out", $(".out", host)], ["out", $(".graphs", host)]];
+    host.innerHTML = opts.frame; host.classList.add("lay-split");
+    move.forEach(([at, el]) => $(`[data-at="${at}"]`, host).append(el));
+  }
   const ta = $("textarea", host);
+  // The box is as tall as the code. Browsers without field-sizing get the height from here.
+  const fit = () => { if (window.CSS && CSS.supports("field-sizing", "content")) return; ta.style.height = "auto"; ta.style.height = ta.scrollHeight + "px"; };
+  requestAnimationFrame(fit); ta.addEventListener("input", fit);
   ta.value = opts.saved != null ? opts.saved : code;
   ta.addEventListener("keydown", (e) => {
     if (e.key === "Tab" && !e.shiftKey) { e.preventDefault(); const s = ta.selectionStart; ta.setRangeText("    ", s, ta.selectionEnd, "end"); ta.dispatchEvent(new Event("input")); }
@@ -2575,15 +2678,16 @@ function codeBox(host, code, opts) {
   const stopSteps = () => {
     const f = $(".st-host", host); if (f._stop) f._stop();
     host.classList.remove("stepping"); f.innerHTML = ST_WAIT;
+    host.querySelectorAll(".st-code,.st-out").forEach((x) => x.remove());
   };
-  if (edit) edit.addEventListener("click", () => { stopSteps(); ta.focus(); });
+  if (edit) edit.addEventListener("click", () => { stopSteps(); fit(); ta.focus(); });
   $("[data-run]", host).addEventListener("click", async () => {
     const out = $(".out", host);
     out.innerHTML = '<span class="muted">Running…</span>';
     const r = await runner.run(ta.value, opts.checks || [], opts.steps);
     out.innerHTML = (r.out ? esc(r.out) : "") + (r.err ? `<span class="err">${esc(r.err)}</span>${errTipHtml(r.err)}` : "") || (r.pics && r.pics.length ? '<span class="muted">(nothing printed · the graph is below)</span>' : '<span class="muted">(nothing printed)</span>');
     if (opts.steps) {
-      if (r.steps) { stepView($(".st-host", host), r.steps, ta.value, r.out || ""); host.classList.add("stepping"); const b = $('[data-a="step"]', host); if (b) b.focus({ preventScroll: true }); host.scrollIntoView({ block: "nearest" }); }
+      if (r.steps) { stepView($(".st-host", host), r.steps, ta.value, r.out || ""); host.classList.add("stepping"); const b = $('[data-a="step"]', host); if (b) b.focus({ preventScroll: true }); host.scrollIntoView({ block: opts.frame ? "start" : "nearest" }); }
     }
     const gr = $(".graphs", host); gr.innerHTML = (r.pics || []).map((b) => `<img alt="The graph your code drew" src="data:image/png;base64,${b}">`).join("");
     if (opts.checks) {
@@ -2730,24 +2834,25 @@ print("b is", b.color, "with speed", b.speed)
 `;
 function renderSandboxPage() {
   const main = $("#main");
-  main.innerHTML = `<div class="pg"><header><div class="khead"><p class="kicker">Sandbox</p><p class="pystat"></p></div><h1>Build your own factory</h1>
-    <p class="lede">Write your own classes and watch them work. Each class is a factory, and each object is a box that comes out of it.</p></header>
-    <div class="body"><div class="prose"><ol>
+  main.innerHTML = '<div class="sb-wide"><div class="host"></div></div>';
+  const frame = `<section class="left"><article class="sheet"><p class="kicker">Sandbox</p><h1>Build your own factory</h1>
+      <p>Write your own classes and watch them work. Each class is a factory, and each object is a box that comes out of it.</p>
+      <div data-at="pic"></div></article></section>
+    <section class="right">${Site.howTo("oop-sandbox", "How to use the Sandbox", `<ol>
       <li>Write a <code>class</code>. Its <code>__init__</code> is the mold of the factory.</li>
       <li>Under the class, make some objects, like <code>a = Car("red", 40)</code>.</li>
       <li>Press <b>Run</b>, then <b>Step</b> again and again. Watch the boxes come out.</li>
       <li>Press <b>Edit code</b> to change something, and run it again.</li>
       <li>Press <b>Save .py</b> to keep your code. Open it again later here, or in any Python program.</li>
-    </ol></div>
-    <div class="sb-tools">
-      <button type="button" class="btn primary" id="savepy">Save .py</button>
-      <label class="btn">Open .py<input type="file" id="openpy" accept=".py,text/x-python,text/plain" hidden></label>
-      <span class="grow"></span>
-      <button type="button" class="btn warn" id="newpy">New</button>
-    </div>
-    <p class="muted" id="sbmsg" aria-live="polite"></p>
-    <section class="card plain sbx"><div class="host"></div></section></div></div>`;
-  const box = codeBox($(".host", main), SANDBOX_CODE, { steps: true, noReset: true, saved: store.get("sandbox:code"), onChange: (v) => store.set("sandbox:code", v) });
+    </ol>`)}
+      <div class="box lstep"><div class="bar"><span class="sn" aria-hidden="true">1</span><span class="stt">Your code</span>
+          <button type="button" class="btn" id="savepy">Save .py</button>
+          <label class="btn">Open .py<input type="file" id="openpy" accept=".py,text/x-python,text/plain" hidden></label>
+          <button type="button" class="btn warn" id="newpy">New</button></div>
+        <p class="muted" id="sbmsg" aria-live="polite"></p><div data-at="code"></div></div>
+      <div class="box lstep"><div class="bar"><span class="sn" aria-hidden="true">2</span><span class="stt">Output</span></div><div data-at="out"></div></div>
+    </section>`;
+  const box = codeBox($(".host", main), SANDBOX_CODE, { steps: true, frame, noReset: true, saved: store.get("sandbox:code"), onChange: (v) => store.set("sandbox:code", v) });
   const msg = (t) => { $("#sbmsg").textContent = t; };
   $("#savepy").addEventListener("click", () => {
     const m = /^class\s+([A-Za-z_]\w*)/m.exec(box.get()), name = (m ? m[1].toLowerCase() : "sandbox") + ".py";

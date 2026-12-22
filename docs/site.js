@@ -519,7 +519,23 @@ html[data-goals="text"] .site-goals{display:flex;flex-direction:column;align-ite
 html[data-goals="text"] .site-goals li{display:inline;padding:0;background:none;border:0;border-radius:0;font-weight:400;font-size:14.5px;color:var(--muted);line-height:1.5}
 html[data-goals="text"] .site-goals li.h{display:inline;font-weight:700;color:var(--muted)}
 html[data-goals="text"] .site-goals li:not(.h)::before{content:counter(g) ".";display:inline;width:auto;height:auto;margin:0 4px 0 0;background:none;color:var(--muted);font:inherit;font-weight:700;opacity:1}
-@media (max-width:600px){html[data-goals="text"] .site-goals{grid-template-columns:none}}`;
+@media (max-width:600px){html[data-goals="text"] .site-goals{grid-template-columns:none}}
+/* the buttons above a Sandbox: Save, Open, New */
+.sb-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:18px 0 6px}
+.sb-tools input[type=text]{padding:6px 9px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);font:inherit;width:170px}
+.sb-tools .grow{flex:1}
+.btn.warn{border-color:var(--bad);color:var(--bad)}
+/* run controls (Site.runBar): the flowcharts and the step view in the Python guide */
+.wb-ctrl .btn{display:inline-flex;align-items:center;justify-content:center;min-height:40px;min-width:48px;padding:0 14px}
+.wb-ctrl .btn svg{width:18px;height:18px;flex:none}
+/* Back · Run/Pause · Step sit together like a video player; Reset stands apart */
+.wb-player{display:inline-flex;margin-right:8px}
+.wb-player .btn{border-radius:0;margin-left:-1px}
+.wb-player .btn:first-child{border-radius:10px 0 0 10px;margin-left:0}
+.wb-player .btn:last-child{border-radius:0 10px 10px 0}
+.wb-player .btn:focus-visible{position:relative;z-index:1}
+.speed{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);margin-left:4px}
+.speed input{width:220px;max-width:42vw;height:24px;accent-color:var(--accent);cursor:pointer}`;
   function injectCss() {
     // Which style the "You will" row uses (see the CSS above). Set before the style tag exists.
     document.documentElement.setAttribute("data-goals", CFG.goalsStyle || "text");
@@ -617,7 +633,8 @@ html[data-goals="text"] .site-goals li:not(.h)::before{content:counter(g) ".";di
         }
       }
     }
-    return html + `<li class="nav-sep" aria-hidden="true"></li><li><a href="${ROOT}flowchart-web/index.html#sandbox"><span class="num">✎</span><span>Free Sandbox</span></a></li>`;
+    return html + `<li class="nav-sep" aria-hidden="true"></li><li><a href="${ROOT}flowchart-web/index.html#sandbox"><span class="num">✎</span><span>Flowchart Sandbox</span></a></li>`
+      + `<li><a href="${ROOT}guide-web/index.html#py-sandbox" class="${here && here.kind === "guide" && here.id === "py-sandbox" ? "on" : ""}"><span class="num">Py</span><span>OOP Sandbox</span></a></li>`;
   }
 
   // « hides the left menu, ☰ Menu brings it back. The choice is kept for the student ID, on every page.
@@ -1078,12 +1095,52 @@ html[data-goals="text"] .site-goals li:not(.h)::before{content:counter(g) ".";di
   }
   if (document.body) projInit(); else document.addEventListener("DOMContentLoaded", projInit);
 
+  // Save a file to the student's Downloads folder.
+  function download(blob, name) {
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  }
+
+  // ---------- run controls: Back · Run/Pause · Step · Reset · Speed ----------
+  // One set of buttons for the flowcharts and for the step view in the Python guide. The page handles the clicks
+  // (data-a = back / run / step / reset, and the speed slider) and calls paintRunBar after each change.
+  const runSvg = (d, stroke) => `<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">${stroke ? `<path d="${d}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>` : `<path d="${d}" fill="currentColor"/>`}</svg>`;
+  const RUN_ICON = {
+    play: runSvg("M4 2.5v11l9-5.5z"),
+    pause: runSvg("M4 2.5h3v11H4zM9 2.5h3v11H9z"),
+    step: runSvg("M2.5 2.5v11l7-5.5zM11 2.5h2.5v11H11z"),
+    back: runSvg("M13.5 2.5v11l-7-5.5zM5 2.5H2.5v11H5z"),
+    reset: runSvg("M3 8a5 5 0 1 0 1.6-3.7M3 2.5v3h3", true),
+  };
+  // one: what one step runs ("block" or "line"). after: more HTML at the end of the bar.
+  const runBar = (one, after = "") => {
+    injectCss();
+    const btn = (a, icon, tip, cls = "", more = "") => `<button type="button" class="btn${cls}" data-a="${a}" title="${tip}" aria-label="${tip}"${more}>${icon}</button>`;
+    return `<div class="wb-ctrl" role="group" aria-label="Run controls">
+          <span class="wb-player">${btn("back", RUN_ICON.back, "Back: go back one step", "", " disabled")}${btn("run", RUN_ICON.play, "Run", " primary")}${btn("step", RUN_ICON.step, `Step: run one ${one}`)}</span>
+          ${btn("reset", RUN_ICON.reset, "Reset: start again from the top")}
+          <label class="speed">Speed <input type="range" min="1" max="5" value="3" data-a="speed" aria-label="Run speed"></label>
+          ${after}</div>`;
+  };
+  // started: at least one step ran. over: the run is at its end. what: "flowchart" or "code".
+  const paintRunBar = (root, { playing, started, over, what }) => {
+    const b = (a) => root.querySelector(`.wb-ctrl [data-a=${a}]`), run = b("run");
+    b("step").disabled = !!over || !!playing;
+    b("back").disabled = !started;
+    const lab = playing ? "Pause" : over ? "Run again" : started ? "Continue" : "Run";
+    const tip = lab + (playing ? "" : over ? `: run the whole ${what} again` : started ? ": keep running" : `: run the whole ${what}`);
+    // Icon only: the name is in the tooltip and in aria-label (screen readers).
+    run.innerHTML = playing ? RUN_ICON.pause : RUN_ICON.play;
+    run.title = tip; run.setAttribute("aria-label", tip);
+    run.dataset.state = playing ? "pause" : "play";
+  };
+
   window.Site = {
     ROOT, CFG, LABS, STEPS, sid, setSid, validSid, isTeacher, TEACHER, signOut, clearMyWork, ask, requireSid, get, set,
     moduleOf, isOpen, exists, same, find, url, label, labNo, lessonNum, guideNum, guideTitle, inClass, skipped, taCheck, challenge, counted, flowNeeded, flowNo, flowProblems,
     lessonDone, guideDone, flowDone, flowCount, pyResults, pyPassed, stepDone, current, dueDate, pyStatus,
     nextBar, backBtn, prevStep, sideNav, initSide, lockedPage, whoHtml, injectCss, problemList, starsText,
-    goals, progress, setProgress, foldNav, nowModule, howTo, hlPy, errorTip,
+    download, runBar, paintRunBar, RUN_ICON, goals, progress, setProgress, foldNav, nowModule, howTo, hlPy, errorTip,
     projector: { open: projOpen, close: projClose },
   };
 })();

@@ -257,11 +257,15 @@ def split_sheet(md, lab):
         # *(check: by TA)* in the heading: no starter file, no tests; the TA looks at it in class.
         p["ta"] = bool(re.search(r"check:\s*by\s*TA", p["when"], re.I))
         fn = re.search(r"```python\s*\ndef\s+(\w+)\s*\(([^)]*)\)", body)
-        cls = re.search(r"```python\s*\nclass\s+(\w+)\s*:\s*\n\s+def\s+__init__\s*\(\s*self\s*,?([^)]*)\)", body)
-        if cls:  # a class problem: fn = class name, params = the __init__ parameters after self
+        # A class problem: the first python block starts with a class (import lines may come first).
+        # fn = the class name, params = its __init__ parameters after self (none if it has no __init__).
+        block = re.search(r"```python\s*\n(.*?)```", body, re.S)
+        cls = block and re.match(r"(?:(?:from|import)\b[^\n]*\n|[ \t]*\n)*class\s+(\w+)", block.group(1))
+        if cls:
+            init = re.search(r"def\s+__init__\s*\(\s*self\s*,?([^)]*)\)", block.group(1))
             p["kind"] = "class"
             p["fn"] = cls.group(1)
-            p["params"] = [x.strip() for x in cls.group(2).split(",") if x.strip()]
+            p["params"] = [x.strip() for x in init.group(1).split(",") if x.strip()] if init else []
         else:
             p["fn"] = fn.group(1) if fn else ""
             p["params"] = [x.strip() for x in fn.group(2).split(",") if x.strip()] if fn else []

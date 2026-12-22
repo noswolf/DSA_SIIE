@@ -1,7 +1,7 @@
 """
-Lab 04, Problem 5 - Circular Queue
+Lab 04, Problem 5 - Library
 
-Write the methods of the class below. Save this file as lab04_p5.py.
+Write the methods of the classes below. Save this file as lab04_p5.py.
 - Do NOT use input(). The test file makes objects and calls the methods for you.
 - Do NOT print the answer. Use `return` to send it back.
 
@@ -10,23 +10,33 @@ Check your work (the test file must be in the same folder):
 """
 
 
-class CircularQueue:
-    """q = CircularQueue(3); q.enqueue(1); q.enqueue(2) -> q.dequeue() is 1."""
+class Library:
+    """lib = Library("City"); lib.add(Book("Dune", 1965)) -> 1."""
 
-    def __init__(self, capacity):
-        """Make a fixed list [None] * capacity, with head = 0 and count = 0."""
+    def __init__(self, name):
+        """Store name as self.name. Start with an empty list of books."""
 
-    def enqueue(self, item):
-        """Add item at the back. Return True, or False if the queue is full."""
+    def add(self, book):
+        """Put book in the list. Return how many books the library has now."""
 
-    def dequeue(self):
-        """Take the front item and return it. Return None if empty."""
+    def count_available(self):
+        """Return how many books are not borrowed."""
 
-    def is_empty(self):
-        """Return True if there are no items."""
+    def borrow(self, title):
+        """Find the book with this title and borrow it. Return True if it worked, else False."""
 
-    def is_full(self):
-        """Return True if there are capacity items."""
+    def titles_after(self, year):
+        """Return a list of the titles of books from after year, in the order they were added."""
 
-    def size(self):
-        """Return how many items there are."""
+
+class Book:
+    """b = Book("Dune", 1965) -> b.available is True."""
+
+    def __init__(self, title, year):
+        """Store title and year. A new book is available (self.available = True)."""
+
+    def borrow(self):
+        """If available: make it not available and return True. Else return False."""
+
+    def give_back(self):
+        """Make the book available again."""

@@ -181,7 +181,6 @@ table.t th{font-size:13px;color:var(--muted);font-weight:600}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
 .btn.primary:hover:not(:disabled){filter:brightness(1.07);background:var(--accent)}
 .btn.ghost{background:transparent}
-.btn.warn{border-color:var(--bad);color:var(--bad)}
 .btn:focus-visible,.nav a:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
 /* ---------- workbench ---------- */
@@ -219,16 +218,6 @@ table.t th{font-size:13px;color:var(--muted);font-weight:600}
 .btn.ic svg{width:15px;height:15px;flex:none}
 .btn.check:hover:not(:disabled){background:#187a41;border-color:#187a41;color:#fff}
 @media (prefers-color-scheme: dark){.btn.check{background:#2fa564;border-color:#2fa564;color:#0b1a11}.btn.check:hover:not(:disabled){background:#38b873;border-color:#38b873;color:#0b1a11}}
-.wb-ctrl .btn{display:inline-flex;align-items:center;justify-content:center;min-height:40px;min-width:48px;padding:0 14px}
-.wb-ctrl .btn svg{width:18px;height:18px;flex:none}
-/* Back · Run/Pause · Step sit together like a video player; Reset stands apart */
-.wb-player{display:inline-flex;margin-right:8px}
-.wb-player .btn{border-radius:0;margin-left:-1px}
-.wb-player .btn:first-child{border-radius:10px 0 0 10px;margin-left:0}
-.wb-player .btn:last-child{border-radius:0 10px 10px 0}
-.wb-player .btn:focus-visible{position:relative;z-index:1}
-.speed{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);margin-left:4px}
-.speed input{width:220px;max-width:42vw;height:24px;accent-color:var(--accent);cursor:pointer}
 .wb-main{display:grid;grid-template-columns:minmax(0,1fr) 300px}
 .wb-chart{overflow-x:auto;overflow-y:hidden;min-height:260px;padding:6px;background-color:var(--chart);background-image:radial-gradient(var(--dot) 1px,transparent 1px);background-size:18px 18px}
 .wb-chart svg{display:block;margin:0 auto}
@@ -307,9 +296,6 @@ html{scrollbar-color:var(--line) transparent;accent-color:var(--accent)}
 .pager{display:flex;justify-content:space-between;gap:12px;margin-top:40px;padding-top:18px;border-top:1px solid var(--line)}
 .pager a{text-decoration:none;font-weight:600}
 
-.sb-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:18px 0 6px}
-.sb-tools input[type=text]{padding:6px 9px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);font:inherit;width:170px}
-.sb-tools .grow{flex:1}
 
 /* dialog + add menu */
 dialog.ed{border:1px solid var(--line);border-radius:14px;padding:0;width:min(460px,calc(100vw - 32px));background:var(--panel);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.25)}
@@ -429,9 +415,9 @@ dialog.notice #notice-body code{overflow-wrap:anywhere}
 </div>
 
 <script>window.SITE_ROOT = '../';</script>
-<script src="../site-config.js?v=20261221a"></script>
-<script src="../lab-data.js?v=20261221a"></script>
-<script src="../site.js?v=20261221a"></script>
+<script src="../site-config.js?v=20261222d"></script>
+<script src="../lab-data.js?v=20261222d"></script>
+<script src="../site.js?v=20261222d"></script>
 <script>
 'use strict';
 /* =====================================================================
@@ -1271,11 +1257,6 @@ const DELAYS = [0, 900, 520, 260, 90];
 // Icons for the Run / Step / Reset buttons (drawn in the text colour, so they follow the button).
 const _svg = (d, stroke) => `<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">${stroke ? `<path d="${d}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>` : `<path d="${d}" fill="currentColor"/>`}</svg>`;
 const ICON = {
-  play: _svg('M4 2.5v11l9-5.5z'),
-  pause: _svg('M4 2.5h3v11H4zM9 2.5h3v11H9z'),
-  step: _svg('M2.5 2.5v11l7-5.5zM11 2.5h2.5v11H11z'),
-  back: _svg('M13.5 2.5v11l-7-5.5zM5 2.5H2.5v11H5z'),
-  reset: _svg('M3 8a5 5 0 1 0 1.6-3.7M3 2.5v3h3', true),
   trash: _svg('M2.5 4.5h11M6 4.5V3h4v1.5M4 4.5l.7 8.5h6.6l.7-8.5M6.8 7v4M9.2 7v4', true),
 };
 class Workbench {
@@ -1288,15 +1269,7 @@ class Workbench {
     this.wide = this.cfg.layout === 'wide'; if (this.wide) this.pyShown = true; this.tab = 'out';
     this.el = document.createElement('div'); this.el.className = 'wb ' + (this.wide ? 'wb-wide' : 'wb-inline');
     const status = '<div class="wb-status" aria-live="polite"></div>';
-    const ctrl = `<div class="wb-ctrl" role="group" aria-label="Run controls">
-          <span class="wb-player">
-            <button type="button" class="btn" data-a="back" title="Back: go back one step" aria-label="Back: go back one step" disabled>${ICON.back}</button>
-            <button type="button" class="btn primary" data-a="run" title="Run" aria-label="Run">${ICON.play}</button>
-            <button type="button" class="btn" data-a="step" title="Step: run one block" aria-label="Step: run one block">${ICON.step}</button>
-          </span>
-          <button type="button" class="btn" data-a="reset" title="Reset: start again from the top" aria-label="Reset: start again from the top">${ICON.reset}</button>
-          <label class="speed">Speed <input type="range" min="1" max="5" value="3" data-a="speed" aria-label="Run speed"></label>
-          ${this.wide ? status : ''}</div>`;
+    const ctrl = Site.runBar('block', this.wide ? status : '');
     const vars = '<section class="wb-vars" aria-label="Variables"><h4 class="wb-h">Variables</h4><div class="vars-body"></div></section>';
     const side = this.wide
       ? `<div class="wb-side">${vars}<section class="wb-out" aria-label="Output"><h4 class="wb-h">Output</h4><div class="out-body"></div></section></div>`
@@ -1542,15 +1515,7 @@ class Workbench {
   }
   renderButtons() {
     const st = this.state; const over = st && (st.done || st.error);
-    this.q('[data-a=step]').disabled = !!over || !!this.timer;
-    this.q('[data-a=back]').disabled = !st;
-    const rb = this.q('[data-a=run]');
-    const lab = this.timer ? 'Pause' : (over ? 'Run again' : (st ? 'Continue' : 'Run'));
-    // Icon only: the name is in the tooltip and in aria-label (screen readers).
-    rb.innerHTML = this.timer ? ICON.pause : ICON.play;
-    const tip = lab + (this.timer ? '' : (over ? ': run the whole flowchart again' : (st ? ': keep running' : ': run the whole flowchart')));
-    rb.title = tip; rb.setAttribute('aria-label', tip);
-    rb.dataset.state = this.timer ? 'pause' : 'play';
+    Site.paintRunBar(this.el, { playing: !!this.timer, started: !!st, over: !!over, what: 'flowchart' });
     const u = this.q('[data-a=undo]'); if (u) u.disabled = !this.hist.length;
   }
   mutate(fn) {
@@ -1725,10 +1690,7 @@ class Workbench {
     download(blob, filename); return blob;
   }
 }
-function download(blob, name) {
-  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
-  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-}
+const download = Site.download;
 
 // ---------- lesson content ----------
 const A = (target, expr) => ({ t: 'assign', target, expr });
@@ -2022,7 +1984,7 @@ function renderNav() {
       } else html += `<li><a href="${Site.url(st)}"><span class="num">&lt;/&gt;</span><span>${Site.labNo(st.lab)} · Python</span></a></li>`;
     }
   }
-  $('#nav').innerHTML = html + `<li class="nav-sep" aria-hidden="true"></li><li><a href="#sandbox" class="${cur === 'sandbox' ? 'on' : ''}"><span class="num">✎</span><span>Free Sandbox</span></a></li>`;
+  $('#nav').innerHTML = html + `<li class="nav-sep" aria-hidden="true"></li><li><a href="#sandbox" class="${cur === 'sandbox' ? 'on' : ''}"><span class="num">✎</span><span>Flowchart Sandbox</span></a></li><li><a href="../guide-web/index.html#py-sandbox"><span class="num">Py</span><span>OOP Sandbox</span></a></li>`;
   // Fold the modules this page is not in.
   const lm = /^lab\/(\w+)/.exec(cur);
   const st = lm ? Site.STEPS.find(x => x.kind === 'flow' && x.lab === lm[1]) : Site.STEPS.find(x => x.kind === 'lesson' && x.id === cur);

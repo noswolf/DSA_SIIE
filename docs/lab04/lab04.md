@@ -1,10 +1,10 @@
 # Lab 04 — Classes and objects
 
-**Goal:** write your own classes, and build the first data structures of the course: a stack, a circular queue, a hash table and a chain.
+**Goal:** write your own classes: objects that remember things, methods, `__str__`, class attributes, objects that hold other objects, inheritance and abstract classes.
 
 Like the other labs, you will **not** use `input()`. Each problem is a **class**. The test file makes objects from your class, calls the methods, and checks what they `return`.
 
-> Before this lab: the Python guide pages of Module 4 (classes and objects, class attributes, methods, `__str__` and `__repr__`, objects that hold a list, inheritance, abstract base classes). Problems 4–7 each have their own guide page with a step-by-step picture: [Stack](https://noswolf.github.io/DSA_SIIE/guide-web/index.html#py-stack), [Circular queue](https://noswolf.github.io/DSA_SIIE/guide-web/index.html#py-queue), [Hash table](https://noswolf.github.io/DSA_SIIE/guide-web/index.html#py-hash), [A chain](https://noswolf.github.io/DSA_SIIE/guide-web/index.html#py-chain).
+> Before this lab: the Python guide pages of Module 4 (classes and objects, class attributes, methods, `__str__` and `__repr__`, objects that hold a list, inheritance, abstract base classes). Each problem links to the guide page it uses.
 
 ---
 
@@ -24,7 +24,7 @@ Each problem has its own file: `lab04_p1.py` for problem 1, `lab04_p2.py` for pr
 
 5. Read every `FAIL` line, fix your file, and upload it again.
 
-A `FAIL` line shows every step of the test, then what went wrong: `s = Stack(); s.push(3); s.pop() -> expected 3, got None`.
+A `FAIL` line shows every step of the test, then what went wrong: `a = BankAccount('Ann'); a.deposit(100) -> expected 100, got None`.
 
 The tests only use your `import`, `def` and `class` lines.
 
@@ -43,15 +43,16 @@ Prefer Google Colab? One notebook holds every problem, and there is nothing to i
 - No `input()`. No `print()` for the answer — use `return`.
 - Every method has `self` as its first parameter.
 - Keep the class name and the method names exactly as written.
+- Problems 5, 6, 7, 9, 10 and 11 have two or three classes. Write all of them in the same file.
 - Do not edit `test_lab04.py`.
 
 ### What to submit
 
 | Problem | Submit |
 |---|---|
-| 1–7 | `lab04_p1.py` … `lab04_p7.py`, uploaded on each problem page |
+| 1–11 | `lab04_p1.py` … `lab04_p11.py`, uploaded on each problem page |
 
-Working in Colab instead? Upload your `lab04.ipynb` once: it counts for all seven problems.
+Working in Colab instead? Upload your `lab04.ipynb` once: it counts for all eleven problems.
 
 ---
 
@@ -211,259 +212,524 @@ show():
 
 ---
 
-## Problem 4 — Stack
+## Problem 4 — Fraction
+
+<!-- stars: 2 -->
+
+A fraction remembers a `top` number and a `bottom` number: `Fraction(3, 4)` is 3/4.
+
+```python
+class Fraction:
+    def __init__(self, top, bottom):
+```
+
+| Method | Returns |
+|---|---|
+| `to_float()` | top ÷ bottom, for example `0.75` |
+| `add(other)` | a **new** `Fraction`: this fraction + `other` (another `Fraction`) |
+| `__str__()` | the text `"top/bottom"`, for example `"3/4"` |
+
+To add a/b and c/d: the new top is a × d + c × b, and the new bottom is b × d. You do not need to make the answer smaller (1/2 + 1/4 gives 6/8).
+
+```python
+f = Fraction(1, 2)
+g = f.add(Fraction(1, 4))
+str(g)          # "6/8"
+f.to_float()    # 0.5
+```
+
+`add` must return a `Fraction` object, not the text `"6/8"`. Guide: [__str__ and __repr__](https://noswolf.github.io/DSA_SIIE/guide-web/index.html#py-strrepr).
+
+<details><summary>Hint 1 — the idea</summary>
+
+Inside `add` there are two fractions: `self` and `other`. Read `self.top`, `self.bottom`, `other.top` and `other.bottom`, work out the new top and bottom, then make a new object with `Fraction(new_top, new_bottom)`.
+
+</details>
+
+<details><summary>Hint 2 — the steps</summary>
+
+`top = self.top * other.bottom + other.top * self.bottom` · `bottom = self.bottom * other.bottom` · `return Fraction(top, bottom)`. In `__str__`, join the numbers with `str(...)` and `"/"`.
+
+</details>
+
+<details><summary>Hint 3 — pseudo-code</summary>
+
+```
+__init__(self, top, bottom): remember top and bottom
+to_float(self): return top / bottom
+add(self, other):
+    new_top = self.top * other.bottom + other.top * self.bottom
+    new_bottom = self.bottom * other.bottom
+    return Fraction(new_top, new_bottom)
+__str__(self): return str(top) + "/" + str(bottom)
+```
+
+</details>
+
+---
+
+## Problem 5 — Library
 
 <!-- stars: 2.5 -->
 
-A **stack** is like a pile of plates: you add on top and take from the top. The last item in is the first item out.
-
-> New to stacks? Read the guide page [Stack](https://noswolf.github.io/DSA_SIIE/guide-web/index.html#py-stack) first. Its picture runs `push`, `pop` and `peek` step by step.
-
-Keep the items in a list inside the object. The top of the stack is the **end** of the list.
+A library keeps a list of `Book` objects. Write **two** classes in the same file.
 
 ```python
-class Stack:
-    def __init__(self):
+class Library:
+    def __init__(self, name):
 ```
 
-| Method | What it does | Returns |
+```python
+class Book:
+    def __init__(self, title, year):
+```
+
+A new book is available: `self.available = True`.
+
+| `Book` method | What it does | Returns |
 |---|---|---|
-| `push(item)` | puts `item` on top | nothing |
-| `pop()` | takes the top item off | that item, or `None` if the stack is empty |
-| `peek()` | looks at the top item (does not take it) | that item, or `None` if empty |
-| `is_empty()` | — | `True` or `False` |
-| `size()` | — | how many items |
+| `borrow()` | if the book is available, it is not available any more | `True` if it worked, `False` if the book was already out |
+| `give_back()` | the book is available again | nothing |
+
+| `Library` method | Returns |
+|---|---|
+| `add(book)` | puts `book` in the library, then returns how many books it has |
+| `count_available()` | how many books are available |
+| `borrow(title)` | borrows the book with this title: `True` if it worked, `False` if it is already out or there is no such book |
+| `titles_after(year)` | a list of the titles of the books from **after** `year`, in the order they were added |
 
 ```python
-s = Stack()
-s.push(3)
-s.push(5)
-s.pop()       # 5
-s.peek()      # 3
-s.size()      # 1
+lib = Library("City")
+lib.add(Book("Dune", 1965))      # 1
+lib.add(Book("Holes", 1998))     # 2
+lib.borrow("Dune")               # True
+lib.borrow("Dune")               # False  (already out)
+lib.count_available()            # 1
+lib.titles_after(1990)           # ["Holes"]
 ```
+
+Guide: [Objects that hold a list](https://noswolf.github.io/DSA_SIIE/guide-web/index.html#py-objlists).
 
 <details><summary>Hint 1 — the idea</summary>
 
-`__init__` makes an empty list: `self.items = []`. A list already has `append` and `pop()` for the end.
+The library does not copy the book's data. It keeps the `Book` objects in `self.books`. To answer a question, loop over `self.books` and ask each book (`book.title`, `book.year`, `book.available`).
 
 </details>
 
 <details><summary>Hint 2 — the steps</summary>
 
-`push`: `self.items.append(item)`. `pop`: if empty return `None`, else `return self.items.pop()`. `peek`: `self.items[-1]`. `size`: `len(self.items)`.
+`__init__`: `self.books = []`. `add`: `append`, then `return len(self.books)`. `borrow(title)`: loop; when `book.title == title`, return `book.borrow()` (the book already knows if it is out). After the loop, return `False`.
 
 </details>
 
 <details><summary>Hint 3 — pseudo-code</summary>
 
 ```
-__init__():   items = empty list
-push(item):   add item to the end of items
-pop():        if items is empty: return None
-              remove the last item and return it
-peek():       if empty: return None, else return the last item
-is_empty():   return len(items) == 0
-size():       return len(items)
+Book.borrow(self):
+    if not available: return False
+    available = False
+    return True
+
+Library.count_available(self):
+    count = 0
+    for each book in books: if book.available: count = count + 1
+    return count
+Library.titles_after(self, year):
+    out = []
+    for each book in books: if book.year > year: add book.title to out
+    return out
 ```
 
 </details>
 
 ---
 
-## Problem 5 — Circular Queue
+## Problem 6 — Football Players
 
-<!-- stars: 3.5 -->
+<!-- stars: 2.5 -->
 
-> New to queues? Read the guide page [Circular queue](https://noswolf.github.io/DSA_SIIE/guide-web/index.html#py-queue) first. Its picture shows `head` and `count`, and how the back wraps around to index 0.
-
-A **queue** is a line at a shop: the first item in is the first item out. A **circular queue** keeps the items in a **fixed** list of `capacity` places, and wraps around to index 0 when it reaches the end, with `%`.
-
-Do **not** use `append`, `insert` or `pop(0)`. Make the list once in `__init__` (`[None] * capacity`) and keep two numbers: `head` (the index of the first item) and `count` (how many items).
+Every player has a name and a team. A football player is a player **plus** a shirt number and a position (`"GK"`, `"DF"`, `"MF"` or `"FW"`).
 
 ```python
-class CircularQueue:
-    def __init__(self, capacity):
+class Player:
+    def __init__(self, name, team):
 ```
 
-| Method | What it does | Returns |
+```python
+class FootballPlayer(Player):
+    def __init__(self, name, team, number, position):
+```
+
+| Class | Method | Returns |
 |---|---|---|
-| `enqueue(item)` | adds `item` at the back | `True`, or `False` if the queue is full (then nothing changes) |
-| `dequeue()` | takes the item at the front | that item, or `None` if empty |
-| `is_empty()`, `is_full()` | — | `True` or `False` |
-| `size()` | — | how many items |
+| `Player` | `is_same_team(other)` | `True` if `other` plays in the same team |
+| `FootballPlayer` | `is_same_position(other)` | `True` if `other` plays in the same position |
+| `FootballPlayer` | `__str__()` | `"name #number (position)"`, for example `"Messi #10 (FW)"` |
+
+`FootballPlayer` gets `is_same_team` from `Player`: do not write it again. In `FootballPlayer.__init__`, let `Player` store the name and the team with `super().__init__(name, team)`.
 
 ```python
-q = CircularQueue(3)
-q.enqueue(1); q.enqueue(2); q.enqueue(3)
-q.enqueue(4)     # False (full)
-q.dequeue()      # 1
-q.enqueue(4)     # True: it goes into index 0 again
+a = FootballPlayer("Messi", "Inter", 10, "FW")
+b = FootballPlayer("Lee", "Inter", 7, "MF")
+a.is_same_team(b)        # True   (from Player)
+a.is_same_position(b)    # False
+str(a)                   # "Messi #10 (FW)"
 ```
+
+Guide: [Inheritance](https://noswolf.github.io/DSA_SIIE/guide-web/index.html#py-inherit).
 
 <details><summary>Hint 1 — the idea</summary>
 
-The back of the queue is `count` places after `head`. Wrap it with `% capacity`. When you take the front item, move `head` one place forward, again with `%`.
+`class FootballPlayer(Player)` means "a FootballPlayer is a Player". Everything `Player` has, `FootballPlayer` has too. You only write what is new.
 
 </details>
 
 <details><summary>Hint 2 — the steps</summary>
 
-`enqueue`: if full return `False` · `tail = (self.head + self.count) % self.capacity` · `self.items[tail] = item` · `self.count += 1` · return `True`.
-`dequeue`: if empty return `None` · `item = self.items[self.head]` · `self.head = (self.head + 1) % self.capacity` · `self.count -= 1` · return `item`.
+`Player.__init__` stores `self.name` and `self.team`. `FootballPlayer.__init__` calls `super().__init__(name, team)`, then stores `self.number` and `self.position`. In `__str__`, turn the number into text with `str(...)`.
 
 </details>
 
 <details><summary>Hint 3 — pseudo-code</summary>
 
 ```
-__init__(capacity): items = [None] * capacity, head = 0, count = 0
-enqueue(item): if count == capacity: return False
-               items[(head + count) % capacity] = item
-               count = count + 1; return True
-dequeue():     if count == 0: return None
-               item = items[head]
-               head = (head + 1) % capacity
-               count = count - 1; return item
+Player.is_same_team(self, other): return self.team == other.team
+
+FootballPlayer.__init__(self, name, team, number, position):
+    super().__init__(name, team)
+    remember number and position
+FootballPlayer.is_same_position(self, other): return self.position == other.position
+FootballPlayer.__str__(self): return name + " #" + str(number) + " (" + position + ")"
 ```
 
 </details>
 
 ---
 
-## Problem 6 — Hash Table
-
-<!-- stars: 4 -->
-
-> New to hash tables? Read the guide page [Hash table](https://noswolf.github.io/DSA_SIIE/guide-web/index.html#py-hash) first. Its picture puts keys into buckets, shows a collision, and finds a key.
-
-A **hash table** finds a value by its key in about one step, like a dictionary. It has `size` **buckets** (a list of lists). The key (a whole number) goes into bucket `key % size`. Two keys can land in the same bucket (for example 3 and 13 when size is 10), so each bucket is a **list** of `[key, value]` pairs.
-
-Do **not** use a Python dictionary in this problem.
-
-```python
-class HashTable:
-    def __init__(self, size):
-```
-
-| Method | What it does | Returns |
-|---|---|---|
-| `bucket_of(key)` | — | `key % size` |
-| `put(key, value)` | stores the pair; if `key` is there already, changes its value | nothing |
-| `get(key)` | — | the value, or `None` if the key is not there |
-| `count()` | — | how many keys are stored |
-
-```python
-h = HashTable(10)
-h.put(3, "cat")
-h.put(13, "dog")      # the same bucket as 3
-h.get(13)             # "dog"
-h.get(23)             # None
-h.count()             # 2
-```
-
-<details><summary>Hint 1 — the idea</summary>
-
-`put` and `get` only look in **one** bucket: `self.buckets[self.bucket_of(key)]`. Inside that bucket, go over the pairs and compare the keys.
-
-</details>
-
-<details><summary>Hint 2 — the steps</summary>
-
-`__init__`: `self.buckets = []` then `size` times `self.buckets.append([])`. `put`: in the bucket, if a pair has this key, change `pair[1]` and return; else append `[key, value]`. `get`: the same loop, return `pair[1]`; after the loop return `None`.
-
-</details>
-
-<details><summary>Hint 3 — pseudo-code</summary>
-
-```
-put(key, value):
-    bucket = buckets[key % size]
-    for each pair in bucket:
-        if pair[0] == key: pair[1] = value; return
-    add [key, value] to bucket
-get(key):
-    for each pair in buckets[key % size]:
-        if pair[0] == key: return pair[1]
-    return None
-count(): add up the length of every bucket
-```
-
-Careful: `[[]] * size` makes **one** list shared by every bucket. Use a loop with `append([])`.
-
-</details>
-
----
-
-## Problem 7 — Follow the Chain
+## Problem 7 — Shapes
 
 <!-- stars: 3 -->
 
-> New to chains? Read the guide page [A chain (linked list)](https://noswolf.github.io/DSA_SIIE/guide-web/index.html#py-chain) first. Its picture walks this very chain and shows `insert_after`.
-
-A **chain** keeps its items in a list, but the order of the chain is **not** the order of the list. Each item says where the **next** item is:
-
-- `values[i]` is the item at index `i`.
-- `nxt[i]` is the index of the item that comes **after** item `i`, or `None` when item `i` is the last one. (`nxt` is short for "next". `next` is already a Python word, so we use `nxt`.)
-- `head` is the index of the **first** item, or `None` when the chain is empty.
-
-Some items in `values` may not be in the chain at all. Only the items you reach from `head` count.
-
-With `values = ["C", "A", "B"]`, `nxt = [None, 2, 0]` and `head = 1`: start at index 1 (`"A"`), then `nxt[1]` is 2 (`"B"`), then `nxt[2]` is 0 (`"C"`), then `nxt[0]` is `None`: stop. The chain is A, B, C.
-
-This is the idea of a **linked list**: you can only walk from one item to the next. In the real DSA lab each item is an object with a link to the next object, but the walk is the same.
+`Shape` is an **abstract** class: nobody can make a plain `Shape()`, only a `Circle` or a `Square`. Each child class writes its own `area()`. `describe()` is written **once**, in `Shape`, and works for every child.
 
 ```python
-class Chain:
-    def __init__(self, values, nxt, head):
+from abc import ABC, abstractmethod
+
+class Shape(ABC):
+    name = "Shape"
 ```
 
-| Method | What it does | Returns |
+```python
+class Circle(Shape):
+    name = "Circle"
+    def __init__(self, radius):
+```
+
+```python
+class Square(Shape):
+    name = "Square"
+    def __init__(self, side):
+```
+
+| Method | Where | Returns |
 |---|---|---|
-| `to_list()` | walks the chain from `head` | a list of the items, in chain order |
-| `length()` | — | how many items are in the chain |
-| `insert_after(i, value)` | adds `value` at the end of `values`, and links it **right after** the item at index `i` (`i` is always an item in the chain) | the index of the new item |
+| `area()` | `Shape`: abstract (`@abstractmethod`) · `Circle`: 3.14 × radius × radius · `Square`: side × side | the area |
+| `describe()` | `Shape` only | `"<name> with area <area>"`, the area rounded to 2 places: `"Circle with area 12.56"` |
 
 ```python
-c = Chain(["C", "A", "B"], [None, 2, 0], 1)
-c.to_list()             # ["A", "B", "C"]
-c.length()              # 3
-c.insert_after(1, "Z")  # 3: the new item is values[3]
-c.to_list()             # ["A", "Z", "B", "C"]
+Circle(2).describe()     # "Circle with area 12.56"
+Square(3).describe()     # "Square with area 9"
+Shape()                  # TypeError: Can't instantiate abstract class Shape ...
 ```
 
-Follow `nxt`. Do not just go over `values` from left to right. In `length()`, do not use `len(self.values)`: it also counts items that are not in the chain. Walk the chain and count instead.
+Use `3.14` for pi. Guide: [Abstract base classes](https://noswolf.github.io/DSA_SIIE/guide-web/index.html#py-abc).
 
 <details><summary>Hint 1 — the idea</summary>
 
-Keep a variable `i` for "where am I now". Start with `i = self.head`. While `i` is not `None`: use `self.values[i]`, then move with `i = self.nxt[i]`.
+In `describe`, `self` is a `Circle` or a `Square`. So `self.name` and `self.area()` give that shape's own name and area, even though `describe` is written in `Shape`.
 
 </details>
 
 <details><summary>Hint 2 — the steps</summary>
 
-`__init__`: keep the three values as `self.values`, `self.nxt`, `self.head`. `to_list`: the walk from Hint 1, appending each item. `length`: the same walk, counting. `insert_after(i, value)`: `new = len(self.values)` · `self.values.append(value)` · `self.nxt.append(self.nxt[i])` · `self.nxt[i] = new` · `return new`.
+Put `@abstractmethod` on the line above `def area(self):` in `Shape`. In `describe`, return `self.name + " with area " + str(round(self.area(), 2))`.
 
 </details>
 
 <details><summary>Hint 3 — pseudo-code</summary>
 
 ```
-to_list():
-    out = empty list
-    i = head
-    while i is not None:
-        add values[i] to out
-        i = nxt[i]
-    return out
-insert_after(i, value):
-    new = len(values)
-    add value to the end of values
-    add nxt[i] to the end of nxt      (the new item points where item i pointed)
-    nxt[i] = new                      (item i now points to the new item)
-    return new
+Shape(ABC):
+    @abstractmethod
+    area(self): (nothing here: every child writes its own)
+    describe(self): return name + " with area " + str(round(area(), 2))
+Circle(Shape): area(self): return 3.14 * radius * radius
+Square(Shape): area(self): return side * side
 ```
 
-Check the order in `insert_after`: copy `nxt[i]` **before** you change it.
+</details>
+
+---
+
+## Problem 8 — Student Grades
+
+<!-- stars: 2 -->
+
+A student has a midterm score and a final score. The pass mark is the same for every student, so it is a **class attribute**: `PASS_MARK = 50`.
+
+```python
+class Student:
+    PASS_MARK = 50
+    def __init__(self, name, midterm, final):
+```
+
+| Method | Returns |
+|---|---|
+| `total()` | midterm + final |
+| `grade()` | `"A"` if the total is 80 or more, `"B"` 70 or more, `"C"` 60 or more, `"D"` 50 or more, else `"F"` |
+| `passed()` | `True` if the total is at least `Student.PASS_MARK` |
+| `__str__()` | `"name: total (grade)"`, for example `"Ann: 85 (A)"` |
+
+```python
+s = Student("Ann", 40, 45)
+s.total()       # 85
+s.grade()       # "A"
+s.passed()      # True
+str(s)          # "Ann: 85 (A)"
+```
+
+Guide: [Class attributes](https://noswolf.github.io/DSA_SIIE/guide-web/index.html#py-classattr).
+
+<details><summary>Hint 1 — the idea</summary>
+
+`grade`, `passed` and `__str__` all need the total. Do not add the two scores again in each method: call `self.total()`.
+
+</details>
+
+<details><summary>Hint 2 — the steps</summary>
+
+In `grade`, check from the top grade down: `if t >= 80` … `elif t >= 70` … The first one that is true wins. In `passed`, compare with `Student.PASS_MARK`.
+
+</details>
+
+<details><summary>Hint 3 — pseudo-code</summary>
+
+```
+total(self): return midterm + final
+grade(self):
+    t = total()
+    if t >= 80: return "A"
+    elif t >= 70: return "B"
+    elif t >= 60: return "C"
+    elif t >= 50: return "D"
+    return "F"
+passed(self): return total() >= Student.PASS_MARK
+__str__(self): return name + ": " + str(total()) + " (" + grade() + ")"
+```
+
+</details>
+
+---
+
+## Problem 9 — Wallet and Employee
+
+<!-- stars: 3 -->
+
+An employee **has** a wallet: the `Wallet` object is stored inside the `Employee`. Write both classes in the same file.
+
+```python
+class Wallet:
+    def __init__(self, balance):
+```
+
+```python
+class Employee:
+    def __init__(self, name, wallet):
+```
+
+A new employee has `self.energy = 50`.
+
+| Class | Method | What it does | Returns |
+|---|---|---|---|
+| `Wallet` | `pay(amount)` | takes `amount` away if there is enough money (if not, changes nothing) | `True` if paid, else `False` |
+| `Employee` | `buy(price, energy)` | pays `price` from **its wallet**. If that worked, adds `energy` (never more than 100) | `True` if bought, else `False` |
+| `Employee` | `work(hours)` | loses 10 energy for each hour (never below 0) | the energy left |
+
+```python
+w = Wallet(100)
+e = Employee("Ann", w)
+e.buy(40, 20)      # True
+e.energy           # 70
+w.balance          # 60   (the same wallet: Ann paid from it)
+e.buy(90, 10)      # False (only 60 left)
+e.work(3)          # 40
+```
+
+Guide: [Objects that hold other objects](https://noswolf.github.io/DSA_SIIE/guide-web/index.html#py-objlists).
+
+<details><summary>Hint 1 — the idea</summary>
+
+The employee does not look at the money itself. It asks its wallet: `self.wallet.pay(price)`. The wallet says yes (`True`) or no (`False`).
+
+</details>
+
+<details><summary>Hint 2 — the steps</summary>
+
+In `buy`: `if not self.wallet.pay(price): return False`. Then `self.energy = min(100, self.energy + energy)` and return `True`. In `work`, use `max(0, ...)` so the energy never goes below 0.
+
+</details>
+
+<details><summary>Hint 3 — pseudo-code</summary>
+
+```
+Wallet.pay(self, amount):
+    if amount > balance: return False
+    balance = balance - amount
+    return True
+
+Employee.buy(self, price, energy):
+    if wallet.pay(price) is False: return False
+    self.energy = min(100, self.energy + energy)
+    return True
+Employee.work(self, hours):
+    self.energy = max(0, self.energy - 10 * hours)
+    return self.energy
+```
+
+</details>
+
+---
+
+## Problem 10 — Vehicles
+
+<!-- stars: 2.5 -->
+
+Every vehicle has fuel. A car and a plane move in their own way, so each one writes its **own** `move()` (it replaces the one from `Vehicle`).
+
+```python
+class Vehicle:
+    def __init__(self, fuel):
+```
+
+```python
+class Car(Vehicle):
+```
+
+```python
+class Plane(Vehicle):
+```
+
+| Class | `move()` uses | `move()` returns |
+|---|---|---|
+| `Vehicle` | 10 fuel | `"Moved"` |
+| `Car` | 50 fuel | `"Drove"` |
+| `Plane` | 200 fuel | `"Flew"` |
+
+If there is not enough fuel, `move()` changes nothing and returns `"Please add fuel."`.
+`refuel(amount)` is written once, in `Vehicle`: it adds `amount` to the fuel and returns the fuel now.
+
+```python
+c = Car(120)
+c.move()        # "Drove"   (fuel 70)
+c.move()        # "Drove"   (fuel 20)
+c.move()        # "Please add fuel."
+c.refuel(30)    # 50
+```
+
+`Car` and `Plane` do not need their own `__init__`: they use the one from `Vehicle`. Guide: [Inheritance](https://noswolf.github.io/DSA_SIIE/guide-web/index.html#py-inherit).
+
+<details><summary>Hint 1 — the idea</summary>
+
+When you call `c.move()`, Python looks for `move` in `Car` first. It finds it there, so the `Vehicle` one is not used. `c.refuel(30)` is not in `Car`, so Python uses the one in `Vehicle`.
+
+</details>
+
+<details><summary>Hint 2 — the steps</summary>
+
+Each `move` has the same shape: `if self.fuel < need: return "Please add fuel."`, then take the fuel away and return the word.
+
+</details>
+
+<details><summary>Hint 3 — pseudo-code</summary>
+
+```
+Vehicle.refuel(self, amount): fuel = fuel + amount; return fuel
+Vehicle.move(self):
+    if fuel < 10: return "Please add fuel."
+    fuel = fuel - 10
+    return "Moved"
+Car.move(self):   the same with 50 and "Drove"
+Plane.move(self): the same with 200 and "Flew"
+```
+
+</details>
+
+---
+
+## Problem 11 — Wizard Duel
+
+<!-- stars: 3.5 -->
+
+A wizard has hp (health) and mana (magic power). A wizard casts a spell on a target wizard. Every spell is a class with a `cost` (mana) and its own `use()`. `Spell` is abstract: there is no plain `Spell()`.
+
+```python
+class Wizard:
+    def __init__(self, name, hp, mana):
+```
+
+```python
+from abc import ABC, abstractmethod
+
+class Spell(ABC):
+    cost = 0
+```
+
+| Class | `cost` | `use(caster, target)` does |
+|---|---|---|
+| `Fireball(Spell)` | 20 | takes 30 hp from the **target** (hp never goes below 0) |
+| `Heal(Spell)` | 15 | gives the **caster** 25 hp |
+
+| `Wizard` method | What it does | Returns |
+|---|---|---|
+| `cast(spell, target)` | not enough mana for `spell.cost`: nothing happens. Else: pays the mana, then calls `spell.use(self, target)` | `True` if cast, else `False` |
+| `is_alive()` | — | `True` if hp is more than 0 |
+
+```python
+ann = Wizard("Ann", 100, 50)
+bo = Wizard("Bo", 40, 50)
+ann.cast(Fireball(), bo)   # True    ann.mana 30, bo.hp 10
+ann.cast(Fireball(), bo)   # True    ann.mana 10, bo.hp 0
+bo.is_alive()              # False
+ann.cast(Heal(), bo)       # False   (10 mana is not enough)
+```
+
+`cast` does not check which spell it has: it just calls `spell.use(...)`, and each spell does its own thing. Guide: [Abstract base classes](https://noswolf.github.io/DSA_SIIE/guide-web/index.html#py-abc).
+
+<details><summary>Hint 1 — the idea</summary>
+
+`cost` is a class attribute of each spell, so `spell.cost` is 20 for a `Fireball()` and 15 for a `Heal()`. `use` gets both wizards, so a spell can change the target or the caster.
+
+</details>
+
+<details><summary>Hint 2 — the steps</summary>
+
+`Spell` gets `@abstractmethod` on `use`. In `Fireball.use`: `target.hp = max(0, target.hp - 30)`. In `Heal.use`: `caster.hp = caster.hp + 25`. In `Wizard.cast`: check the mana, take it away, call `spell.use(self, target)`, return `True`.
+
+</details>
+
+<details><summary>Hint 3 — pseudo-code</summary>
+
+```
+Wizard.cast(self, spell, target):
+    if mana < spell.cost: return False
+    mana = mana - spell.cost
+    spell.use(self, target)
+    return True
+Wizard.is_alive(self): return hp > 0
+
+Spell(ABC): cost = 0, @abstractmethod use(self, caster, target)
+Fireball(Spell): cost = 20, use: target.hp = max(0, target.hp - 30)
+Heal(Spell):     cost = 15, use: caster.hp = caster.hp + 25
+```
 
 </details>

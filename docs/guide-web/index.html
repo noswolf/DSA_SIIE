@@ -108,14 +108,6 @@ table.t th{font-size:13px;color:var(--muted);font-weight:600}
 .gr-val{font-family:var(--mono);font-size:13.5px;text-align:right;color:var(--ink)}
 .gr-note{margin:10px 0 0;font-size:14px}
 /* ---------- object explorer ---------- */
-.ob-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 10px;padding:6px;border-radius:10px}
-.ob-row.hl{background:var(--warn-soft)}
-.ob-names{min-width:70px;font-size:15px}
-.ob-arrow{color:var(--muted)}
-.ob-obj{border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:8px 12px;min-width:150px}
-.ob-cls{font-size:12px;font-weight:700;letter-spacing:.04em;color:var(--muted);margin-bottom:4px}
-.ob-obj table{border-collapse:collapse;font-family:var(--mono);font-size:14px}
-.ob-obj td{padding:2px 10px 2px 0}
 /* ---------- step-by-step pictures (block "viz") ---------- */
 .vz{--s1:#64748b;--s2:#0e7490;--s3:#4338ca;--s4:#be185d}
 @media (prefers-color-scheme: dark){.vz{--s1:#94a3b8;--s2:#22d3ee;--s3:#a5b4fc;--s4:#f472b6}}
@@ -174,31 +166,70 @@ table.t th{font-size:13px;color:var(--muted);font-weight:600}
 @keyframes vmIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion: reduce){.vm-name.new,.vm-obj.new{animation:none}}
 .vz-nav .btn{white-space:nowrap}
-/* data-structure pictures (Module 4): slots in a lane, a history table */
-.ds{display:flex;flex-direction:column;gap:10px}
-.ds-lane{display:flex;gap:6px;flex-wrap:wrap;align-items:flex-end}
-.ds-col{display:flex;flex-direction:column-reverse;gap:6px;align-items:flex-start;min-height:60px;border-left:3px solid var(--line);border-right:3px solid var(--line);border-bottom:3px solid var(--line);border-radius:0 0 10px 10px;padding:6px 8px;width:max-content}
-.ds-slot{display:flex;flex-direction:column;align-items:center;gap:2px}
-.ds-cell{min-width:46px;height:40px;padding:0 10px;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:16px;font-weight:600;border:2px solid var(--line);border-radius:8px;background:var(--panel)}
-.ds-cell.empty{color:var(--muted);font-weight:400;border-style:dashed}
-.ds-cell.new{border-color:var(--d-line);background:var(--d-bg);color:var(--d-ink);animation:vmIn .35s ease-out}
-.ds-cell.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
-.ds-cell.gone{border-style:dashed;color:var(--muted);text-decoration:line-through;opacity:.8}
-.ds-i{font-family:var(--mono);font-size:12px;color:var(--muted)}
-.ds-tag{font-size:12px;font-weight:700;color:var(--accent);min-height:16px;white-space:nowrap}
-.ds-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.ds-row .ds-lbl{font-family:var(--mono);font-size:13px;color:var(--muted);min-width:76px}
-.ds-row.on .ds-lbl{color:var(--accent);font-weight:700}
-.ds-pair{font-family:var(--mono);font-size:14px;border:2px solid var(--line);border-radius:8px;padding:3px 9px;background:var(--panel)}
-.ds-pair.new{border-color:var(--d-line);background:var(--d-bg);color:var(--d-ink)}
-.ds-pair.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
-.ds-walk{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-family:var(--mono)}
-.ds-ret{font-family:var(--mono);font-size:14px;background:var(--code);border:1px solid var(--line);border-radius:8px;padding:6px 12px;margin:0}
-.ds-hist td,.ds-hist th{font-size:13px;padding:3px 10px 3px 0}
-.ds-hist td:nth-child(2),.ds-hist td:nth-child(3){font-family:var(--mono)}
-.ds-hist tr.on td{font-weight:700}
-@media (prefers-reduced-motion: reduce){.ds-cell.new{animation:none}}
 @media (max-width:520px){.vm{gap:34px}.vz-nav{flex-wrap:wrap}.vz-dots{order:-1;width:100%;margin:0 0 4px}.vz-nav [data-next]{margin-left:auto}.vz-nt{display:none}}
+/* ---------- step view (code box option steps) ---------- */
+.st-host{border-top:1px solid var(--line);background:var(--panel);padding:14px}
+.st-wait{margin:0;font-size:14px}
+.stepping .code .hlwrap,.stepping .code textarea,.stepping .code .out,.stepping [data-run],.stepping [data-reset],.host:not(.stepping) [data-edit]{display:none}
+.st .wb-ctrl{border:0;padding:0}
+.st .speed input{width:120px}
+.st-count{margin-left:auto;font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+.st-say{margin:12px 0;padding:10px 14px;border-left:4px solid var(--hl-line);background:var(--bg);border-radius:0 10px 10px 0;min-height:100px}
+.st-t{font-size:17px}.st-t.bad,.st-err{color:var(--bad)}
+.st-say p{margin:2px 0 0;font-size:15px;line-height:1.6}
+.st-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:16px;align-items:start}
+.st-h{margin:0 0 6px;font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.st-code{position:relative;margin:0 0 12px;padding:8px 0;font-size:13px;line-height:1.65;max-height:520px;overflow:auto}
+.st-code .ln{display:grid;grid-template-columns:30px minmax(0,1fr);padding:0 8px 0 0;border-left:4px solid transparent;white-space:pre-wrap;overflow-wrap:anywhere}
+.st-code .ln i{font-style:normal;color:var(--muted);text-align:right;padding-right:9px;user-select:none}
+.st-code .ln.on{background:var(--hl);border-left-color:var(--hl-line)}
+.st-code .ln.on i{font-size:0}
+.st-code .ln.on i::before{content:"➜";font-size:13px;color:var(--ink)}
+.st-code .ln.bad{background:var(--bad-soft);border-left-color:var(--bad)}
+.st-out{margin:0;font-size:13px;min-height:42px;white-space:pre-wrap}
+.st-key svg{width:14px;height:14px;vertical-align:-2px}
+.st-none{margin:0;font-size:13px;color:var(--muted)}
+.st-blank{padding:20px 0}
+.st-heads{display:grid;grid-template-columns:172px minmax(0,1fr)}.st-heads p+p{padding-left:16px}
+.st-line{display:grid;grid-template-columns:172px minmax(0,1fr);gap:0;margin:0 0 18px}
+.st-roof{display:block;width:100%;height:26px;fill:var(--c)}
+.st-body{border:3px solid var(--c);border-top:0;background:var(--soft);padding:6px 10px 10px}
+.st-name{margin:0;font-weight:700;font-size:15px;text-align:center}
+.st-sub{margin:0;font-size:12.5px;color:var(--muted);text-align:center}
+.st-orders{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;min-height:27px;margin:4px 0}
+.st-orders span{background:var(--hl);border:1.5px solid var(--hl-line);border-radius:6px;padding:0 6px;font-family:var(--mono);font-size:13px}
+.st-mold{border:2px dashed var(--c);border-radius:8px;background:var(--panel);padding:4px 8px 8px}
+.st-mold.work{border:2px solid var(--hl-line);box-shadow:0 0 0 3px var(--hl)}
+.st-mold>p:first-child,.st-card>p:first-child{margin:0 0 4px;font-size:12.5px;color:var(--muted);text-align:center}
+.st-rows{display:flex;flex-direction:column;gap:4px;font-family:var(--mono);font-size:14px}
+.st-rows div{display:grid;grid-template-columns:auto minmax(34px,1fr);gap:8px;align-items:center}
+.st-rows span{color:var(--muted)}
+.st-rows>div>b{border:2px solid var(--line);border-radius:6px;padding:1px 6px;text-align:center;background:var(--panel);overflow-wrap:anywhere;font-size:16px;line-height:1.5}
+.st-rows>.hole>b{border-style:dashed;border-color:var(--muted);color:var(--muted);font-weight:400;font-style:italic}
+.st-rows>.in>b{border-color:var(--c)}
+.st-rows>.ch>b{background:var(--hl);border-color:var(--hl-line)}
+.st-can{margin:8px 0 0;font-size:13px;color:var(--muted)}
+.st-can code.run,.st-strip code.ch{background:var(--hl);border-color:var(--hl-line)}
+.st-belt{display:flex;flex-wrap:wrap;align-items:flex-end;align-content:flex-end;gap:10px 12px;padding:26px 8px 12px 16px;border-bottom:8px solid var(--line);min-width:0}
+.st-box{min-width:92px;max-width:100%}
+.st-tags{margin:0 0 -2px;display:flex;flex-wrap:wrap;gap:4px;justify-content:center;min-height:26px;align-items:flex-end}
+.st-tags span{background:var(--c);color:var(--panel);font-family:var(--mono);font-weight:700;font-size:14px;border-radius:6px 6px 0 0;padding:0 9px}
+.st-tags span.run{background:var(--hl);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--hl-line)}
+.st-card{border:3px solid var(--c);border-radius:8px;background:color-mix(in srgb,var(--c) 14%,var(--panel));padding:4px 10px 10px}
+.st-box.hl .st-card{box-shadow:0 0 0 4px var(--hl-line)}
+.st-ref{border:1.5px solid var(--c);border-radius:5px;padding:0 4px;font-family:var(--mono);font-size:12.5px;white-space:nowrap}
+.st-strip{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:13.5px;color:var(--muted);margin:0 0 8px;padding:6px 10px;border:1px solid var(--line);border-radius:8px}
+.st-strip.run{border:2px solid var(--hl-line)}
+.st-line.new{animation:stPop .4s ease-out}
+.st-box.new{animation:stOut .7s cubic-bezier(.2,.8,.3,1)}
+.st-orders .new{animation:stIn .5s ease-out}
+@keyframes stPop{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
+@keyframes stOut{from{opacity:0;transform:translateX(-120px) scale(.6)}to{opacity:1;transform:none}}
+@keyframes stIn{from{opacity:0;transform:translateY(-22px)}to{opacity:1;transform:none}}
+@media (max-width:900px){.st-grid{grid-template-columns:1fr}.st-scene{order:-1}.st-code{max-height:300px}}
+@media (max-width:520px){.st-line,.st-heads{grid-template-columns:150px minmax(0,1fr)}.st-belt{padding-left:8px;justify-content:center}.st-say{min-height:120px}}
+/* ---------- OOP Sandbox page ---------- */
+.sbx textarea{min-height:300px}
 /* ---------- multiple choice ---------- */
 .qcode{margin:0 0 12px}
 .qopts{display:flex;flex-wrap:wrap;gap:8px}
@@ -300,9 +331,9 @@ table.t th{font-size:13px;color:var(--muted);font-weight:600}
 </div>
 
 <script>window.SITE_ROOT = "../";</script>
-<script src="../site-config.js?v=20261221a"></script>
-<script src="../lab-data.js?v=20261221a"></script>
-<script src="../site.js?v=20261221a"></script>
+<script src="../site-config.js?v=20261222d"></script>
+<script src="../lab-data.js?v=20261222d"></script>
+<script src="../site.js?v=20261222d"></script>
 <script>
 "use strict";
 const SITE_OK = Site.requireSid();
@@ -318,7 +349,6 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&l
      run      {title, note, code}                          an example to edit and run
      try      {key, q, code, checks: [[call, expected]], hint}
      growth   {}                                           Big-O bars with a slider for N
-     objects  {}                                           names -> Point objects (Module 4)
      quiz     {key, q, code, options: [..], answer: index, why, wrong?}   multiple choice (Big-O has code; wrong = optional hint for a wrong answer)
               The student finishes the code. Check runs it, then each call, and compares with expected.
    ===================================================================== */
@@ -475,7 +505,6 @@ for i, x in enumerate(squares):
     return best
 `, checks: [['max_index([3, 9, 4])', '1'], ['max_index([5])', '0'], ['max_index([1, 2, 3])', '2'], ['max_index([7, 7, 1])', '0'], ['max_index([-5, -1, -9])', '1']],
         hint: "<code>for i in range(1, len(nums)):</code> and <code>if nums[i] &gt; nums[best]: best = i</code>." },
-      { type: "text", html: `<p class="muted"><b>Coming later:</b> <code>append</code> and <code>pop()</code> on one end of a list is a <b>stack</b>. <code>append</code> at the end and <code>pop(0)</code> at the front is a <b>queue</b>. A queue in a fixed list that wraps around with <code>(i + 1) % size</code> is a <b>circular queue</b>.</p>` },
     ],
   },
   {
@@ -528,7 +557,7 @@ for x, y in points:
           <tr><td><code>for k in age:</code></td><td>go over the keys</td></tr>
           <tr><td><code>for k, v in age.items():</code></td><td>go over keys and values together</td></tr>
         </tbody></table></div>
-        <details class="more"><summary>Why is a dictionary fast?</summary><p>Python turns the key into a number (its <b>hash</b>) and uses it to pick a box, a bit like <code>key % size</code> from the Flowchart lessons. That is a <b>hash table</b>, and you will build one yourself later. This is also why a key must be immutable: a string, a number or a tuple, never a list.</p></details>` },
+        <details class="more"><summary>Why is a dictionary fast?</summary><p>Python jumps straight to the key: it does not look at the pairs one by one, so <code>d[key]</code> takes about one step however big the dictionary is. A key must be immutable: a string, a number or a tuple, never a list.</p></details>` },
       { type: "explore", kind: "dict" },
       { type: "run", title: "Count with a dictionary", note: "The most common use: count how many times each thing appears.", code:
 `counts = {}
@@ -976,50 +1005,49 @@ def time_sum(n):
     goals: ["See names point to objects", "Make some objects", "Write a class"],
     blocks: [
       { type: "text", html: `
-        <pre><code>class Point:
-    def __init__(self, x, y):   # runs when you make a new Point
-        self.x = x              # attributes: data stored on the object
-        self.y = y
+        <pre><code>class Car:
+    def __init__(self, color, speed):   # runs when you make a new Car
+        self.color = color              # attributes: data stored on the object
+        self.speed = speed
 
-a = Point(1, 2)                 # make an object: Python calls __init__(a, 1, 2)
-b = Point(5, 5)                 # another object, with its own x and y
-print(a.x, b.x)                 # 1 5</code></pre>
+a = Car("red", 40)              # make an object: Python calls __init__(a, "red", 40)
+b = Car("blue", 60)             # another object, with its own color and speed
+print(a.color, b.color)         # red blue</code></pre>
         <ul><li><b>class</b>: the plan. Its name starts with a capital letter.</li>
         <li><b>object</b>: one value made from the plan (<code>a</code> and <code>b</code>).</li>
         <li><b><code>__init__</code></b>: sets up a new object. Two underscores on each side.</li>
-        <li><b><code>self</code></b>: the object that is being set up or used. <code>self.x = x</code> stores x <b>on this object</b>.</li></ul>` },
+        <li><b><code>self</code></b>: the object that is being set up or used. <code>self.color = color</code> stores the color <b>on this object</b>.</li></ul>` },
       { type: "viz", kind: "names", title: "What happens in memory?" },
-      { type: "objects" },
-      { type: "run", title: "Make some objects", note: "Change the numbers, make a third point, print its attributes.", code:
-`class Point:
-    def __init__(self, x, y):
-        self.x = x
-        self.y = y
+      { type: "run", steps: true, title: "Make some objects", note: "Press Run, then press Step again and again. The factory has a mold inside. Watch <code>&quot;red&quot;</code> and <code>40</code> take the places of <code>color</code> and <code>speed</code>, and the car come out. After that, press Edit code, make a third car, and run it again.", code:
+`class Car:
+    def __init__(self, color, speed):
+        self.color = color
+        self.speed = speed
 
-a = Point(1, 2)
-b = Point(5, 5)
-print("a is at", a.x, a.y)
-print("b is at", b.x, b.y)
+a = Car("red", 40)
+b = Car("blue", 60)
+print("a is", a.color, "with speed", a.speed)
+print("b is", b.color, "with speed", b.speed)
 
-b.x = 0              # change one attribute of one object
-print("b is now at", b.x, b.y, "and a did not change:", a.x, a.y)` },
+b.speed = 0          # change one attribute of one object
+print("b stopped:", b.speed, "and a did not change:", a.speed)` },
       { type: "text", html: `
         <h2>Each object has its own namespace</h2>
         <p>A <b>namespace</b> is a table of names and their values. Every object has its own. <code>vars(a)</code> shows the namespace of <code>a</code> as a dictionary.</p>
         <p>You can even add a new attribute to <b>one</b> object, outside the class. The other objects do not get it.</p>` },
-      { type: "run", title: "One object, one namespace", note: "The last line gives an error on purpose. Read it: <code>b</code> has no attribute <code>color</code>.", code:
-`class Point:
-    def __init__(self, x, y):
-        self.x = x
-        self.y = y
+      { type: "run", steps: true, title: "One object, one namespace", note: "The last line gives an error on purpose. Read it: <code>b</code> has no attribute <code>owner</code>.", code:
+`class Car:
+    def __init__(self, color, speed):
+        self.color = color
+        self.speed = speed
 
-a = Point(1, 2)
-b = Point(5, 5)
-a.color = "red"        # a new attribute, on a only
+a = Car("red", 40)
+b = Car("blue", 60)
+a.owner = "Ann"        # a new attribute, on a only
 
-print(vars(a))         # {'x': 1, 'y': 2, 'color': 'red'}
-print(vars(b))         # {'x': 5, 'y': 5}
-print(b.color)         # AttributeError` },
+print(vars(a))         # {'color': 'red', 'speed': 40, 'owner': 'Ann'}
+print(vars(b))         # {'color': 'blue', 'speed': 60}
+print(b.owner)         # AttributeError` },
       { type: "try", key: "t1", q: "Write the class <code>Student</code>. <code>Student(\"Ann\", 3)</code> stores the name in <code>self.name</code> and the year in <code>self.year</code>.", code:
 `class Student:
     def __init__(self, name, year):
@@ -1048,7 +1076,7 @@ print(a.legs, b.legs, Dog.legs)     # 4 4 4: one value, shared</code></pre>
         <p><b>How Python finds <code>a.legs</code>:</b> first it looks in the namespace of the object <code>a</code>. If <code>legs</code> is not there, it looks in the class <code>Dog</code>.</p>
         <div class="watch"><code>a.legs = 3</code> does <b>not</b> change the class. It makes a new object attribute on <code>a</code> only, and that one hides the class value for <code>a</code>. To change it for every dog, write <code>Dog.legs = 3</code>.</div>` },
       { type: "viz", kind: "classattr", title: "Where does Python find a.legs?" },
-      { type: "run", title: "Change the class, change an object", note: "Read the three print lines. Which dogs see each change?", code:
+      { type: "run", steps: true, title: "Change the class, change an object", note: "Read the three print lines. Which dogs see each change?", code:
 `class Dog:
     legs = 4
 
@@ -1109,7 +1137,7 @@ a.move(1, 1)                      # a is now at (4, 5)</code></pre>
         <p><b>What is <code>self</code>?</b> A method lives in the class, and every object shares it. When you write <code>a.move(1, 1)</code>, Python runs <code>Point.move(a, 1, 1)</code>: the object before the dot becomes <code>self</code>. That is how one method knows which object to work on.</p>
         <p><code>__str__</code> is a special method: it gives the text that <code>print(a)</code> shows. The next page is about it.</p>` },
       { type: "viz", kind: "methods", title: "What is self while a method runs?" },
-      { type: "run", title: "Methods that read and methods that change", note: "Add a method <code>flip(self)</code> that swaps x and y, then call it.", code:
+      { type: "run", steps: true, title: "Methods that read and methods that change", note: "Add a method <code>flip(self)</code> that swaps x and y, then call it.", code:
 `class Point:
     def __init__(self, x, y):
         self.x = x
@@ -1162,7 +1190,7 @@ print("after Point.move(a, 1, 1):", a)` },
           <tr><td><code>__repr__</code></td><td>programmers: exact, often looks like the code that makes the object</td><td><code>repr(a)</code>, a list of objects, the Python shell</td></tr>
         </tbody></table></div>
         <p>Both must <b>return</b> a string. If a class has only <code>__repr__</code>, <code>print</code> uses it too.</p>` },
-      { type: "run", title: "Three ways an object can look", note: "Remove <code>__str__</code> from the class and run again. What does the first print show now?", code:
+      { type: "run", steps: true, title: "Three ways an object can look", note: "Remove <code>__str__</code> from the class and run again. What does the first print show now?", code:
 `class Point:
     def __init__(self, x, y):
         self.x = x
@@ -1201,7 +1229,7 @@ print(Plain())         # no text methods: a memory address` },
   },
   {
     id: "py-objlists", title: "Objects that hold a list",
-    lede: "An object can keep a list inside it. A stack, a queue and a hash table are built this way.",
+    lede: "An object can keep a list inside it: a cart keeps its items, a playlist keeps its songs.",
     goals: ["See two names for one object", "Run two carts", "Finish Playlist"],
     blocks: [
       { type: "text", html: `
@@ -1215,10 +1243,9 @@ print(Plain())         # no text methods: a memory address` },
     def count(self):
         return len(self.items)</code></pre>
         <p>The user of <code>Cart</code> only calls <code>add</code> and <code>count</code>. How the items are kept is hidden inside. Later you can change the inside (for example to a dictionary) without changing the code that uses the cart.</p>
-        <p><b>Two names, one object.</b> <code>c2 = c1</code> does not copy the object: both names point to the <b>same</b> object, so a change through one name shows through the other. Try it in the explorer below with <code>c = a</code>.</p>` },
+        <p><b>Two names, one object.</b> <code>c2 = c1</code> does not copy the object: both names point to the <b>same</b> object, so a change through one name shows through the other. You see it below, in the box with two carts.</p>` },
       { type: "viz", kind: "objlist", title: "A cart and its list in memory" },
-      { type: "objects" },
-      { type: "run", title: "Two carts, and two names for one cart", note: "Read the output line by line. Why does <code>c1</code> change?", code:
+      { type: "run", steps: true, title: "Two carts, and two names for one cart", note: "Read the output line by line. Why does <code>c1</code> change?", code:
 `class Cart:
     def __init__(self):
         self.items = []
@@ -1255,7 +1282,7 @@ print(c1.count(), c1.items)` },
       { type: "text", html: `
         <h2>Example: students and a course</h2>
         <p>An object can keep a list of <b>other objects</b>. Here each <code>Student</code> keeps its own data and has methods that change it. A <code>Course</code> keeps a list of students.</p>` },
-      { type: "run", title: "Student and Course", note: "Add a third student, and call <code>add_age</code> on one student. Which lines change?", code:
+      { type: "run", steps: true, title: "Student and Course", note: "Add a third student, and call <code>add_age</code> on one student. Which lines change?", code:
 `class Student:
     def __init__(self, student_id, name, age):
         self.student_id = student_id
@@ -1328,7 +1355,7 @@ class Circle(Shape):
 c = Circle(5)
 print(c.name, c.radius)              # circle 5</code></pre>
         <div class="watch">If the child has its own <code>__init__</code> and forgets <code>super().__init__(…)</code>, the parent's <code>__init__</code> never runs. Then <code>c.name</code> gives an AttributeError.</div>` },
-      { type: "run", title: "Animals", note: "Add a class <code>Cat(Animal)</code> whose <code>speak</code> returns \"Meow\".", code:
+      { type: "run", steps: true, title: "Animals", note: "Add a class <code>Cat(Animal)</code> whose <code>speak</code> returns \"Meow\".", code:
 `class Animal:
     def __init__(self, name):
         self.name = name
@@ -1398,7 +1425,7 @@ class Shape(ABC):
 
 Shape()      # TypeError: Can't instantiate abstract class Shape ...</code></pre>
         <div class="watch">The <code>@</code> line goes right above the method. Spell it exactly: <code>@abstractmethod</code>.</div>` },
-      { type: "run", title: "Shapes with ABC", note: "Remove the <code>area</code> method of <code>Circle</code> and run again. Which line gives the error now?", code:
+      { type: "run", steps: true, title: "Shapes with ABC", note: "Remove the <code>area</code> method of <code>Circle</code> and run again. Which line gives the error now?", code:
 `from abc import ABC, abstractmethod
 
 class Shape(ABC):
@@ -1456,152 +1483,6 @@ class Square(Shape):
         hint: "Look at <code>Rect</code> in the example above. Square is the same, with one number instead of two." },
     ],
   },
-  /* ----- data structures for Lab 04 problems 4–7: how they behave, not how to write them ----- */
-  {
-    id: "py-stack", title: "Stack",
-    lede: "A stack is a pile: you add on top and take from the top. The last item in is the first item out.",
-    goals: ["Watch a stack step by step", "Use a list as a stack", "Solve 1 exercise"],
-    blocks: [
-      { type: "text", html: `
-        <p>Think of a pile of plates. You put a plate on <b>top</b>, and you take a plate from the <b>top</b>. The plate you put last is the one you take first. This rule is called <b>LIFO</b>: Last In, First Out.</p>
-        <p>Where you meet stacks: the <b>Undo</b> button (the last change is undone first), the <b>Back</b> button of a web browser, and Python itself when one function calls another.</p>
-        <div class="tw"><table class="t"><thead><tr><th>Method (Lab 04 problem 4)</th><th>What it does</th></tr></thead><tbody>
-          <tr><td><code>push(item)</code></td><td>puts an item on top</td></tr>
-          <tr><td><code>pop()</code></td><td>takes the top item off and gives it back</td></tr>
-          <tr><td><code>peek()</code></td><td>gives back the top item, but leaves it there</td></tr>
-          <tr><td><code>is_empty()</code>, <code>size()</code></td><td>is it empty? how many items?</td></tr>
-        </tbody></table></div>` },
-      { type: "viz", kind: "stack", title: "Watch a stack" },
-      { type: "run", title: "The Back button of a browser", note: "A plain list works like a stack: <code>append</code> puts on top (the end), <code>pop()</code> takes from the top. Visit one more page, then press Back two times.", code:
-`history = []                 # the end of the list is the top
-
-history.append("home")
-history.append("news")
-history.append("sport")
-print("pages:", history)
-
-page = history.pop()         # Back: leave the page you are on
-print("left", page, "-> now on", history[-1])
-
-page = history.pop()
-print("left", page, "-> now on", history[-1])` },
-      { type: "try", key: "t1", q: `<p><code>reverse_word(word)</code> returns the word backwards. Use a list as a stack:</p>
-        <ol><li>push every letter of <code>word</code> onto the stack, from the first to the last,</li>
-        <li>then pop letters off one by one until the stack is empty, and join them.</li></ol>
-        <p>Example: <code>reverse_word("cat")</code> is <code>"tac"</code>. Do not use slicing (<code>[::-1]</code>).</p>`, code:
-`def reverse_word(word):
-    stack = []
-    # 1. push every letter
-
-    # 2. pop until empty
-    out = ""
-
-    return out
-`, checks: [['reverse_word("cat")', '"tac"'], ['reverse_word("a")', '"a"'], ['reverse_word("")', '""'], ['reverse_word("stack")', '"kcats"']],
-        hint: "The letter you push last is popped first, so the letters come out in the opposite order. Keep popping while the list is not empty, and add each letter to the end of <code>out</code>." },
-    ],
-  },
-  {
-    id: "py-queue", title: "Circular queue",
-    lede: "A queue is a line: the first item in is the first item out. A circular queue does it in a fixed list.",
-    goals: ["Watch a circular queue wrap around", "Wrap a number with %", "Solve 1 exercise"],
-    blocks: [
-      { type: "text", html: `
-        <p>A <b>queue</b> is a line at a shop. New people join at the <b>back</b>. The person at the <b>front</b> is served first. This rule is called <b>FIFO</b>: First In, First Out.</p>
-        <p>With a list, <code>pop(0)</code> takes the front item, but then every other item moves one place left. For a long line that is slow: O(N). A <b>circular queue</b> never moves the items. It keeps a fixed list of places and two numbers:</p>
-        <ul><li><code>head</code>: the index of the front item.</li>
-        <li><code>count</code>: how many items are in the queue.</li></ul>
-        <p>When the back reaches the end of the list, it <b>wraps around</b> to index 0, like the hands of a clock. Lab 04 problem 5 uses <code>enqueue(item)</code> (join at the back) and <code>dequeue()</code> (leave from the front).</p>` },
-      { type: "viz", kind: "queue", title: "Watch a circular queue" },
-      { type: "text", html: `
-        <h2>Wrap around with %</h2>
-        <p><code>%</code> gives the remainder of a division. For a list of 3 places, <code>i % 3</code> is always 0, 1 or 2, so it is always a real index:</p>
-        <div class="tw"><table class="t"><thead><tr><th>i</th><td>0</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td></tr></thead><tbody>
-          <tr><th>i % 3</th><td>0</td><td>1</td><td>2</td><td><b>0</b></td><td>1</td><td>2</td><td><b>0</b></td></tr></tbody></table></div>` },
-      { type: "run", title: "Walk around a list of 3 places", note: "Change 3 to 5. When does the index go back to 0?", code:
-`places = 3
-i = 0
-for step in range(8):
-    print("step", step, "-> index", i)
-    i = (i + 1) % places      # one place on, and wrap after the last` },
-      { type: "try", key: "t1", q: `<p>People sit around a round table. The seats are numbered 0, 1, …, <code>seats - 1</code>, and after the last seat comes seat 0 again.</p>
-        <p><code>seat_after(seat, steps, seats)</code> returns the seat you reach when you start at <code>seat</code> and move <code>steps</code> seats on.</p>
-        <p>Example: 6 seats, start at seat 4, move 3: seat 5, seat 0, seat 1. So <code>seat_after(4, 3, 6)</code> is <b>1</b>.</p>`, code:
-`def seat_after(seat, steps, seats):
-    return 0
-`, checks: [['seat_after(4, 3, 6)', '1'], ['seat_after(0, 2, 6)', '2'], ['seat_after(5, 1, 6)', '0'], ['seat_after(1, 12, 6)', '1']],
-        hint: "First add: start seat plus steps. That number can be too big. The remainder after dividing by the number of seats brings it back into 0 … seats − 1." },
-    ],
-  },
-  {
-    id: "py-hash", title: "Hash table",
-    lede: "A hash table finds a value by its key in about one step, by looking in one bucket only.",
-    goals: ["Watch keys go into buckets", "See a collision", "Solve 1 exercise"],
-    blocks: [
-      { type: "text", html: `
-        <p>Look for one key in a list of a million pairs, and you may check a million pairs: O(N). A <b>hash table</b> is faster. It splits the pairs into many small lists called <b>buckets</b>, and a key always goes into the same bucket:</p>
-        <p style="text-align:center"><b>bucket = key % number of buckets</b></p>
-        <p>To find a key, you work out its bucket and look in that bucket only. If the buckets are short, that is about one step: O(1). A Python dictionary works this way inside.</p>
-        <ul><li><b>Collision:</b> two keys in one bucket (3 and 8 with 5 buckets). Each bucket is a list, so both fit.</li>
-        <li>Lab 04 problem 6 uses <code>put(key, value)</code>, <code>get(key)</code>, <code>bucket_of(key)</code> and <code>count()</code>.</li></ul>` },
-      { type: "viz", kind: "hash", title: "Watch a hash table with 5 buckets" },
-      { type: "run", title: "Make the buckets the right way", note: "The two ways look the same at first. Read the last two lines: why do they differ?", code:
-`size = 3
-
-good = []
-for i in range(size):
-    good.append([])           # a NEW empty list each time
-
-bad = [[]] * size             # ONE list, 3 names for it
-
-good[0].append([3, "cat"])
-bad[0].append([3, "cat"])
-
-print("good:", good)          # only bucket 0 has the pair
-print("bad: ", bad)           # every bucket shows it: they are one list` },
-      { type: "try", key: "t1", q: `<p><code>bucket_sizes(keys, size)</code> returns a list of <code>size</code> numbers: how many of the keys go into bucket 0, bucket 1, and so on. A key goes into bucket <code>key % size</code>.</p>
-        <p>Example: <code>bucket_sizes([3, 8, 4, 10], 5)</code>. 3 and 8 go to bucket 3, 4 goes to bucket 4, 10 goes to bucket 0. So the answer is <code>[1, 0, 0, 2, 1]</code>.</p>`, code:
-`def bucket_sizes(keys, size):
-    counts = [0] * size
-    return counts
-`, checks: [['bucket_sizes([3, 8, 4, 10], 5)', '[1, 0, 0, 2, 1]'], ['bucket_sizes([], 3)', '[0, 0, 0]'], ['bucket_sizes([1, 2, 3, 4], 2)', '[2, 2]']],
-        hint: "Go through the keys. For each key, work out its bucket, and add 1 to the number at that index of <code>counts</code>." },
-    ],
-  },
-  {
-    id: "py-chain", title: "A chain (linked list)",
-    lede: "In a chain each item says where the next item is. You walk from the first item to the next, and on.",
-    goals: ["Walk a chain step by step", "See an insert change two links", "Solve 1 exercise"],
-    blocks: [
-      { type: "text", html: `
-        <p>A treasure hunt: each clue tells you where the next clue is. You cannot jump to the fifth clue: you must follow the clues from the first one. A <b>chain</b> (the idea of a <b>linked list</b>) works the same way.</p>
-        <p>In Lab 04 problem 7 the chain is kept in three parts:</p>
-        <ul><li><code>values[i]</code>: the item at index i.</li>
-        <li><code>nxt[i]</code>: the index of the item that comes after item i, or <code>None</code> for the last item.</li>
-        <li><code>head</code>: the index of the first item.</li></ul>
-        <p>Why do this? To add an item in the middle, a list must move every item after it. A chain only changes <b>two links</b>.</p>` },
-      { type: "viz", kind: "chain", title: "Walk a chain" },
-      { type: "run", title: "A treasure hunt with a dictionary", note: "The same walk, with place names. Add a new place between \"tree\" and \"well\": which two lines do you change?", code:
-`next_place = {
-    "gate": "tree",
-    "tree": "well",
-    "well": "boat",
-    "boat": None,          # the end of the hunt
-}
-
-place = "gate"             # where you start
-while place is not None:
-    print("go to", place)
-    place = next_place[place]
-print("found the treasure")` },
-      { type: "try", key: "t1", q: `<p><code>last_index(nxt, head)</code> returns the index of the <b>last</b> item of the chain: the one whose <code>nxt</code> is <code>None</code>. If the chain is empty (<code>head</code> is <code>None</code>), return <code>None</code>.</p>
-        <p>Example: <code>nxt = [None, 2, 0]</code>, <code>head = 1</code>. The walk is 1 → 2 → 0, and <code>nxt[0]</code> is None. So the answer is <b>0</b>.</p>`, code:
-`def last_index(nxt, head):
-    return None
-`, checks: [['last_index([None, 2, 0], 1)', '0'], ['last_index([None], 0)', '0'], ['last_index([1, 2, None], 0)', '2'], ['last_index([], None) is None', 'True']],
-        hint: "Walk the chain like the treasure hunt. Stop at the item whose next index is <code>None</code>, and give back where you are. Take care of the empty chain first." },
-    ],
-  },
 ];
 
 /* ---------- collection explorer ---------- */
@@ -1646,7 +1527,7 @@ const EXPLORERS = {
     name: "user", mutable: true, start: () => [["name", "Ann"], ["role", "admin"]],
     show: (v, hl) => `<table class="kv"><thead><tr><th>key</th><th>value</th></tr></thead><tbody>${v.map(([k, x]) => `<tr class="${hl && hl.includes(k) ? "hl" : ""}"><td>${esc(repr(k))}</td><td>${esc(repr(x))}</td></tr>`).join("") || '<tr><td colspan="2">(empty)</td></tr>'}</tbody></table>`,
     actions: [
-      { code: "user[\"role\"]", run: (v) => { const p = v.find(([k]) => k === "role"); return p ? { hl: ["role"], msg: `Gives back <code>${esc(repr(p[1]))}</code>. Python finds the key by its hash, without looking at every pair.` } : { err: true, msg: "<b>KeyError: 'role'.</b> That key is not in the dictionary (you deleted it). Press Reset." }; } },
+      { code: "user[\"role\"]", run: (v) => { const p = v.find(([k]) => k === "role"); return p ? { hl: ["role"], msg: `Gives back <code>${esc(repr(p[1]))}</code>. Python jumps straight to the key, without looking at every pair.` } : { err: true, msg: "<b>KeyError: 'role'.</b> That key is not in the dictionary (you deleted it). Press Reset." }; } },
       { code: "user[\"age\"] = 19", run: (v) => { const n = v.filter(([k]) => k !== "age").concat([["age", 19]]); const had = v.some(([k]) => k === "age"); return { state: had ? v.map(([k, x]) => [k, k === "age" ? 19 : x]) : n, hl: ["age"], msg: had ? "The key is already there, so its value changes." : "A new key, so a new pair is added." }; } },
       { code: "user[\"role\"] = \"student\"", run: (v) => ({ state: v.some(([k]) => k === "role") ? v.map(([k, x]) => [k, k === "role" ? "student" : x]) : v.concat([["role", "student"]]), hl: ["role"], msg: "Same syntax as adding: if the key is there, the value is replaced." }) },
       { code: "\"name\" in user", run: (v) => ({ hl: v.some(([k]) => k === "name") ? ["name"] : [], msg: `Gives back <code>${v.some(([k]) => k === "name") ? "True" : "False"}</code>. <code>in</code> checks the <b>keys</b>, not the values.` }) },
@@ -1716,43 +1597,241 @@ function makeGrowth(host) {
   paint();
 }
 
-/* ---------- object explorer (Module 4): names point to objects ---------- */
-const OBJ_ACTIONS = [
-  { code: "a = Point(1, 2)", run: (s) => { s.objs.push({ id: s.next++, x: 1, y: 2 }); s.names.a = s.objs[s.objs.length - 1].id; return { msg: "A new object. <code>__init__</code> stored <code>x</code> and <code>y</code> on it. The name <code>a</code> points to it.", hl: ["a"] }; } },
-  { code: "b = Point(5, 5)", run: (s) => { s.objs.push({ id: s.next++, x: 5, y: 5 }); s.names.b = s.objs[s.objs.length - 1].id; return { msg: "Another object from the same class, with its own <code>x</code> and <code>y</code>.", hl: ["b"] }; } },
-  { code: "a.move(1, 1)", run: (s) => { const o = objOf(s, "a"); if (!o) return { err: true, msg: "NameError: <code>a</code> does not exist yet. Make it first." }; o.x += 1; o.y += 1; return { msg: "<code>move</code> ran with <code>self = a</code>, so it changed <b>a's</b> object only.", hl: ["a"] }; } },
-  { code: "b.x = 0", run: (s) => { const o = objOf(s, "b"); if (!o) return { err: true, msg: "NameError: <code>b</code> does not exist yet." }; o.x = 0; return { msg: "You can also change an attribute directly. Only <code>b</code>'s object changes.", hl: ["b"] }; } },
-  { code: "c = a", run: (s) => { if (!("a" in s.names)) return { err: true, msg: "NameError: <code>a</code> does not exist yet." }; s.names.c = s.names.a; return { msg: "<b>Not a copy.</b> <code>c</code> is a second name for the <b>same</b> object as <code>a</code>.", hl: ["a", "c"] }; } },
-  { code: "c.move(0, 10)", run: (s) => { const o = objOf(s, "c"); if (!o) return { err: true, msg: "NameError: <code>c</code> does not exist yet. Press <code>c = a</code> first." }; o.y += 10; return { msg: "Changed through <code>c</code>… and <code>a</code> shows the change too, because it is one object.", hl: ["a", "c"] }; } },
-  { code: "a.z", run: (s) => { if (!("a" in s.names)) return { err: true, msg: "NameError: <code>a</code> does not exist yet." }; return { err: true, msg: "AttributeError: 'Point' object has no attribute 'z'. Only <code>x</code> and <code>y</code> were stored with <code>self.</code>" }; } },
-];
-const objOf = (s, name) => (name in s.names ? s.objs.find((o) => o.id === s.names[name]) : null);
-function makeObjects(host) {
-  const fresh = () => ({ objs: [], names: {}, next: 1 });
-  let state = fresh();
-  host.innerHTML = `<div class="xp"><div class="xp-top"><b>Try it:</b> <code>class Point</code> with <code>x</code>, <code>y</code> and <code>move(dx, dy)</code>
-    <button type="button" class="btn ghost" data-reset>Reset</button></div>
-    <div class="xp-body"><div class="xp-acts">${OBJ_ACTIONS.map((a, i) => `<button type="button" class="btn" data-i="${i}">${esc(a.code)}</button>`).join("")}</div>
-    <div class="xp-view"><p class="xp-stmt"># click a line of code on the left</p><div class="ob-show"></div><div class="xp-msg">Each button runs one line of Python. Names are on the left, objects on the right.</div></div></div></div>`;
-  const show = (hl = []) => {
-    const box = $(".ob-show", host);
-    if (!state.objs.length) { box.innerHTML = '<p class="muted">No objects yet.</p>'; return; }
-    box.innerHTML = state.objs.map((o) => {
-      const names = Object.keys(state.names).filter((n) => state.names[n] === o.id);
-      return `<div class="ob-row${names.some((n) => hl.includes(n)) ? " hl" : ""}"><div class="ob-names">${names.length ? names.map((n) => `<code>${n}</code>`).join(" ") : '<span class="muted">(no name)</span>'} <span class="ob-arrow">→</span></div>
-        <div class="ob-obj"><div class="ob-cls">Point object #${o.id}</div><table><tr><td>x</td><td><code>${o.x}</code></td></tr><tr><td>y</td><td><code>${o.y}</code></td></tr></table></div></div>`;
-    }).join("");
-  };
-  show();
-  host.addEventListener("click", (e) => {
-    const b = e.target.closest("button"); if (!b) return;
-    const m = $(".xp-msg", host);
-    if (b.hasAttribute("data-reset")) { state = fresh(); show(); $(".xp-stmt", host).textContent = "# back to the start"; m.className = "xp-msg"; m.textContent = "Reset."; return; }
-    const a = OBJ_ACTIONS[+b.dataset.i], r = a.run(state);
-    $(".xp-stmt", host).textContent = a.code;
-    show(r.hl || []);
-    m.className = "xp-msg" + (r.err ? " err" : ""); m.innerHTML = r.msg;
+/* ---------- step view (codeBox option steps) ----------
+   The code runs once in Python and every line is recorded (_tr_* in RUNNER). This player walks
+   through the record with the same buttons as the flowcharts (Site.runBar).
+   One step = the memory just BEFORE the line with the arrow runs. The text says what just happened.
+   The picture: each class is a factory with a mold inside (dashed: only places, x and y). An order
+   Point(1, 2) puts 1 and 2 in those places, and the same shape comes out as a solid box with its name. */
+const ST_COLORS = ["var(--s3)", "var(--s2)", "var(--s4)", "var(--s1)"];
+const ST_ROOF = '<svg class="st-roof" viewBox="0 0 200 34" preserveAspectRatio="none" aria-hidden="true"><path d="M0 34V20L36 6v14L72 6v14L108 6v14L144 6v14h14V0h20v20h22v14z"/></svg>';
+const ST_DELAY = [0, 3600, 2600, 1800, 1100, 600]; // ms per step for speed 1..5
+
+// What changed between two steps: used for the text and for the yellow marks.
+function stDiff(p, c) {
+  const d = { classes: [], objs: [], gone: [], attrs: [], shared: [], names: [], out: false };
+  if (!p) return d;
+  const J = JSON.stringify, find = (rows, k) => (rows.find((x) => x[0] === k) || [])[1];
+  c.classes.forEach((x) => {
+    const o = p.classes.find((y) => y.name === x.name);
+    if (!o) { d.classes.push(x); return; }
+    x.shared.forEach(([k, v]) => { const was = find(o.shared, k); if (J(was) !== J(v)) d.shared.push({ cls: x.name, k, v, was }); });
   });
+  c.objs.forEach((x) => {
+    const o = p.objs.find((y) => y.n === x.n);
+    if (!o) d.objs.push(x);
+    x.attrs.forEach(([k, v]) => { const was = o && find(o.attrs, k); if (J(was) !== J(v)) d.attrs.push({ n: x.n, cls: x.cls, k, v, was }); });
+  });
+  p.objs.forEach((x) => { if (!c.objs.some((y) => y.n === x.n)) d.gone.push(x); });
+  const top = c.frames.length - 1, f = c.frames[top], g = p.frames[top];
+  if (f && g && f.name === g.name) f.vars.forEach(([k, v]) => { const was = find(g.vars, k); if (J(was) !== J(v)) d.names.push({ k, v, was }); });
+  d.out = c.out > p.out;
+  return d;
+}
+
+function stepView(host, rec, code, fullOut) {
+  const steps = rec.steps, last = steps.length - 1, lines = code.split("\n");
+  steps[last].out = fullOut.length;
+  const names = steps[last].classes.map((c) => c.name);
+  const color = (cls) => ST_COLORS[Math.max(0, names.indexOf(cls)) % ST_COLORS.length];
+  const mold = (cls) => rec.mold[cls] || [];
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  let k = 0, timer = null;
+
+  // For each step: the boxes that are still inside a factory (their __init__ is running), with the order.
+  let work = [], order = null;
+  steps.forEach((s) => {
+    const ev = s.ev;
+    if (ev.k === "order") order = ev.args;
+    if (ev.k === "box") {
+      const me = s.frames[s.frames.length - 1].vars.find(([, v]) => v[0] === "r");
+      if (me) work = work.concat({ n: me[1][1], cls: ev.cls, args: order || [] });
+    }
+    const outN = ev.k === "made" ? ev.n : ev.made;
+    if (outN) work = work.filter((w) => w.n !== outN);
+    if (ev.k === "end" || ev.k === "error") work = [];
+    work = work.filter((w) => s.objs.some((o) => o.n === w.n));
+    s.work = work;
+  });
+
+  const objName = (n, st) => { const o = st.objs.find((x) => x.n === n); return (o ? o.cls : "object") + " #" + n; };
+  const val = (v, st) => v[0] === "r" ? `<span class="st-ref" style="--c:${color((st.objs.find((x) => x.n === v[1]) || {}).cls)}">${esc(objName(v[1], st))}</span>`
+    : v[0] === "c" ? `${esc(v[1])} factory`
+    : v[0] === "s" ? esc(v[1]) + v[3].map((x) => val(x, st)).join(", ") + esc(v[2])
+    : v[0] === "d" ? "{" + v[1].map(([a, b]) => val(a, st) + ": " + val(b, st)).join(", ") + (v[2] ? ", ..." : "") + "}"
+    : esc(v[1]);
+  const has = (v, n) => v[0] === "r" ? v[1] === n : v[0] === "s" ? v[3].some((x) => has(x, n)) : v[0] === "d" ? v[1].some(([a, b]) => has(a, n) || has(b, n)) : false;
+  const C = (s) => `<code>${esc(s)}</code>`;
+  const list = (a) => a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1];
+  // The name tags on a box: names of your code, self while a method runs, or the list / box that keeps it.
+  const tags = (n, c) => {
+    const t = c.frames[0].vars.filter(([, v]) => v[0] === "r" && v[1] === n).map(([a]) => ({ a }));
+    if (c.frames.length > 1) c.frames[c.frames.length - 1].vars.forEach(([a, v]) => { if (v[0] === "r" && v[1] === n) t.push({ a, run: true }); });
+    if (!t.length) {
+      c.frames[0].vars.forEach(([a, v]) => { if (has(v, n)) t.push({ a: "in " + a }); });
+      c.objs.forEach((o) => o.attrs.forEach(([a, v]) => { if (o.n !== n && has(v, n)) t.push({ a: `in ${o.cls} #${o.n}` }); }));
+    }
+    return t;
+  };
+
+  // The story: a short title and 1-2 easy sentences for step i.
+  const story = (i) => {
+    const c = steps[i], p = steps[i - 1], ev = c.ev, d = stDiff(p, c), say = [];
+    let t = "";
+    const N = (n) => `<b>${esc(objName(n, c.objs.some((x) => x.n === n) ? c : p || c))}</b>`;
+    const inside = (n) => c.work.some((w) => w.n === n);
+    const changes = () => d.attrs.slice(0, 3).forEach((a) => {
+      const place = (mold(a.cls).find((m) => m[0] === a.k) || [])[1];
+      if (a.was) { t = t || "A value changes"; say.push(`In the box ${N(a.n)}, ${C(a.k)} was <b>${val(a.was, p)}</b>. Now it is <b>${val(a.v, c)}</b>.`); }
+      else if (inside(a.n)) {
+        if (/^[A-Za-z_]\w*$/.test(place || "")) { t = t || `${val(a.v, c)} takes the place of ${esc(place)}`; say.push(`The mold had ${C(place)} here. Now it has <b>${val(a.v, c)}</b>.`); }
+        else { t = t || `Fill ${esc(a.k)}`; say.push(`${C(a.k)} in the mold is now <b>${val(a.v, c)}</b>.`); }
+      } else { t = t || "A new value in the box"; say.push(`Only the box ${N(a.n)} gets ${C(a.k)} = <b>${val(a.v, c)}</b>.`); }
+    });
+    const made = (n) => {
+      const o = c.objs.find((x) => x.n === n); if (!o) return;
+      const who = tags(n, c);
+      t = "A new box comes out!";
+      say.push(o.attrs.length ? `The box has ${list(o.attrs.map(([, v]) => `<b>${val(v, c)}</b>`))} inside.` : "The box is empty.");
+      if (who.length) say.push(who[0].a.startsWith("in ") ? `It is kept ${esc(who[0].a)}.` : `Its name is ${list(who.map((w) => C(w.a)))}.`);
+      else say.push("It has no name yet.");
+      say.push("The mold is ready for the next box.");
+    };
+    if (i === 0) return { t: "Start", h: `There is nothing yet. The arrow shows the line that runs next. Press <b>Step</b> <span class="st-key">${Site.RUN_ICON.step}</span>.` };
+    if (ev.k === "error") {
+      const abs = /abstract class (\w+)/.exec(ev.err || "");
+      return { t: "Python stops here", bad: true, h: (abs ? `<b>${esc(abs[1])}</b> is only a plan. Its factory cannot make boxes. ` : "") + `<span class="st-err">${esc(ev.err)}</span>` };
+    }
+    if (ev.made && c.objs.some((o) => o.n === ev.made)) say.push(`The box ${N(ev.made)} came out.` + (tags(ev.made, c).length ? "" : " It has no name yet."));
+    if (ev.k === "order") {
+      t = `Order one ${esc(ev.cls)}`;
+      say.push(ev.args.length ? `You send ${list(ev.args.map(([a, v]) => `<b>${val(v, c)}</b> for ${C(a)}`))} to the factory.` : "The factory gets the order.");
+    } else if (ev.k === "box") {
+      t = "The factory starts";
+      say.push(`The arrow jumps to ${C("__init__")}` + (ev.def && ev.def !== ev.cls ? ` of ${esc(ev.def)}, because ${esc(ev.cls)} has none` : "") + ". It fills the mold, one line at a time.");
+      say.push(`${C("self")} means the box it is making now.`);
+    } else if (ev.k === "filled") {
+      changes(); t = t || "The mold is full"; say.push("The box is ready to come out.");
+    } else if (ev.k === "made") {
+      made(ev.n);
+    } else if (ev.k === "call") {
+      const f = c.frames[c.frames.length - 1], me = f && f.vars.find(([, v]) => v[0] === "r");
+      t = `${esc(ev.fn)} starts`;
+      if (ev.self && me && ev.fn === "__init__") say.push(`${esc(ev.self)} lets ${C("__init__")} of <b>${esc(ev.def)}</b> fill a part of the same box.`);
+      else if (ev.self && me) {
+        say.push(`It works on the box ${N(me[1][1])}. That box is ${C(me[0])} now.`);
+        if (ev.def && ev.def !== ev.self) say.push(`${esc(ev.self)} has no ${C(ev.fn)} of its own, so Python uses the one from <b>${esc(ev.def)}</b>.`);
+      } else say.push(`The arrow jumps into ${C(ev.fn)}.`);
+    } else if (ev.k === "ret") {
+      changes(); t = `${esc(ev.fn)} is done`;
+      if (ev.val && !(ev.val[0] === "v" && ev.val[1] === "None")) say.push(`It gives back <b>${val(ev.val, c)}</b>.`);
+      if (!say.length) say.push("The arrow goes back to the line that called it.");
+    } else if (ev.k === "raise") {
+      t = `An error inside ${esc(ev.fn)}`; say.push("It stops. The arrow goes back to the line that called it.");
+    } else {
+      if (d.classes.length) {
+        const x = d.classes[0], m = mold(x.name); t = `Build the ${esc(x.name)} factory`;
+        if (x.bases.length && x.bases[0] !== "ABC") say.push(`It is built on <b>${esc(x.bases[0])}</b>, so it gets the same mold and can add more.`);
+        say.push(x.abs.length ? "This factory is only a plan. It cannot make boxes." : (m.length ? `Inside is a <b>mold</b>: the shape of every ${esc(x.name)} box. It has ${m.length > 1 ? "places" : "a place"} for ${list(m.map((z) => C(z[0])))}. ` : "") + "No box yet.");
+      }
+      if (!d.classes.length) d.objs.forEach((o) => made(o.n));
+      if (!d.objs.length) changes();
+      d.names.slice(0, 3).forEach((x) => {
+        if (x.v[0] === "c") return;
+        if (x.v[0] === "r") {
+          if (d.objs.some((o) => o.n === x.v[1]) || (ev.prev && ev.prev.k === "made" && ev.prev.n === x.v[1])) return;
+          t = t || (tags(x.v[1], p).length ? "One more name, same box" : "The box gets a name"); say.push(`The name ${C(x.k)} goes on the box ${N(x.v[1])}. No new box is made.`);
+        } else { t = t || "A name gets a value"; say.push(`${C(x.k)} is${x.was ? " now" : ""} <b>${val(x.v, c)}</b>.`); }
+      });
+      if (ev.k === "end" && ev.prev && ev.prev.k === "made") made(ev.prev.n);
+    }
+    d.shared.forEach((s) => { t = t || "The factory changes"; say.push(`${C(s.k)} on the ${esc(s.cls)} factory is now <b>${val(s.v, c)}</b>. Every ${esc(s.cls)} box shares it.`); });
+    if (d.out) { t = t || "Print"; say.push("Look at the output: there is new text."); }
+    d.gone.forEach((o) => say.push(`<b>${esc(o.cls)} #${o.n}</b> is not used any more, so Python throws it away.`));
+    if (ev.k === "end") {
+      say.push(rec.over ? `The pictures stop after ${last} steps. This is the end of your code.` : "Your code is done.");
+      t = "The end";
+    }
+    if (!say.length) { const l = p && p.line; say.push(l ? `Line ${l} ran. No box changed.` : "No box changed."); }
+    return { t: t || "Next line", h: say.join(" ") };
+  };
+
+  host.innerHTML = `<div class="st vz" tabindex="-1">
+    ${Site.runBar("line", '<span class="st-count"></span>')}
+    <div class="st-say" aria-live="polite"></div>
+    <div class="st-grid">
+      <div class="st-left"><pre class="st-code" data-nohl>${lines.map((l, i) => `<span class="ln" data-l="${i + 1}"><i>${i + 1}</i><span>${Site.hlPy(l) || " "}</span></span>`).join("")}</pre>
+        <p class="st-h">Output</p><pre class="st-out" data-nohl></pre></div>
+      <div class="st-scene"></div>
+    </div></div>`;
+  const q = (s) => $(s, host);
+  const rows = (r) => `<div class="st-rows">${r.map(([a, v, cls]) => `<div class="${cls || ""}"><span>${esc(a)}</span><b>${v}</b></div>`).join("")}</div>`;
+
+  const draw = (fwd) => {
+    const c = steps[k], p = steps[k - 1], d = stDiff(p, c), s = story(k), ev = c.ev;
+    const move = fwd && !reduced.matches ? " new" : "";
+    q(".st-say").innerHTML = `<b class="st-t${s.bad ? " bad" : ""}">${s.t}</b><p>${s.h}</p>`;
+    q(".st-count").textContent = `Step ${k} of ${last}`;
+    Site.paintRunBar(host, { playing: !!timer, started: k > 0, over: k === last, what: "code" });
+    host.querySelectorAll(".st-code .ln").forEach((l) => {
+      const n = +l.dataset.l;
+      l.classList.toggle("on", n === c.line); l.classList.toggle("bad", n === c.line && !!s.bad);
+    });
+    const on = q(".st-code .ln.on"), pre = q(".st-code");
+    if (on && pre.scrollHeight > pre.clientHeight) pre.scrollTop = on.offsetTop - pre.clientHeight / 2;
+    q(".st-out").textContent = fullOut.slice(0, c.out) || " ";
+
+    const top = c.frames[c.frames.length - 1], inFn = c.frames.length > 1, was = p ? p.work : [];
+    const changed = (n, a) => d.attrs.some((x) => x.n === n && x.k === a);
+    const factory = (x) => {
+      const w = c.work.filter((y) => y.cls === x.name).pop(), ordered = ev.k === "order" && ev.cls === x.name;
+      const o = w && c.objs.find((y) => y.n === w.n), args = ordered ? ev.args : w ? w.args : [];
+      // the mold: its places, and the values that are already in them
+      const m = mold(x.name).map(([a, e]) => { const v = o && o.attrs.find((y) => y[0] === a); return v ? [a, val(v[1], c), "in" + (changed(o.n, a) ? " ch" : "")] : [a, esc(e), "hole"]; });
+      if (o) o.attrs.forEach(([a, v]) => { if (!m.some((y) => y[0] === a)) m.push([a, val(v, c), "in" + (changed(o.n, a) ? " ch" : "")]); });
+      const can = x.own.concat(x.inh).filter((f) => f !== "__init__");
+      const belt = c.objs.filter((y) => y.cls === x.name && !c.work.some((z) => z.n === y.n));
+      const running = (f) => inFn && (top.name === x.name + "." + f || top.vars.some(([a, v]) => a === "self" && v[0] === "r" && top.name.endsWith("." + f) && (c.objs.find((z) => z.n === v[1]) || {}).cls === x.name));
+      return `<div class="st-line${d.classes.some((y) => y.name === x.name) ? move : ""}" style="--c:${color(x.name)}">
+        <div class="st-fac">${ST_ROOF}<div class="st-body">
+          <p class="st-name">${esc(x.name)} factory</p>
+          ${x.bases.length ? `<p class="st-sub">built on ${x.bases.map(esc).join(", ")}</p>` : ""}
+          <div class="st-orders">${args.map(([a, v]) => `<span class="${ordered ? move : ""}">${esc(a)} = <b>${val(v, c)}</b></span>`).join("")}</div>
+          <div class="st-mold${w ? " work" : ""}"><p>${x.abs.length ? "plan only" : w ? "making a box" : "mold"}</p>${m.length ? rows(m) : '<p class="st-none">nothing inside</p>'}</div>
+          ${can.length ? `<p class="st-can">can do ${can.map((f) => `<code class="${running(f) ? "run" : ""}">${esc(f)}</code>`).join(" ")}</p>` : ""}
+          ${x.shared.length ? `<p class="st-can">shared ${x.shared.map(([a, v]) => `<code class="${d.shared.some((z) => z.cls === x.name && z.k === a) ? "run" : ""}">${esc(a)} = ${val(v, c)}</code>`).join(" ")}</p>` : ""}
+        </div></div>
+        <div class="st-belt">${belt.length ? belt.map((y) => {
+          const fresh = was.some((z) => z.n === y.n) || d.objs.some((z) => z.n === y.n);
+          return `<div class="st-box${fresh ? " hl" + move : ""}"><p class="st-tags">${tags(y.n, c).map((g) => `<span class="${g.run ? "run" : ""}">${esc(g.a)}</span>`).join("")}</p>
+            <div class="st-card"><p>${esc(y.cls)} #${y.n}</p>${y.attrs.length ? rows(y.attrs.map(([a, v]) => [a, val(v, c), "in" + (changed(y.n, a) && !fresh ? " ch" : "")])) : '<p class="st-none">empty</p>'}</div></div>`;
+        }).join("") : `<p class="st-none">${x.abs.length ? "Makes no boxes." : "No box yet."}</p>`}</div></div>`;
+    };
+    // names that are not boxes: numbers, text, lists, and the inputs of the method that runs now
+    const plain = (f) => f.vars.filter(([, v]) => v[0] !== "r" && v[0] !== "c" && !(v[0] === "v" && v[1].startsWith("function ")));
+    const strip = (label, vs, runs) => vs.length ? `<div class="st-strip${runs ? " run" : ""}"><span>${label}</span>${vs.map(([a, v]) => `<code class="${d.names.some((x) => x.k === a) ? "ch" : ""}">${esc(a)} = ${val(v, c)}</code>`).join(" ")}</div>` : "";
+    const fn = top.name.split(".").pop();
+    q(".st-scene").innerHTML = '<div class="st-heads"><p class="st-h">Class = the factory</p><p class="st-h">Objects = the boxes</p></div>'
+      + (c.classes.length ? c.classes.map(factory).join("") : '<p class="st-none st-blank">No factory yet.</p>')
+      + (inFn && fn !== "__init__" ? strip(`inside <b>${esc(fn)}</b>:`, plain(top), true) : "") + strip("other names:", plain(c.frames[0]));
+  };
+  const stop = () => { clearInterval(timer); timer = null; };
+  const go = (n) => { const to = Math.max(0, Math.min(last, n)); if (to === k) return; const fwd = to === k + 1; k = to; if (k === last) stop(); draw(fwd); };
+  const play = () => { stop(); timer = setInterval(() => { if (!host.isConnected || !q(".st")) { stop(); return; } go(k + 1); }, ST_DELAY[+q('[data-a="speed"]').value]); draw(false); };
+  host.onclick = (e) => {
+    const b = e.target.closest("button[data-a]"); if (!b || b.disabled) return;
+    const a = b.dataset.a;
+    if (a === "run") { if (timer) { stop(); draw(false); } else { if (k === last) { k = 0; draw(false); } play(); go(k + 1); } }
+    else { stop(); if (a === "step") go(k + 1); else if (a === "back") go(k - 1); else go(0); }
+    if (b.disabled) { const f = q('[data-a="step"]:not(:disabled),[data-a="back"]:not(:disabled)'); if (f) f.focus(); }
+  };
+  host.oninput = (e) => { if (e.target.dataset.a === "speed" && timer) play(); };
+  host.onkeydown = (e) => {
+    if (e.target.matches("input") || (e.key !== "ArrowRight" && e.key !== "ArrowLeft")) return;
+    e.preventDefault(); if (timer) { stop(); draw(false); } go(k + (e.key === "ArrowRight" ? 1 : -1));
+  };
+  host._stop = stop;
+  draw(false);
 }
 
 /* ---------- step-by-step pictures (block { type: "viz", kind, title }) ----------
@@ -1794,20 +1873,20 @@ const VIZ = {
     draw: vzBigO,
   },
   names: {
-    code: ["class Point:", "    def __init__(self, x, y):", "        self.x = x", "        self.y = y", "", "a = Point(1, 2)", "b = Point(5, 5)", "c = a", "c.x = 9", "print(a.x)"],
+    code: ["class Car:", "    def __init__(self, color, speed):", "        self.color = color", "        self.speed = speed", "", 'a = Car("red", 40)', 'b = Car("blue", 60)', "c = a", "c.speed = 90", "print(a.speed)"],
     steps: [
       { t: "A class is a plan", on: [0, 1, 2, 3], names: {}, objs: [],
-        say: "Python reads the class. Nothing is made yet. The plan only says: every Point will keep an <code>x</code> and a <code>y</code>." },
-      { t: "Make an object", on: [5], names: { a: 1 }, objs: [{ id: 1, x: 1, y: 2 }], hl: ["a"], fresh: ["a", 1],
-        say: "<code>Point(1, 2)</code> makes a new object (a box). <code>__init__</code> stores x = 1 and y = 2 <b>in the box</b>. Then the name <code>a</code> points to it." },
-      { t: "A second object", on: [6], names: { a: 1, b: 2 }, objs: [{ id: 1, x: 1, y: 2 }, { id: 2, x: 5, y: 5 }], hl: ["b"], fresh: ["b", 2],
-        say: "Same plan, new box. It has its own <code>x</code> and <code>y</code>. Changing one box does not change the other." },
-      { t: "Two names, one object", on: [7], names: { a: 1, b: 2, c: 1 }, objs: [{ id: 1, x: 1, y: 2 }, { id: 2, x: 5, y: 5 }], hl: ["a", "c"], fresh: ["c"],
+        say: "Python reads the class. Nothing is made yet. The plan only says: every Car will keep a <code>color</code> and a <code>speed</code>." },
+      { t: "Make an object", on: [5], names: { a: 1 }, objs: [{ id: 1, cls: "Car object", f: [["color", '"red"'], ["speed", 40]] }], hl: ["a"], fresh: ["a", 1],
+        say: "<code>Car(&quot;red&quot;, 40)</code> makes a new object (a box). <code>__init__</code> stores color = &quot;red&quot; and speed = 40 <b>in the box</b>. Then the name <code>a</code> points to it." },
+      { t: "A second object", on: [6], names: { a: 1, b: 2 }, objs: [{ id: 1, cls: "Car object", f: [["color", '"red"'], ["speed", 40]] }, { id: 2, cls: "Car object", f: [["color", '"blue"'], ["speed", 60]] }], hl: ["b"], fresh: ["b", 2],
+        say: "Same plan, new box. It has its own <code>color</code> and <code>speed</code>. Changing one box does not change the other." },
+      { t: "Two names, one object", on: [7], names: { a: 1, b: 2, c: 1 }, objs: [{ id: 1, cls: "Car object", f: [["color", '"red"'], ["speed", 40]] }, { id: 2, cls: "Car object", f: [["color", '"blue"'], ["speed", 60]] }], hl: ["a", "c"], fresh: ["c"],
         say: "<code>c = a</code> does <b>not</b> copy the box. It adds a second name that points to the <b>same</b> box as <code>a</code>. Count the boxes: still two." },
-      { t: "Change it through c", on: [8], names: { a: 1, b: 2, c: 1 }, objs: [{ id: 1, x: 9, y: 2 }, { id: 2, x: 5, y: 5 }], hl: ["c"], ch: [1, "x"],
-        say: "<code>c.x = 9</code> follows the arrow from <code>c</code> and changes x <b>inside the box</b>." },
-      { t: "Read it through a", on: [9], names: { a: 1, b: 2, c: 1 }, objs: [{ id: 1, x: 9, y: 2 }, { id: 2, x: 5, y: 5 }], hl: ["a"], out: "9",
-        say: "<code>a</code> points to the same box, so <code>a.x</code> is 9 too. Names point to objects, and two names can point to one object." },
+      { t: "Change it through c", on: [8], names: { a: 1, b: 2, c: 1 }, objs: [{ id: 1, cls: "Car object", f: [["color", '"red"'], ["speed", 90]] }, { id: 2, cls: "Car object", f: [["color", '"blue"'], ["speed", 60]] }], hl: ["c"], ch: [1, "speed"],
+        say: "<code>c.speed = 90</code> follows the arrow from <code>c</code> and changes speed <b>inside the box</b>." },
+      { t: "Read it through a", on: [9], names: { a: 1, b: 2, c: 1 }, objs: [{ id: 1, cls: "Car object", f: [["color", '"red"'], ["speed", 90]] }, { id: 2, cls: "Car object", f: [["color", '"blue"'], ["speed", 60]] }], hl: ["a"], out: "90",
+        say: "<code>a</code> points to the same box, so <code>a.speed</code> is 90 too. Names point to objects, and two names can point to one object." },
     ],
     draw: vzNames,
   },
@@ -1947,15 +2026,6 @@ function vzNames(stage, st, V) {
   draw();
 }
 
-/* Data structures (Module 4): the code on the left, the structure on the right, and a history table.
-   Each step: { t, on, op, ret, say, ...the state the shape draws }. The history lists op + after of every step so far. */
-function vzDS(stage, st, V, mem, at) {
-  const rows = V.steps.slice(0, at + 1).filter((x) => x.op);
-  stage.innerHTML = `<div class="vz-grid"><div>${vzCode(V.code, st.on)}</div>
-    <div class="ds">${V.shape(st)}${st.ret !== undefined ? `<p class="ds-ret">returns ${esc(String(st.ret))}</p>` : ""}
-    ${rows.length ? `<div class="tw"><table class="t ds-hist"><thead><tr><th>#</th><th>Call</th><th>${esc(V.after)}</th></tr></thead><tbody>${rows.map((r, i) => `<tr${r === st ? ' class="on"' : ""}><td>${i + 1}</td><td>${esc(r.op)}</td><td>${esc(V.afterText(r))}</td></tr>`).join("")}</tbody></table></div>` : ""}</div></div>`;
-}
-const dsCell = (v, cls) => `<div class="ds-cell ${cls || ""}">${v === null || v === undefined ? "·" : esc(String(v))}</div>`;
 VIZ.classattr = {
   code: ["class Dog:", "    legs = 4", "", "    def __init__(self, name):", "        self.name = name", "", "a = Dog(\"Buddy\")", "b = Dog(\"Max\")", "print(a.legs)", "a.legs = 3", "print(a.legs, b.legs)"],
   steps: [
@@ -2008,83 +2078,6 @@ VIZ.objlist = {
   ],
   draw: vzNames,
 };
-VIZ.stack = {
-  after: "Stack after (bottom → top)",
-  afterText: (r) => r.items.length ? r.items.join(", ") : "empty",
-  code: ["s = Stack()", "s.push(3)", "s.push(5)", "s.push(8)", "s.peek()      # 8", "s.pop()       # 8", "s.pop()       # 5", "s.size()      # 1", "s.pop()       # 3", "s.pop()       # None"],
-  shape: (st) => `<p class="vm-cap">The stack (top is up)</p><div class="ds-col">${st.items.map((v, i) => `<div class="ds-row">${dsCell(v, st.add && i === st.items.length - 1 ? "new" : st.look && i === st.items.length - 1 ? "on" : "")}<span class="ds-tag">${i === st.items.length - 1 ? "← top" : ""}</span></div>`).join("") || '<p class="vm-empty">empty</p>'}</div>${st.gone !== undefined ? `<div class="ds-row"><span class="ds-lbl">taken off</span>${dsCell(st.gone, "gone")}</div>` : ""}`,
-  steps: [
-    { t: "An empty stack", on: [0], op: "Stack()", items: [], say: "A new stack has no items. Think of an empty spot on the table for a pile of plates." },
-    { t: "push(3)", on: [1], op: "push(3)", items: [3], add: true, say: "<code>push</code> puts an item <b>on top</b>. The pile has one plate: 3." },
-    { t: "push(5)", on: [2], op: "push(5)", items: [3, 5], add: true, say: "5 goes on top of 3. The top is always the <b>last</b> item you pushed." },
-    { t: "push(8)", on: [3], op: "push(8)", items: [3, 5, 8], add: true, say: "8 goes on top. Now the pile is 3, 5, 8 from the bottom up." },
-    { t: "peek()", on: [4], op: "peek()", items: [3, 5, 8], look: true, ret: 8, say: "<code>peek</code> only <b>looks</b> at the top. It gives back 8 and the stack does not change." },
-    { t: "pop()", on: [5], op: "pop()", items: [3, 5], gone: 8, ret: 8, say: "<code>pop</code> <b>takes</b> the top item off and gives it back: 8. The last item in is the first item out." },
-    { t: "pop() again", on: [6], op: "pop()", items: [3], gone: 5, ret: 5, say: "The next pop takes 5. You can only reach the top: to get 3 you must take 5 and 8 first." },
-    { t: "size()", on: [7], op: "size()", items: [3], ret: 1, say: "<code>size</code> gives back how many items are in the stack: 1." },
-    { t: "pop() the last one", on: [8], op: "pop()", items: [], gone: 3, ret: 3, say: "3 comes off. The stack is empty again." },
-    { t: "pop() on an empty stack", on: [9], op: "pop()", items: [], ret: "None", say: "There is nothing to take. In Lab 04 the stack gives back <code>None</code> here, and does not crash." },
-  ],
-  draw: vzDS,
-};
-VIZ.queue = {
-  after: "Slots after (index 0, 1, 2)",
-  afterText: (r) => r.slots.map((v) => v === null ? "·" : v).join(", ") + `   head=${r.head} count=${r.count}`,
-  code: ["q = CircularQueue(3)", "q.enqueue(1)", "q.enqueue(2)", "q.enqueue(3)", "q.enqueue(4)   # False: full", "q.dequeue()    # 1", "q.enqueue(4)   # True", "q.dequeue()    # 2"],
-  shape: (st) => {
-    const cap = st.slots.length, back = (st.head + st.count) % cap;
-    return `<p class="vm-cap">The fixed list: ${cap} slots</p><div class="ds-lane">${st.slots.map((v, i) => `<div class="ds-slot"><span class="ds-tag">${st.count && i === st.head ? "front" : ""}</span>${dsCell(v, v === null ? "empty" : st.add === i ? "new" : st.look === i ? "on" : "")}<span class="ds-i">${i}</span><span class="ds-tag">${st.count < cap && i === back ? "next in ↑" : ""}</span></div>`).join("")}</div>
-      <p class="muted" style="margin:0">head = <b>${st.head}</b> (the index of the front) · count = <b>${st.count}</b> (how many items)</p>${st.gone !== undefined ? `<div class="ds-row"><span class="ds-lbl">taken out</span>${dsCell(st.gone, "gone")}</div>` : ""}`;
-  },
-  steps: [
-    { t: "Three empty slots", on: [0], op: "CircularQueue(3)", slots: [null, null, null], head: 0, count: 0, say: "The queue makes a list of 3 places <b>once</b>: <code>[None] * 3</code>. It never grows. <code>head</code> = 0 and <code>count</code> = 0." },
-    { t: "enqueue(1)", on: [1], op: "enqueue(1)", slots: [1, null, null], head: 0, count: 1, add: 0, ret: "True", say: "1 goes into the next free place at the back: index 0. Now count = 1. The front is index 0." },
-    { t: "enqueue(2)", on: [2], op: "enqueue(2)", slots: [1, 2, null], head: 0, count: 2, add: 1, ret: "True", say: "2 joins at the back of the line: index 1." },
-    { t: "enqueue(3)", on: [3], op: "enqueue(3)", slots: [1, 2, 3], head: 0, count: 3, add: 2, ret: "True", say: "3 goes into index 2. All 3 places are used: the queue is <b>full</b>." },
-    { t: "enqueue(4) when full", on: [4], op: "enqueue(4)", slots: [1, 2, 3], head: 0, count: 3, ret: "False", say: "No free place. <code>enqueue</code> gives back <code>False</code> and nothing changes." },
-    { t: "dequeue()", on: [5], op: "dequeue()", slots: [null, 2, 3], head: 1, count: 2, gone: 1, ret: 1, say: "The <b>first</b> item in leaves first: 1. The other items do <b>not</b> move. Only <code>head</code> moves on, to index 1." },
-    { t: "enqueue(4): wrap around", on: [6], op: "enqueue(4)", slots: [4, 2, 3], head: 1, count: 3, add: 0, ret: "True", say: "The back is after index 2, but there is no index 3. So it <b>wraps around</b> to index 0, the place that 1 left. That is why it is called circular. The <code>%</code> operator does the wrap: (1 + 2) % 3 = 0." },
-    { t: "dequeue() again", on: [7], op: "dequeue()", slots: [4, null, 3], head: 2, count: 2, gone: 2, ret: 2, say: "2 leaves, and head moves to index 2. The line is now 3, then 4: front at index 2, then index 0." },
-  ],
-  draw: vzDS,
-};
-VIZ.hash = {
-  after: "Buckets after",
-  afterText: (r) => r.b.map((x, i) => x.length ? i + ": " + x.map((q) => q[0] + "→" + q[1]).join(" ") : "").filter(Boolean).join("  |  ") || "all empty",
-  code: ["h = HashTable(5)", "h.put(3, \"cat\")", "h.put(8, \"dog\")", "h.put(4, \"owl\")", "h.get(8)       # \"dog\"", "h.put(3, \"cow\")", "h.get(13)      # None", "h.count()      # 3"],
-  shape: (st) => `<p class="vm-cap">buckets: a list of 5 lists</p><div class="ds">${st.b.map((x, i) => `<div class="ds-row${st.on2 === i ? " on" : ""}"><span class="ds-lbl">bucket ${i}</span>${x.length ? x.map((q, j) => `<span class="ds-pair${st.add && st.add[0] === i && st.add[1] === j ? " new" : st.look && st.look[0] === i && st.look[1] === j ? " on" : ""}">${q[0]}: ${esc(q[1])}</span>`).join("") : '<span class="ds-i">[ ]</span>'}</div>`).join("")}</div>${st.calc ? `<p class="muted" style="margin:0">${st.calc}</p>` : ""}`,
-  steps: [
-    { t: "Five empty buckets", on: [0], op: "HashTable(5)", b: [[], [], [], [], []], say: "The table is a list of 5 <b>buckets</b>. Each bucket is a small list of <code>[key, value]</code> pairs. All are empty." },
-    { t: "put(3, \"cat\")", on: [1], op: "put(3, \"cat\")", b: [[], [], [], [[3, "cat"]], []], on2: 3, add: [3, 0], calc: "bucket = 3 % 5 = <b>3</b>", say: "The key picks the bucket: <code>3 % 5</code> is 3. The pair goes into bucket 3." },
-    { t: "put(8, \"dog\"): the same bucket", on: [2], op: "put(8, \"dog\")", b: [[], [], [], [[3, "cat"], [8, "dog"]], []], on2: 3, add: [3, 1], calc: "bucket = 8 % 5 = <b>3</b>", say: "<code>8 % 5</code> is also 3. Two keys in one bucket is called a <b>collision</b>. That is fine: the bucket is a list, so both pairs fit." },
-    { t: "put(4, \"owl\")", on: [3], op: "put(4, \"owl\")", b: [[], [], [], [[3, "cat"], [8, "dog"]], [[4, "owl"]]], on2: 4, add: [4, 0], calc: "bucket = 4 % 5 = <b>4</b>", say: "4 goes into bucket 4." },
-    { t: "get(8)", on: [4], op: "get(8)", b: [[], [], [], [[3, "cat"], [8, "dog"]], [[4, "owl"]]], on2: 3, look: [3, 1], ret: "\"dog\"", calc: "bucket = 8 % 5 = <b>3</b> → look in bucket 3 only", say: "To find key 8, look in <b>one</b> bucket only: bucket 3. Compare the keys of its pairs: 3 no, 8 yes. That is why a hash table is fast: it skips the other buckets." },
-    { t: "put(3, \"cow\"): the key is there", on: [5], op: "put(3, \"cow\")", b: [[], [], [], [[3, "cow"], [8, "dog"]], [[4, "owl"]]], on2: 3, look: [3, 0], calc: "bucket = 3 % 5 = <b>3</b> → key 3 is there already", say: "Key 3 is already in bucket 3. So <code>put</code> <b>changes its value</b> to \"cow\". It does not add a second pair with key 3." },
-    { t: "get(13): not there", on: [6], op: "get(13)", b: [[], [], [], [[3, "cow"], [8, "dog"]], [[4, "owl"]]], on2: 3, ret: "None", calc: "bucket = 13 % 5 = <b>3</b> → no pair has key 13", say: "Key 13 would be in bucket 3. No pair there has key 13, so the answer is <code>None</code>." },
-    { t: "count()", on: [7], op: "count()", b: [[], [], [], [[3, "cow"], [8, "dog"]], [[4, "owl"]]], ret: 3, say: "There are 3 pairs in all the buckets together." },
-  ],
-  draw: vzDS,
-};
-VIZ.chain = {
-  after: "Chain order",
-  afterText: (r) => r.order.join(" → "),
-  code: ["values = [\"C\", \"A\", \"B\"]", "nxt    = [None, 2, 0]", "head   = 1", "c = Chain(values, nxt, head)", "c.to_list()          # [\"A\", \"B\", \"C\"]", "c.insert_after(1, \"Z\")   # 3", "c.to_list()          # [\"A\", \"Z\", \"B\", \"C\"]"],
-  shape: (st) => `<p class="vm-cap">values and nxt, side by side</p><div class="tw"><table class="t"><thead><tr><th>index</th>${st.values.map((_, i) => `<th>${i}</th>`).join("")}</tr></thead><tbody>
-      <tr><td>values</td>${st.values.map((v, i) => `<td><span class="ds-pair${st.at === i ? " on" : st.added === i ? " new" : ""}">${esc(v)}</span></td>`).join("")}</tr>
-      <tr><td>nxt</td>${st.nxt.map((v, i) => `<td style="font-family:var(--mono)">${v === null ? "None" : v}</td>`).join("")}</tr></tbody></table></div>
-    <p class="muted" style="margin:0">head = <b>${st.head}</b>${st.at !== undefined ? ` · i = <b>${st.at === null ? "None" : st.at}</b>` : ""}</p>
-    <p class="vm-cap" style="margin-top:6px">The chain, from head</p><div class="ds-walk">${st.order.map((v, j) => `<span class="ds-pair${st.seen !== undefined && j < st.seen ? " on" : ""}">${esc(v)}</span><span aria-hidden="true">→</span>`).join("")}<span class="ds-i">None</span></div>`,
-  steps: [
-    { t: "Three lists", on: [0, 1, 2], values: ["C", "A", "B"], nxt: [null, 2, 0], head: 1, order: ["A", "B", "C"], say: "The order of the chain is <b>not</b> the order of <code>values</code>. <code>nxt[i]</code> says which index comes after index i. <code>head</code> says where to start." },
-    { t: "Start at head", on: [4], values: ["C", "A", "B"], nxt: [null, 2, 0], head: 1, at: 1, seen: 1, order: ["A", "B", "C"], say: "Start where <code>head</code> says: index 1. <code>values[1]</code> is \"A\". It is the first item of the chain." },
-    { t: "Follow nxt", on: [4], values: ["C", "A", "B"], nxt: [null, 2, 0], head: 1, at: 2, seen: 2, order: ["A", "B", "C"], say: "Where after index 1? <code>nxt[1]</code> is 2. <code>values[2]</code> is \"B\"." },
-    { t: "Follow nxt again", on: [4], values: ["C", "A", "B"], nxt: [null, 2, 0], head: 1, at: 0, seen: 3, order: ["A", "B", "C"], say: "<code>nxt[2]</code> is 0. <code>values[0]</code> is \"C\"." },
-    { t: "None: stop", on: [4], op: "to_list()", values: ["C", "A", "B"], nxt: [null, 2, 0], head: 1, at: null, seen: 3, order: ["A", "B", "C"], ret: "[\"A\", \"B\", \"C\"]", say: "<code>nxt[0]</code> is None: there is no next item, so the walk stops. The chain is A, B, C." },
-    { t: "insert_after(1, \"Z\")", on: [5, 6], op: "insert_after(1, \"Z\")", values: ["C", "A", "B", "Z"], nxt: [null, 3, 0, 2], head: 1, added: 3, order: ["A", "Z", "B", "C"], ret: 3, say: "\"Z\" is added at the <b>end</b> of <code>values</code> (index 3), but in the chain it comes right after \"A\". Only two numbers in <code>nxt</code> change: A now points to Z, and Z points to B, where A pointed before. Nothing else moves." },
-  ],
-  draw: vzDS,
-};
-
 /* ---------- multiple-choice question ---------- */
 function makeQuiz(host, b, isDone, onSolved) {
   host.innerHTML = `${b.code ? `<pre class="qcode"><code>${esc(b.code)}</code></pre>` : ""}<div class="qopts" role="group" aria-label="Answers">${b.options.map((o, i) => `<button type="button" class="btn" data-i="${i}">${esc(o)}</button>`).join("")}</div><p class="qfb" aria-live="polite"></p>`;
@@ -2144,7 +2137,302 @@ def _check(call, g):
         exec(compile(st, "<check>", "exec"), ns)
     return eval(parts[-1], ns)
 
-def run_code(code, checks_json):
+# ---------- step view: record each line the code runs, with every name, factory and object ----------
+_TR_MAX = 300
+
+def _tr_user_cls(t):
+    return isinstance(t, type) and getattr(t, "__module__", "") == "__main__"
+
+def _tr_fnlike(v):
+    import types
+    return isinstance(v, (types.FunctionType, staticmethod, classmethod, property))
+
+def _tr_hide(v):
+    import types
+    if isinstance(v, types.ModuleType):
+        return True
+    if isinstance(v, type):
+        return not _tr_user_cls(v)
+    if callable(v) and not _tr_user_cls(type(v)):
+        return getattr(v, "__module__", "") != "__main__"
+    return False
+
+def _tr_keep(v, k, st):
+    """Give a new object its number. A weak reference: the object goes away when the student's code lets it go."""
+    import weakref
+    n = len(st["keep"]) + 1
+    def gone(ref):
+        if st["num"].get(k) == n:
+            del st["num"][k]
+    try:
+        r = weakref.ref(v, gone)
+    except TypeError:
+        def r():
+            return v
+    st["keep"].append(r)
+    st["num"][k] = n
+
+def _tr_val(v, st, deep=0):
+    """One value as a small list: ['v', text] · ['r', object number] · ['c', class name] · ['s', open, close, items] · ['d', pairs, more]."""
+    if _tr_user_cls(v):
+        if v not in st["classes"]:
+            st["classes"].append(v)
+        return ["c", v.__name__]
+    if _tr_user_cls(type(v)):
+        k = id(v)
+        if k not in st["num"]:
+            _tr_keep(v, k, st)
+        if type(v) not in st["classes"]:
+            st["classes"].append(type(v))
+        return ["r", st["num"][k]]
+    if isinstance(v, (list, tuple)) and deep < 3:
+        items = [_tr_val(x, st, deep + 1) for x in list(v)[:8]]
+        if len(v) > 8:
+            items.append(["v", "..."])
+        if isinstance(v, list):
+            return ["s", "[", "]", items]
+        return ["s", "(", ",)" if len(v) == 1 else ")", items]
+    if isinstance(v, dict) and deep < 3:
+        items = [[_tr_val(a, st, deep + 1), _tr_val(b, st, deep + 1)] for a, b in list(v.items())[:6]]
+        return ["d", items, len(v) > 6]
+    if callable(v) and getattr(v, "__module__", "") == "__main__" and hasattr(v, "__name__"):
+        return ["v", "function " + v.__name__]
+    try:
+        r = repr(v)
+    except BaseException:
+        r = "?"
+    return ["v", r if len(r) <= 40 else r[:37] + "..."]
+
+def _tr_refs(v, out):
+    if v[0] == "r":
+        out.append(v[1])
+    elif v[0] == "s":
+        for x in v[3]:
+            _tr_refs(x, out)
+    elif v[0] == "d":
+        for a, b in v[1]:
+            _tr_refs(a, out)
+            _tr_refs(b, out)
+
+def _tr_cls(c, st):
+    own = [k for k, v in c.__dict__.items() if _tr_fnlike(v)]
+    inh = []
+    for b in c.__mro__[1:]:
+        if _tr_user_cls(b):
+            for k, v in b.__dict__.items():
+                if _tr_fnlike(v) and k not in own and k not in inh:
+                    inh.append(k)
+    shared = [[k, _tr_val(v, st)] for k, v in c.__dict__.items() if not k.startswith("_") and not _tr_fnlike(v)]
+    return {"name": c.__name__, "bases": [b.__name__ for b in c.__bases__ if b is not object],
+            "own": own, "inh": inh, "shared": shared,
+            "abs": sorted(getattr(c, "__abstractmethods__", None) or [])}
+
+def _tr_snap(st, frames):
+    fr = []
+    todo = []
+    for name, loc in frames:
+        vs = []
+        for k, v in list(loc.items()):
+            if k.startswith("__") or _tr_hide(v):
+                continue
+            e = _tr_val(v, st)
+            _tr_refs(e, todo)
+            vs.append([k, e])
+        fr.append({"name": name, "vars": vs})
+    # boxes with no name that Python still holds, like the first item while a list is being made
+    todo.extend(n for n in list(st["num"].values()))
+    objs = {}
+    while todo:
+        n = todo.pop()
+        if n in objs:
+            continue
+        o = st["keep"][n - 1]()
+        if o is None:
+            continue
+        try:
+            d = list(vars(o).items())[:12]
+        except BaseException:
+            d = []
+        at = []
+        for k, v in d:
+            e = _tr_val(v, st)
+            _tr_refs(e, todo)
+            at.append([k, e])
+        objs[n] = {"n": n, "cls": type(o).__name__, "attrs": at}
+    classes = [_tr_cls(c, st) for c in list(st["classes"])]
+    for c in classes:
+        for k, v in c["shared"]:
+            _tr_refs(v, todo)
+    while todo:
+        n = todo.pop()
+        if n in objs:
+            continue
+        o = st["keep"][n - 1]()
+        if o is None:
+            continue
+        try:
+            d = list(vars(o).items())[:12]
+        except BaseException:
+            d = []
+        at = []
+        for k, v in d:
+            e = _tr_val(v, st)
+            _tr_refs(e, todo)
+            at.append([k, e])
+        objs[n] = {"n": n, "cls": type(o).__name__, "attrs": at}
+    return {"frames": fr, "objs": [objs[n] for n in sorted(objs)], "classes": classes}
+
+def _tr_start(code, buf):
+    st = {"num": {}, "keep": [], "classes": [], "steps": [], "pend": None, "raised": None, "over": False, "lines": code.splitlines()}
+    lines = st["lines"]
+
+    def body(co):
+        # the code of a class body (not of a function)
+        return "__qualname__" in co.co_names and co.co_argcount == 0
+
+    def stack(frame):
+        out = []
+        f = frame
+        while f is not None:
+            co = f.f_code
+            if co.co_filename == "<your code>":
+                if co.co_name == "<module>":
+                    out.append(("global", f.f_globals))
+                elif not co.co_name.startswith("<") and not body(co):
+                    out.append((getattr(co, "co_qualname", co.co_name), f.f_locals))
+            f = f.f_back
+        out.reverse()
+        return out
+
+    def stop(frame):
+        st["over"] = True
+        sys.settrace(None)
+        f = frame
+        while f is not None:
+            f.f_trace = None
+            f = f.f_back
+
+    def add(frame, line, ev):
+        if len(st["steps"]) >= _TR_MAX:
+            stop(frame)
+            return
+        s = _tr_snap(st, stack(frame))
+        s["line"] = line
+        s["ev"] = ev
+        s["out"] = len(buf.getvalue())
+        st["steps"].append(s)
+
+    def owner(me, co):
+        if me is None or not _tr_user_cls(type(me)):
+            return None
+        for b in type(me).__mro__:
+            f = b.__dict__.get(co.co_name)
+            if getattr(f, "__code__", None) is co:
+                return b.__name__
+        return None
+
+    def nx(ev):
+        # a box came out on this line and no step has told it yet
+        p = st["pend"]
+        m = p and (p["n"] if p["k"] == "made" else p.get("made"))
+        if m:
+            ev["made"] = m
+        return ev
+
+    def tr(frame, event, arg):
+        co = frame.f_code
+        if co.co_filename != "<your code>" or st["over"]:
+            return None
+        if event == "call":
+            if co.co_name == "<module>":
+                return tr
+            if co.co_name.startswith("<") or body(co):
+                return None
+            me = frame.f_locals.get(co.co_varnames[0]) if co.co_argcount > 0 else None
+            if co.co_name == "__init__" and me is not None and _tr_user_cls(type(me)) and id(me) not in st["num"]:
+                args = [[nm, _tr_val(frame.f_locals.get(nm), st)] for nm in co.co_varnames[1:co.co_argcount]]
+                back = frame.f_back
+                if back is not None and back.f_code.co_filename == "<your code>":
+                    add(back, back.f_lineno, nx({"k": "order", "cls": type(me).__name__, "args": args}))
+                st["pend"] = {"k": "box", "cls": type(me).__name__, "def": owner(me, co)}
+            else:
+                st["pend"] = nx({"k": "call", "fn": co.co_name, "def": owner(me, co),
+                                 "self": type(me).__name__ if me is not None and _tr_user_cls(type(me)) else None})
+            return tr
+        if event == "line":
+            st["raised"] = None
+            ev = st["pend"] or {"k": "line"}
+            st["pend"] = None
+            add(frame, frame.f_lineno, ev)
+            return tr
+        if event == "return":
+            if co.co_name == "<module>":
+                return tr
+            if st["raised"] is frame:
+                st["raised"] = frame.f_back
+                st["pend"] = {"k": "raise", "fn": co.co_name}
+                return tr
+            me = frame.f_locals.get(co.co_varnames[0]) if co.co_argcount > 0 else None
+            if co.co_name == "__init__" and me is not None and _tr_user_cls(type(me)):
+                back = frame.f_back
+                inner = back is not None and back.f_code.co_name == "__init__" and back.f_code.co_argcount > 0 and back.f_locals.get(back.f_code.co_varnames[0]) is me
+                if inner:
+                    st["pend"] = {"k": "ret", "fn": "__init__", "def": owner(me, co), "val": None}
+                else:
+                    # one more step while the frame is still there: the box is full
+                    add(frame, frame.f_lineno, nx({"k": "filled", "cls": type(me).__name__, "n": st["num"].get(id(me))}))
+                    st["pend"] = {"k": "made", "n": st["num"].get(id(me)), "cls": type(me).__name__}
+            else:
+                st["pend"] = nx({"k": "ret", "fn": co.co_name, "def": owner(me, co), "val": _tr_val(arg, st)})
+            return tr
+        if event == "exception":
+            st["raised"] = frame
+        return tr
+
+    sys.settrace(tr)
+    return st
+
+def _tr_mold(st):
+    """For each class: [attribute, what __init__ puts there], like ['x', 'x'] for self.x = x."""
+    import ast
+    own = {}
+    try:
+        tree = ast.parse(chr(10).join(st["lines"]))
+    except SyntaxError:
+        return own
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.ClassDef):
+            continue
+        rows = own[node.name] = {}
+        for f in node.body:
+            if not (isinstance(f, ast.FunctionDef) and f.name == "__init__" and f.args.args):
+                continue
+            me = f.args.args[0].arg
+            for n in ast.walk(f):
+                targets = n.targets if isinstance(n, ast.Assign) else [n.target] if isinstance(n, ast.AnnAssign) else []
+                for t in targets:
+                    if isinstance(t, ast.Attribute) and isinstance(t.value, ast.Name) and t.value.id == me and t.attr not in rows:
+                        e = ast.unparse(n.value) if n.value is not None else "?"
+                        rows[t.attr] = e if len(e) <= 14 else e[:13] + "..."
+    out = {}
+    for c in st["classes"]:
+        rows = {}
+        for b in reversed(c.__mro__):
+            if _tr_user_cls(b):
+                rows.update(own.get(b.__name__, {}))
+        out[c.__name__] = [[k, v] for k, v in rows.items()]
+    return out
+
+def _tr_end(st, g, err, errline):
+    sys.settrace(None)
+    s = _tr_snap(st, [("global", g)])
+    s["line"] = errline
+    s["ev"] = {"k": "error" if err else "end", "prev": None if err else st["pend"], "err": err}
+    s["out"] = -1
+    st["steps"].append(s)
+    return {"steps": st["steps"], "over": st["over"], "mold": _tr_mold(st)}
+
+def run_code(code, checks_json, steps=False):
     checks = json.loads(checks_json)
     buf = io.StringIO()
     old = (sys.stdout, sys.stderr, builtins.input)
@@ -2156,10 +2444,23 @@ def run_code(code, checks_json):
     g = {"__name__": "__main__"}
     err = None
     results = []
+    tr = _tr_start(code, buf) if steps else None
+    bad = None
     try:
         exec(compile(code, "<your code>", "exec"), g)
     except BaseException as e:
+        sys.settrace(None)
         err = _err(e)
+        ln = [f.lineno for f in traceback.extract_tb(e.__traceback__) if f.filename == "<your code>"]
+        bad = ln[-1] if ln else None
+        if isinstance(e, SyntaxError) and not ln:
+            tr = None
+    sys.settrace(None)
+    if tr is not None:
+        try:
+            tr = _tr_end(tr, g, err, bad)
+        except BaseException:
+            tr = None
     if err is None:
         for call, want in checks:
             try:
@@ -2170,7 +2471,7 @@ def run_code(code, checks_json):
                 results.append([call, False, _err(e), repr(eval(want, {}))])
     sys.stdout, sys.stderr, builtins.input = old
     pics = _figures()
-    return json.dumps({"out": buf.getvalue(), "err": err, "results": results, "pics": pics})
+    return json.dumps({"out": buf.getvalue(), "err": err, "results": results, "pics": pics, "steps": tr})
 \`;
 let py = null;
 const ready = loadPyodide().then((p) => { py = p; py.runPython(RUNNER); });
@@ -2183,7 +2484,7 @@ onmessage = async (e) => {
     if (/^\\s*(import|from)\\s+matplotlib/m.test(m.code)) { postMessage({ type: "loading", id: m.id }); await py.loadPackage("matplotlib"); py.runPython("import matplotlib.pyplot"); }
     postMessage({ type: "started", id: m.id });
     const fn = py.globals.get("run_code");
-    const out = fn(m.code, JSON.stringify(m.checks || []));
+    const out = fn(m.code, JSON.stringify(m.checks || []), !!m.steps);
     fn.destroy();
     postMessage({ type: "done", id: m.id, res: JSON.parse(out) });
   } catch (err) {
@@ -2210,7 +2511,7 @@ const runner = {
     else if (m.type === "done" && this.job && m.id === this.job.id) { clearTimeout(this.timer); const j = this.job; this.job = null; paintStatus(); j.resolve(m.res); }
   },
   whenReady() { return new Promise((res) => { if (this.ready) res(); else this.waiters.push(res); }); },
-  async run(code, checks) {
+  async run(code, checks, steps) {
     if (!this.worker && !this.failed) this.start();
     if (this.failed) return { out: "", err: this.failed, results: [] };
     await this.whenReady();
@@ -2218,7 +2519,7 @@ const runner = {
     return new Promise((resolve) => {
       const id = ++this.seq;
       this.job = { id, resolve }; paintStatus();
-      this.worker.postMessage({ id, code, checks });
+      this.worker.postMessage({ id, code, checks, steps: !!steps });
     });
   },
   armTimer() {
@@ -2256,22 +2557,34 @@ function errTipHtml(err) {
   const tip = e && Site.errorTip(e[1], e[2]);
   return tip ? `\n<span class="tip">💡 ${esc(tip)}</span>` : "";
 }
+const ST_WAIT = `<p class="st-wait muted">Press Run, then Step <span class="st-key">${Site.RUN_ICON.step}</span>. You see each line run, and what it does.</p>`;
+// Returns { get, set }: read the code, or put other code in the box (the Sandbox uses both).
 function codeBox(host, code, opts) {
   host.innerHTML = `<div class="code"><textarea spellcheck="false" autocomplete="off" aria-label="Python code" rows="${Math.max(3, code.split("\n").length + 1)}"></textarea>
-    <div class="bar"><button type="button" class="btn primary" data-run>${opts.checks ? "Run and check" : "Run"}</button><button type="button" class="btn ghost" data-reset>Reset code</button><span class="st pystat"></span></div>
-    <pre class="out"><span class="muted">Press ${opts.checks ? "Run and check" : "Run"}. What your code prints shows here.</span></pre><div class="graphs"></div></div>${opts.checks ? '<ul class="res"></ul>' : ""}`;
+    <div class="bar"><button type="button" class="btn primary" data-run>${opts.checks ? "Run and check" : "Run"}</button>${opts.steps ? '<button type="button" class="btn" data-edit>← Edit code</button>' : ""}${opts.noReset ? "" : '<button type="button" class="btn ghost" data-reset>Reset code</button>'}<span class="st pystat"></span></div>
+    <pre class="out"><span class="muted">Press ${opts.checks ? "Run and check" : "Run"}. What your code prints shows here.</span></pre><div class="graphs"></div></div>${opts.steps ? `<div class="st-host">${ST_WAIT}</div>` : ""}${opts.checks ? '<ul class="res"></ul>' : ""}`;
   const ta = $("textarea", host);
   ta.value = opts.saved != null ? opts.saved : code;
   ta.addEventListener("keydown", (e) => {
     if (e.key === "Tab" && !e.shiftKey) { e.preventDefault(); const s = ta.selectionStart; ta.setRangeText("    ", s, ta.selectionEnd, "end"); ta.dispatchEvent(new Event("input")); }
   });
   ta.addEventListener("input", () => { if (opts.onChange) opts.onChange(ta.value); });
-  $("[data-reset]", host).addEventListener("click", () => { ta.value = code; if (opts.onChange) opts.onChange(code); });
+  if (!opts.noReset) $("[data-reset]", host).addEventListener("click", () => { ta.value = code; if (opts.onChange) opts.onChange(code); });
+  // Step view: the code box closes while you step, and "Edit code" opens it again.
+  const edit = $("[data-edit]", host);
+  const stopSteps = () => {
+    const f = $(".st-host", host); if (f._stop) f._stop();
+    host.classList.remove("stepping"); f.innerHTML = ST_WAIT;
+  };
+  if (edit) edit.addEventListener("click", () => { stopSteps(); ta.focus(); });
   $("[data-run]", host).addEventListener("click", async () => {
     const out = $(".out", host);
     out.innerHTML = '<span class="muted">Running…</span>';
-    const r = await runner.run(ta.value, opts.checks || []);
+    const r = await runner.run(ta.value, opts.checks || [], opts.steps);
     out.innerHTML = (r.out ? esc(r.out) : "") + (r.err ? `<span class="err">${esc(r.err)}</span>${errTipHtml(r.err)}` : "") || (r.pics && r.pics.length ? '<span class="muted">(nothing printed · the graph is below)</span>' : '<span class="muted">(nothing printed)</span>');
+    if (opts.steps) {
+      if (r.steps) { stepView($(".st-host", host), r.steps, ta.value, r.out || ""); host.classList.add("stepping"); const b = $('[data-a="step"]', host); if (b) b.focus({ preventScroll: true }); host.scrollIntoView({ block: "nearest" }); }
+    }
     const gr = $(".graphs", host); gr.innerHTML = (r.pics || []).map((b) => `<img alt="The graph your code drew" src="data:image/png;base64,${b}">`).join("");
     if (opts.checks) {
       const ul = $(".res", host);
@@ -2286,6 +2599,7 @@ function codeBox(host, code, opts) {
     }
   });
   paintStatus();
+  return { get: () => ta.value, set: (v) => { if (edit) stopSteps(); ta.value = v; ta.dispatchEvent(new Event("input")); } };
 }
 
 /* ---------- page ---------- */
@@ -2363,10 +2677,6 @@ function renderPage(pg) {
       const c = card("Explore", "", `<h3>How fast do the steps grow?</h3><div class="host"></div>`, "plain");
       body.appendChild(c); makeGrowth($(".host", c)); continue;
     }
-    if (b.type === "objects") {
-      const c = card("Explore", "", `<h3>Names and objects</h3><div class="host"></div>`, "plain");
-      body.appendChild(c); makeObjects($(".host", c)); continue;
-    }
     if (b.type === "viz") {
       const c = card("Picture it", "", `<h3>${esc(b.title)}</h3><div class="host"></div>`, "plain");
       body.appendChild(c); makeViz($(".host", c), b.kind); continue;
@@ -2385,7 +2695,7 @@ function renderPage(pg) {
     }
     if (b.type === "run") {
       const c = card("Example", "", `<h3>${esc(b.title)}</h3><p>${b.note || ""}</p><div class="host"></div>`, "plain");
-      body.appendChild(c); codeBox($(".host", c), b.code, {}); continue;
+      body.appendChild(c); codeBox($(".host", c), b.code, { steps: b.steps }); continue;
     }
     if (b.type === "try") {
       const k = pg.id + ":" + b.key, isDone = !!s[b.key];
@@ -2403,12 +2713,68 @@ function renderPage(pg) {
   }
 }
 
+/* ---------- OOP Sandbox (#py-sandbox): like the Flowchart Sandbox, for classes. Not a step. ---------- */
+const SANDBOX_CODE = `class Car:
+    def __init__(self, color, speed):
+        self.color = color
+        self.speed = speed
+
+    def speed_up(self, n):
+        self.speed = self.speed + n
+
+a = Car("red", 40)
+b = Car("blue", 60)
+a.speed_up(20)
+print("a is", a.color, "with speed", a.speed)
+print("b is", b.color, "with speed", b.speed)
+`;
+function renderSandboxPage() {
+  const main = $("#main");
+  main.innerHTML = `<div class="pg"><header><div class="khead"><p class="kicker">Sandbox</p><p class="pystat"></p></div><h1>Build your own factory</h1>
+    <p class="lede">Write your own classes and watch them work. Each class is a factory, and each object is a box that comes out of it.</p></header>
+    <div class="body"><div class="prose"><ol>
+      <li>Write a <code>class</code>. Its <code>__init__</code> is the mold of the factory.</li>
+      <li>Under the class, make some objects, like <code>a = Car("red", 40)</code>.</li>
+      <li>Press <b>Run</b>, then <b>Step</b> again and again. Watch the boxes come out.</li>
+      <li>Press <b>Edit code</b> to change something, and run it again.</li>
+      <li>Press <b>Save .py</b> to keep your code. Open it again later here, or in any Python program.</li>
+    </ol></div>
+    <div class="sb-tools">
+      <button type="button" class="btn primary" id="savepy">Save .py</button>
+      <label class="btn">Open .py<input type="file" id="openpy" accept=".py,text/x-python,text/plain" hidden></label>
+      <span class="grow"></span>
+      <button type="button" class="btn warn" id="newpy">New</button>
+    </div>
+    <p class="muted" id="sbmsg" aria-live="polite"></p>
+    <section class="card plain sbx"><div class="host"></div></section></div></div>`;
+  const box = codeBox($(".host", main), SANDBOX_CODE, { steps: true, noReset: true, saved: store.get("sandbox:code"), onChange: (v) => store.set("sandbox:code", v) });
+  const msg = (t) => { $("#sbmsg").textContent = t; };
+  $("#savepy").addEventListener("click", () => {
+    const m = /^class\s+([A-Za-z_]\w*)/m.exec(box.get()), name = (m ? m[1].toLowerCase() : "sandbox") + ".py";
+    Site.download(new Blob([box.get()], { type: "text/x-python" }), name); msg("Saved " + name + ".");
+  });
+  $("#openpy").addEventListener("change", async (e) => {
+    const f = e.target.files && e.target.files[0]; e.target.value = ""; if (!f) return;
+    if (f.size > 200000) { msg("This file is too big for the Sandbox."); return; }
+    box.set((await f.text()).replace(/\r\n?/g, "\n")); msg("Opened " + f.name + ". Press Run.");
+  });
+  $("#newpy").addEventListener("click", async () => {
+    if (!(await Site.ask("Start again?", "<p>Your code in the Sandbox will be replaced by the Car example. To keep it, press <b>Cancel</b> and use <b>Save .py</b> first.</p>", "Yes, start again"))) return;
+    box.set(SANDBOX_CODE); msg("Started again with the Car example.");
+  });
+}
+
 function renderNav(id) {
   $("#nav").innerHTML = Site.sideNav({ kind: "guide", id });
   Site.foldNav($("#nav"), (Site.STEPS.find((x) => x.kind === "guide" && x.id === id) || {}).module || Site.nowModule());
 }
 function route() {
   const h = location.hash.slice(1);
+  if (h === "py-sandbox") {
+    renderSandboxPage(); renderNav("py-sandbox"); paintStatus();
+    document.title = "OOP Sandbox · Python guide";
+    window.scrollTo(0, 0); return;
+  }
   const pg = PAGES.find((p) => p.id === h) || PAGES[0];
   renderPage(pg); renderNav(pg.id);
   document.title = pg.title + " · Python guide";

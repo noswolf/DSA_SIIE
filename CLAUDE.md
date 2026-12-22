@@ -16,9 +16,9 @@ Rules for TAs and AI agents who edit the website in `docs/`. Paths in this file 
 
 1. Every problem is a **function**: it takes values as parameters and `return`s the answer. No `input()`, and `print` is never the answer.
 2. Per lab: `labNN.md` (problems) · one starter file per problem `labNN_p1.py` … `labNN_p7.py` (lab03 problem 7 has no starter file) · one `test_labNN.py` that loads each problem on its own (no file = `NO FILE` · broken file = `could not load` for that problem only). Run `python test_labNN.py` or `python test_labNN.py 3` with plain Python 3, no pytest.
-3. 7 problems per lab (lab01 has 6): problems 1–2 also have a flowchart (a `.json` saved from the website + the function · the TA checks by having the student open the .json and run it · PNG optional) · problems 3–6: function only · lab03 problems 7 and 9 = timeit + matplotlib graphs checked by the TA (`*(check: by TA)*` in the heading · no test, not counted) · lab03 has 9 problems: 4 is skipped, 5–6 are challenges, 8 = `in_all_three` · lab04 problem 7 = `class Chain`. Every problem counts the same: the Python step is done when every problem (not skipped) passes.
+3. 7 problems per lab (lab01 has 6): problems 1–2 also have a flowchart (a `.json` saved from the website + the function · the TA checks by having the student open the .json and run it · PNG optional) · problems 3–6: function only · lab03 problems 7 and 9 = timeit + matplotlib graphs checked by the TA (`*(check: by TA)*` in the heading · no test, not counted) · lab03 has 9 problems: 4 is skipped, 5–6 are challenges, 8 = `in_all_three` · lab04 has 11 problems, all pure OOP (no stack / queue / hash table / linked list: those are taught in later sessions of the main course). Every problem counts the same: the Python step is done when every problem (not skipped) passes.
 4. Every problem has 3 hint levels in `<details>`: idea → flowchart outline in words → pseudo-code.
-5. Use only what has been taught: lab01 = function + if/else + `%` (no loops needed) · lab02 = loops + str/list/tuple/dict · lab03 = counting steps + Big-O (problems 1–6 have no graph to hand in · problem 7 is a graph shown to the TA) · lab04 = a class in every problem. Only lab01–02 have flowcharts, and the Flowchart Lab holds only numbers / strings / bools, so lab02 problems 1–2 must use numbers or strings.
+5. Use only what has been taught: lab01 = function + if/else + `%` (no loops needed) · lab02 = loops + str/list/tuple/dict · lab03 = counting steps + Big-O (problems 1–6 have no graph to hand in · problem 7 is a graph shown to the TA) · lab04 = a class in every problem, using only list / tuple / dict inside (no rules like "do not use len()" that make students learn something new). Only lab01–02 have flowcharts, and the Flowchart Lab holds only numbers / strings / bools, so lab02 problems 1–2 must use numbers or strings.
 6. The website says **Module**, not week: Module 1 = if/else (first morning) · Module 2 = loops + collections (first afternoon) · Module 3 = matplotlib + Big-O · Module 4 = OOP. In code: `modules` / `openModules` / `step.module`.
 7. `lab01/` is the model. Make every new lab look like lab01.
 
@@ -31,7 +31,8 @@ Rules for TAs and AI agents who edit the website in `docs/`. Paths in this file 
 - Page heading: a 1–2 sentence lede + `goals: [...]` + progress bar. Examples use `steps: [...]` (short numbered steps) instead of long paragraphs.
 - Sidebar 260px on every page. `scrollbar-gutter:stable` on `.side` and `html` stops content from jumping.
 - Every code box gets syntax colours automatically (`Site.hlPy`). Add `data-nohl` to a `<pre>` that is not Python.
-- Shared parts in `site.js`: `Site.goals` · `Site.progress` / `Site.setProgress` · `Site.foldNav` · `Site.howTo` (how-to box: open the first time, folded after) · `Site.errorTip` (the 💡 line under an error).
+- **Reuse before you draw.** Before you add a button, an icon, a control bar or a box, look for one that is already on the website and use the same one. If it lives inside one page, move it to `site.js` and call it from both pages. Do not copy it and do not make a new look. Make a new one only when nothing fits.
+- Shared parts in `site.js`: `Site.goals` · `Site.progress` / `Site.setProgress` · `Site.foldNav` · `Site.howTo` (how-to box: open the first time, folded after) · `Site.errorTip` (the 💡 line under an error). · `Site.runBar` / `Site.paintRunBar` / `Site.RUN_ICON` (Back · Run · Step · Reset · Speed) · `Site.download` (save a file).
 - Look options in `site-config.js`: `sideCurrentModuleOnly` (left menu shows only this page's module · `false` = every module, folded) · `goalsStyle` (`"text"` / `"boxes"` / `"off"`) · `projectorMode` (`false` for now · the code stays in `Site.projector` but is not finished).
 - You may change the look, but keep the taught content, the problems and the tests as they are.
 
@@ -62,8 +63,10 @@ Rules for TAs and AI agents who edit the website in `docs/`. Paths in this file 
 ## Python guide (`guide-web/index.html`)
 
 - An interactive guide for practice, not a place to check lab work.
-- Module 1: `py-setup` (install Python · IDLE · watch out for `.py.txt`) · Module 2: `py-strings` `py-lists` `py-tuples` `py-dicts` `py-functions` · Module 3: `py-plots` `py-steps` `py-bigo` `py-timeit` · Module 4: `py-classes` `py-methods` `py-objlists` `py-inherit`.
+- Module 1: `py-setup` (install Python · IDLE · watch out for `.py.txt`) · Module 2: `py-strings` `py-lists` `py-tuples` `py-dicts` `py-functions` · Module 3: `py-plots` `py-steps` `py-bigo` `py-timeit` · Module 4: `py-classes` `py-classattr` `py-methods` `py-strrepr` `py-objlists` `py-inherit` `py-abc` (no data-structure pages: stack · queue · hash table · linked list belong to later sessions).
 - Blocks on a page: `text` · `explore` · `run` · `try` (checked with `checks: [[call, expected]]` · several statements separated by `; `, the last one is the checked value) · `quiz`.
+- `run` with `steps: true` (every Run box of Module 4 and the OOP Sandbox) shows the step view, with the same buttons as the flowcharts (`Site.runBar`). The code runs once with `sys.settrace` (`_tr_start` / `_tr_end` in the worker), every line is recorded, and `stepView` walks through the record: each class is a factory with a dashed mold inside (the places `__init__` fills, from `_tr_mold`), the values of the call take those places, and the box comes out solid with its name on it. One short text per step (`story`). Objects are followed with weak references, so a box leaves the picture only when Python really drops it. At most 300 steps are shown; the code still runs to the end.
+- `#py-sandbox` is the OOP Sandbox, the partner of the Flowchart Sandbox: students write their own classes and watch them in the step view. Save .py / Open .py / New use the same toolbar (`.sb-tools`) and `Site.download`. Not a step, open in every module. The code is kept in the browser. The left menu links it under the Flowchart Sandbox (`site.js` `sideNav` and the menu in `flowchart-web`).
 - Runs on Pyodide in a worker (5-second timeout · `input()` does not work) and needs the internet. matplotlib loads on first import in 10–20 seconds, not counted in the time limit.
 
 ## Python Lab (`lab-web/index.html`)
@@ -76,7 +79,7 @@ Rules for TAs and AI agents who edit the website in `docs/`. Paths in this file 
 - Starter files hold only the function + docstring: no `pass`, no other code.
 - The "Draw it first?" box links to the Sandbox. It shows when the lab has a Flowchart, for problem 3 and up, and when test values are numbers / strings.
 - The "Run all tests" button and the in-page code editor are hidden (`#runall` `hidden` · `SHOW_EDITOR = false`).
-- lab04: a case in `test_lab04.py` = `(class args, [(method, args, expected)])` · args `None` = read an attribute · `ANY` = value not checked.
+- lab04: a case in `test_lab04.py` = `(class args, [(method, args, expected)])` · args `None` = read an attribute · `ANY` = value not checked · `New("Book", "Dune", 1965)` = an object made from the student's own class (as the case's class args, or inside method args) · `name="b"` keeps it so a step `"b.available"` can look at it again · `STR("6/8")` = must return an object (not a string) that prints as this · steps `CANNOT` = the class must be abstract. `lab04.ipynb` problems 4–11 check cells use the same cases.
 
 ## Check after editing
 

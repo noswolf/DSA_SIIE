@@ -1,7 +1,7 @@
 """
-Lab 04, Problem 7 - Follow the Chain
+Lab 04, Problem 7 - Shapes
 
-Write the methods of the class below. Save this file as lab04_p7.py.
+Write the methods of the classes below. Save this file as lab04_p7.py.
 - Do NOT use input(). The test file makes objects and calls the methods for you.
 - Do NOT print the answer. Use `return` to send it back.
 
@@ -10,17 +10,34 @@ Check your work (the test file must be in the same folder):
 """
 
 
-class Chain:
-    """c = Chain(["C", "A", "B"], [None, 2, 0], 1) -> c.to_list() is ["A", "B", "C"]."""
+class Shape:
+    """Every shape has area() and describe(). Make Shape abstract: nobody can write Shape()."""
+    name = "Shape"
 
-    def __init__(self, values, nxt, head):
-        """Keep values, nxt and head."""
+    def area(self):
+        """Every child class writes its own area()."""
 
-    def to_list(self):
-        """Walk from head, following nxt. Return the items in chain order."""
+    def describe(self):
+        """Return "<name> with area <area rounded to 2 places>", for example "Circle with area 12.56"."""
 
-    def length(self):
-        """Return how many items are in the chain (walk it)."""
 
-    def insert_after(self, i, value):
-        """Add value at the end of values, link it right after item i. Return its index."""
+class Circle(Shape):
+    """c = Circle(2) -> c.area() is 12.56 (use 3.14 for pi)."""
+    name = "Circle"
+
+    def __init__(self, radius):
+        """Store radius."""
+
+    def area(self):
+        """Return 3.14 * radius * radius."""
+
+
+class Square(Shape):
+    """s = Square(3) -> s.area() is 9."""
+    name = "Square"
+
+    def __init__(self, side):
+        """Store side."""
+
+    def area(self):
+        """Return side * side."""

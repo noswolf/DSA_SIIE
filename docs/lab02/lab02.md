@@ -70,21 +70,7 @@ Careful: the loop changes the number, so keep a copy of `n` for the last step.
 
 <details><summary>Hint 2 — the flowchart</summary>
 
-`total = 0` and `m = n`. A while loop `m > 0`: inside it, `total = total + m % 10` and `m = m // 10`.
-After the loop, a diamond `n % total == 0`: True → return `True`, False → return `False`.
-
-</details>
-
-<details><summary>Hint 3 — pseudo-code</summary>
-
-```
-total = 0
-m = n
-while m > 0:
-    add the last digit of m to total
-    remove the last digit of m
-return (n divided by total leaves 0)
-```
+Keep a copy of `n`, because you need it again at the end. Take the digits off one by one in a loop and add them up (the lessons showed which operators give and remove the last digit). Then check whether `n` can be divided by the total.
 
 </details>
 
@@ -132,21 +118,7 @@ So: take the last digit, remove it, and do it again until `n` is 0. You get the 
 
 <details><summary>Hint 2 — the flowchart</summary>
 
-A diamond `n == 0` first: True → return `"0"`.
-Then `bits = ""` and a while loop `n > 0`: inside it, `bits = str(n % 2) + bits` and `n = n // 2`. After the loop, return `bits`.
-
-</details>
-
-<details><summary>Hint 3 — pseudo-code</summary>
-
-```
-if n is 0: return "0"
-bits = ""
-while n > 0:
-    put the remainder of n ÷ 2 in front of bits
-    n = n // 2
-return bits
-```
+Deal with 0 on its own. Then keep dividing by 2: each remainder is one bit. Think about which end of the string each new bit goes on.
 
 </details>
 
@@ -185,22 +157,7 @@ Start with an empty list. Go over 1 to n. For each number, find the right string
 
 <details><summary>Hint 2 — the steps</summary>
 
-`result = []`. A for loop over `range(1, n + 1)`. Inside: diamonds in this order: `i % 15 == 0`? → `i % 3 == 0`? → `i % 5 == 0`? → else. Each path appends one string.
-Why check 15 first? Because 15 can also be divided by 3, so the `"Fizz"` diamond would catch it.
-
-</details>
-
-<details><summary>Hint 3 — pseudo-code</summary>
-
-```
-result = empty list
-for i from 1 to n:
-    if i can be divided by 3 and by 5: add "FizzBuzz"
-    else if i can be divided by 3: add "Fizz"
-    else if i can be divided by 5: add "Buzz"
-    else: add str(i)
-return result
-```
+Start with an empty list and go over every number from 1 to n. Decide which string each number gets. Think about the order of your checks: 15 can also be divided by 3.
 
 </details>
 
@@ -232,21 +189,7 @@ Start with an empty dictionary. Go over the characters. If a character is alread
 
 <details><summary>Hint 2 — the steps</summary>
 
-`counts = {}`. A for loop `ch` over `word`. Inside: a diamond `ch in counts`: True → `counts[ch] = counts[ch] + 1`, False → `counts[ch] = 1`. After the loop, return `counts`.
-
-</details>
-
-<details><summary>Hint 3 — pseudo-code</summary>
-
-```
-counts = empty dictionary
-for each character ch in word:
-    if ch is a key of counts: add 1 to counts[ch]
-    else: counts[ch] = 1
-return counts
-```
-
-A shorter way: `counts[ch] = counts.get(ch, 0) + 1`.
+Start with an empty dictionary and look at each character. Is it already a key? If yes, its count goes up by 1. If not, it starts at 1.
 
 </details>
 
@@ -281,23 +224,7 @@ The item at index `i` goes to index `(i + k) % n`, where `n` is the length. `%` 
 
 <details><summary>Hint 2 — the steps</summary>
 
-`n = len(nums)`. If `n == 0`, return `[]`.
-Make a list of n zeros: `result = [0] * n`. A for loop `i` over `range(n)`: inside, `result[(i + k) % n] = nums[i]`. Return `result`.
-
-</details>
-
-<details><summary>Hint 3 — pseudo-code</summary>
-
-```
-n = length of nums
-if n is 0: return []
-result = a list of n zeros
-for i from 0 to n - 1:
-    result[(i + k) % n] = nums[i]
-return result
-```
-
-Another way: with `k = k % n`, the answer is `nums[n - k:] + nums[:n - k]`.
+Make a result list of the same length first. Each item moves k places to the right. Which operator brings a position that goes past the end back to the start? Watch out for an empty list.
 
 </details>
 
@@ -331,23 +258,7 @@ Two loops. The first loop counts every word in a dictionary (like problem 4, but
 
 <details><summary>Hint 2 — the steps</summary>
 
-Loop 1: `for w in words:` count into `counts`.
-Loop 2: `best = words[0]`. `for w in words:` a diamond `counts[w] > counts[best]` → `best = w`.
-Going over `words` (not over the dictionary) in loop 2, and using `>` (not `>=`), keeps the first word when there is a tie.
-
-</details>
-
-<details><summary>Hint 3 — pseudo-code</summary>
-
-```
-words = text.split()
-counts = empty dictionary
-for each w in words: add 1 to counts[w]
-best = the first word
-for each w in words:
-    if counts[w] > counts[best]: best = w
-return (best, counts[best])
-```
+Use two loops. The first one counts every word. The second one finds the word with the biggest count. For a tie, think about the order you go through the words, and whether you should use `>` or `>=`.
 
 </details>
 
@@ -404,19 +315,6 @@ Keep a counter. Start it at 1, for the first number. Each time you make a new nu
 
 <details><summary>Hint 2 — the flowchart</summary>
 
-`count = 1`, then a while loop `n != 1`. Inside it, a diamond `n % 2 == 0`: True → `n = n // 2`, False → `n = 3 * n + 1`. After the diamond, `count = count + 1`. After the loop, return `count`.
-
-</details>
-
-<details><summary>Hint 3 — pseudo-code</summary>
-
-```
-count = 1
-while n is not 1:
-    if n is even: n = n // 2
-    else: n = 3 * n + 1
-    add 1 to count
-return count
-```
+Keep a counter that starts at 1 (n itself counts). Loop until n becomes 1. Each time, use the rule for an even or an odd number, then count one more.
 
 </details>

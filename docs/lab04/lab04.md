@@ -78,18 +78,7 @@ r.is_square()   # False
 
 <details><summary>Hint 2 — the steps</summary>
 
-In `__init__`: `self.width = width` and `self.height = height`. In `area`: `return self.width * self.height`. The other two are the same idea.
-
-</details>
-
-<details><summary>Hint 3 — pseudo-code</summary>
-
-```
-__init__(self, width, height): remember width and height
-area(self):      return width * height
-perimeter(self): return 2 * (width + height)
-is_square(self): return width == height
-```
+`__init__` saves the two parameters in attributes of `self`. Each method reads those attributes to work out its answer.
 
 </details>
 
@@ -130,18 +119,7 @@ The object must remember two things: the owner and the balance. Every method cha
 
 <details><summary>Hint 2 — the steps</summary>
 
-`__init__`: `self.owner = owner` and `self.balance = 0`. `withdraw`: if `amount > self.balance`, return `False` at once. Else take it out and return `True`.
-
-</details>
-
-<details><summary>Hint 3 — pseudo-code</summary>
-
-```
-deposit(amount):  balance = balance + amount; return balance
-withdraw(amount): if amount > balance: return False
-                  balance = balance - amount; return True
-get_balance():    return balance
-```
+A new account starts with a balance of 0. In `withdraw`, check first whether there is enough money. Take the money out only when there is.
 
 </details>
 
@@ -179,22 +157,7 @@ Turn the time into minutes since 00:00, add, then turn it back: hours with `//` 
 
 <details><summary>Hint 2 — the steps</summary>
 
-`total = self.hour * 60 + self.minute + minutes` · `self.hour = (total // 60) % 24` · `self.minute = total % 60`. In `show`, add a `"0"` in front of a number with one digit.
-
-</details>
-
-<details><summary>Hint 3 — pseudo-code</summary>
-
-```
-tick(minutes):
-    total = hour * 60 + minute + minutes
-    hour = (total // 60) % 24
-    minute = total % 60
-show():
-    h = str(hour), m = str(minute)
-    if h has 1 character: h = "0" + h   (the same for m)
-    return h + ":" + m
-```
+Turn the time into minutes after midnight, add the new minutes, then turn it back into hours and minutes. A day has 24 hours. In `show`, a number below 10 needs a `0` in front.
 
 </details>
 
@@ -236,21 +199,7 @@ Inside `add` there are two fractions: `self` and `other`. Read `self.top`, `self
 
 <details><summary>Hint 2 — the steps</summary>
 
-`top = self.top * other.bottom + other.top * self.bottom` · `bottom = self.bottom * other.bottom` · `return Fraction(top, bottom)`. In `__str__`, join the numbers with `str(...)` and `"/"`.
-
-</details>
-
-<details><summary>Hint 3 — pseudo-code</summary>
-
-```
-__init__(self, top, bottom): remember top and bottom
-to_float(self): return top / bottom
-add(self, other):
-    new_top = self.top * other.bottom + other.top * self.bottom
-    new_bottom = self.bottom * other.bottom
-    return Fraction(new_top, new_bottom)
-__str__(self): return str(top) + "/" + str(bottom)
-```
+Add the two fractions the way you do on paper: give them the same bottom first. Return a new `Fraction` and do not change `self`. In `__str__`, the numbers must become strings.
 
 </details>
 
@@ -306,27 +255,7 @@ The library does not copy the book's data. It keeps the `Book` objects in `self.
 
 <details><summary>Hint 2 — the steps</summary>
 
-`__init__`: `self.books = []`. `add`: `append`, then `return len(self.books)`. `borrow(title)`: loop; when `book.title == title`, return `book.borrow()` (the book already knows if it is out). After the loop, return `False`.
-
-</details>
-
-<details><summary>Hint 3 — pseudo-code</summary>
-
-```
-Book.borrow(self):
-    if not available: return False
-    available = False
-    return True
-
-Library.count_available(self):
-    count = 0
-    for each book in books: if book.available: count = count + 1
-    return count
-Library.titles_after(self, year):
-    out = []
-    for each book in books: if book.year > year: add book.title to out
-    return out
-```
+The library keeps a list of `Book` objects. Each method loops over that list and asks the books. Let the `Book` decide if it can be borrowed.
 
 </details>
 
@@ -374,21 +303,7 @@ Guide: [Inheritance](https://noswolf.github.io/DSA_SIIE/guide-web/index.html#py-
 
 <details><summary>Hint 2 — the steps</summary>
 
-`Player.__init__` stores `self.name` and `self.team`. `FootballPlayer.__init__` calls `super().__init__(name, team)`, then stores `self.number` and `self.position`. In `__str__`, turn the number into text with `str(...)`.
-
-</details>
-
-<details><summary>Hint 3 — pseudo-code</summary>
-
-```
-Player.is_same_team(self, other): return self.team == other.team
-
-FootballPlayer.__init__(self, name, team, number, position):
-    super().__init__(name, team)
-    remember number and position
-FootballPlayer.is_same_position(self, other): return self.position == other.position
-FootballPlayer.__str__(self): return name + " #" + str(number) + " (" + position + ")"
-```
+`Player` stores the name and the team. `FootballPlayer` lets its parent store those two, then stores its own extra attributes. In `__str__`, numbers must become strings.
 
 </details>
 
@@ -440,20 +355,7 @@ In `describe`, `self` is a `Circle` or a `Square`. So `self.name` and `self.area
 
 <details><summary>Hint 2 — the steps</summary>
 
-Put `@abstractmethod` on the line above `def area(self):` in `Shape`. In `describe`, return `self.name + " with area " + str(round(self.area(), 2))`.
-
-</details>
-
-<details><summary>Hint 3 — pseudo-code</summary>
-
-```
-Shape(ABC):
-    @abstractmethod
-    area(self): (nothing here: every child writes its own)
-    describe(self): return name + " with area " + str(round(area(), 2))
-Circle(Shape): area(self): return 3.14 * radius * radius
-Square(Shape): area(self): return side * side
-```
+Mark `area` in `Shape` as an abstract method, so every shape must write its own. `describe` asks the shape for its area, rounds it, and builds the sentence.
 
 </details>
 
@@ -496,24 +398,7 @@ Guide: [Class attributes](https://noswolf.github.io/DSA_SIIE/guide-web/index.htm
 
 <details><summary>Hint 2 — the steps</summary>
 
-In `grade`, check from the top grade down: `if t >= 80` … `elif t >= 70` … The first one that is true wins. In `passed`, compare with `Student.PASS_MARK`.
-
-</details>
-
-<details><summary>Hint 3 — pseudo-code</summary>
-
-```
-total(self): return midterm + final
-grade(self):
-    t = total()
-    if t >= 80: return "A"
-    elif t >= 70: return "B"
-    elif t >= 60: return "C"
-    elif t >= 50: return "D"
-    return "F"
-passed(self): return total() >= Student.PASS_MARK
-__str__(self): return name + ": " + str(total()) + " (" + grade() + ")"
-```
+In `grade`, check from the top grade down. The first one that is true wins. In `passed`, use the pass mark that belongs to the class.
 
 </details>
 
@@ -563,26 +448,7 @@ The employee does not look at the money itself. It asks its wallet: `self.wallet
 
 <details><summary>Hint 2 — the steps</summary>
 
-In `buy`: `if not self.wallet.pay(price): return False`. Then `self.energy = min(100, self.energy + energy)` and return `True`. In `work`, use `max(0, ...)` so the energy never goes below 0.
-
-</details>
-
-<details><summary>Hint 3 — pseudo-code</summary>
-
-```
-Wallet.pay(self, amount):
-    if amount > balance: return False
-    balance = balance - amount
-    return True
-
-Employee.buy(self, price, energy):
-    if wallet.pay(price) is False: return False
-    self.energy = min(100, self.energy + energy)
-    return True
-Employee.work(self, hours):
-    self.energy = max(0, self.energy - 10 * hours)
-    return self.energy
-```
+In `buy`, ask the wallet to pay first. If it cannot, stop there. Otherwise add the energy, but never above 100. In `work`, the energy never goes below 0.
 
 </details>
 
@@ -634,21 +500,7 @@ When you call `c.move()`, Python looks for `move` in `Car` first. It finds it th
 
 <details><summary>Hint 2 — the steps</summary>
 
-Each `move` has the same shape: `if self.fuel < need: return "Please add fuel."`, then take the fuel away and return the word.
-
-</details>
-
-<details><summary>Hint 3 — pseudo-code</summary>
-
-```
-Vehicle.refuel(self, amount): fuel = fuel + amount; return fuel
-Vehicle.move(self):
-    if fuel < 10: return "Please add fuel."
-    fuel = fuel - 10
-    return "Moved"
-Car.move(self):   the same with 50 and "Drove"
-Plane.move(self): the same with 200 and "Flew"
-```
+Every `move` has the same shape: check the fuel first, and if there is not enough, return the message. Otherwise use the fuel and return the word.
 
 </details>
 
@@ -701,23 +553,6 @@ ann.cast(Heal(), bo)       # False   (10 mana is not enough)
 
 <details><summary>Hint 2 — the steps</summary>
 
-`Spell` gets `@abstractmethod` on `use`. In `Fireball.use`: `target.hp = max(0, target.hp - 30)`. In `Heal.use`: `caster.hp = caster.hp + 25`. In `Wizard.cast`: check the mana, take it away, call `spell.use(self, target)`, return `True`.
-
-</details>
-
-<details><summary>Hint 3 — pseudo-code</summary>
-
-```
-Wizard.cast(self, spell, target):
-    if mana < spell.cost: return False
-    mana = mana - spell.cost
-    spell.use(self, target)
-    return True
-Wizard.is_alive(self): return hp > 0
-
-Spell(ABC): cost = 0, @abstractmethod use(self, caster, target)
-Fireball(Spell): cost = 20, use: target.hp = max(0, target.hp - 30)
-Heal(Spell):     cost = 15, use: caster.hp = caster.hp + 25
-```
+`Spell` is abstract, so mark `use` as an abstract method. Each spell changes the hp of the target or the caster (hp never goes below 0). In `cast`, check the mana first, then pay it and use the spell.
 
 </details>

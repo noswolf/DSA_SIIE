@@ -80,22 +80,7 @@ You only need to ask "is the score at least ...?" from the top grade down. The f
 
 <details><summary>Hint 2 — the flowchart</summary>
 
-First diamond: is the score outside 0–100? If yes, return `"ERR"`.
-Then a chain of diamonds on the False side: `score >= 80`? → `"A"`. Otherwise `score >= 75`? → `"B+"`. ... The last False is `"F"`.
-
-</details>
-
-<details><summary>Hint 3 — pseudo-code</summary>
-
-```
-if score is below 0 or above 100: return "ERR"
-else if score >= 80: return "A"
-else if score >= 75: return "B+"
-...
-else: return "F"
-```
-
-In Python, "else if" is written `elif`.
+First check whether the score is outside 0–100. Then ask about the grades from the top grade down. The first True answer gives the grade, and the last False is the lowest grade.
 
 </details>
 
@@ -138,20 +123,7 @@ The special points (on an axis or at the origin) are easy to forget. Check them 
 
 <details><summary>Hint 2 — the flowchart</summary>
 
-Order of the diamonds: `x == 0 and y == 0`? → `x == 0`? → `y == 0`? → then the quadrants.
-Why this order? `(0, 0)` has `x == 0` too, so the origin must be checked before the y-axis.
-
-</details>
-
-<details><summary>Hint 3 — pseudo-code</summary>
-
-```
-if x is 0 and y is 0: return "O"
-else if x is 0: return "Y"
-else if y is 0: return "X"
-else if x > 0 and y > 0: return "Q1"
-...
-```
+Check the special places (the origin and the two axes) before the quadrants. Think about `(0, 0)`: it is on both axes, so which check must come first?
 
 </details>
 
@@ -186,7 +158,7 @@ The point is inside when its **distance** to the center is at most `r`. Distance
 
 <details><summary>Hint 2 — the flowchart</summary>
 
-Two Assign blocks: `dx = x - cx`, `dy = y - cy`. One diamond: `dx * dx + dy * dy <= r * r`. Comparing the squares means you do not need a square root.
+Work out how far the point is from the center, in x and in y. Then compare that distance with `r`. Tip: if you compare the squares, you do not need a square root.
 
 </details>
 
@@ -238,9 +210,7 @@ Check first, calculate after. If you calculate first, a bad triangle can give an
 
 <details><summary>Hint 2 — the flowchart</summary>
 
-Diamond 1: any side `<= 0`? → return `-1`.
-Diamond 2: `a + b <= c or a + c <= b or b + c <= a`? → return `-1`.
-Then Assign `s`, Assign `area`, Return `round(area, 2)`.
+Check first, calculate after. Can these three sides make a triangle? No side can be 0 or less, and any two sides together must be longer than the third. Only then work out `s` and the area, and round it.
 
 </details>
 
@@ -285,15 +255,14 @@ Do it in two steps. Step 1: turn the year into AD. Step 2: work out the century 
 
 <details><summary>Hint 2 — the flowchart</summary>
 
-Diamond on `era`: `"AD"` → `ad = year`; `"BE"` → `ad = year - 543`; anything else → return `-1`.
-Then a diamond `ad < 1` → return `-1`. Then work out the century.
+First turn the year into an AD year (a BE year is 543 years more than the same AD year). An unknown era, or a year before 1 AD, gives `-1`. Then work out the century.
 
 </details>
 
 <details><summary>Hint 3 — the century</summary>
 
 Try these by hand: 1 → 1, 100 → 1, 101 → 2, 2000 → 20, 2001 → 21.
-`(ad - 1) // 100` gives 0 for years 1–100, 1 for years 101–200, ... What do you add to get the century?
+Which operator turns 2000 into 20? Then look again at the years that end in 00, and at the years just after them.
 
 </details>
 
@@ -345,8 +314,7 @@ tax at exactly 300,000 = ? · at 500,000 = ? · at 750,000 = ? · ...
 
 <details><summary>Hint 2 — the flowchart</summary>
 
-A chain of diamonds from the bottom step up: `income <= 150000`? → `income <= 300000`? → ...
-In each step: tax = (tax of all full steps below) + (income − start of this step) × rate.
+Use a chain of diamonds from the lowest step up. In each step, the tax is the tax of all the full steps below it, plus the part of the income inside this step times the rate of this step.
 
 </details>
 

@@ -473,19 +473,19 @@ for i in range(len(word)):
 `def first_last(s):
     return ""   # change this line
 `, checks: [['first_last("hello")', '"ho"'], ['first_last("ab")', '"ab"'], ['first_last("x")', '"xx"'], ['first_last("python")', '"pn"']],
-        hint: "<code>s[0]</code> is the first character and <code>s[-1]</code> is the last. Join them with <code>+</code>." },
+        hint: "A string has positions, like a list. Which position is the first character? Is there a short way to reach the last one? Then join the two." },
       { type: "try", key: "t2", q: "<code>count_vowels(s)</code> returns how many vowels (a, e, i, o, u) are in s. The text is all small letters.", code:
 `def count_vowels(s):
     count = 0
     # go over every character of s here
     return count
 `, checks: [['count_vowels("banana")', '3'], ['count_vowels("sky")', '0'], ['count_vowels("education")', '5'], ['count_vowels("")', '0']],
-        hint: "<code>for ch in s:</code> and then <code>if ch in \"aeiou\":</code>." },
+        hint: "Look at the characters one by one and keep a count. How can you ask if a character is one of a, e, i, o, u?" },
       { type: "try", key: "t3", q: "<code>is_palindrome(s)</code> returns <code>True</code> when s is the same forwards and backwards, like <code>\"level\"</code>.", code:
 `def is_palindrome(s):
     return False   # change this line
 `, checks: [['is_palindrome("level")', 'True'], ['is_palindrome("hello")', 'False'], ['is_palindrome("a")', 'True'], ['is_palindrome("abba")', 'True'], ['is_palindrome("ab")', 'False']],
-        hint: "<code>s[::-1]</code> is s backwards. Compare it with s." },
+        hint: "Can a slice give you s backwards? Then compare it with s." },
     ],
   },
   {
@@ -522,19 +522,19 @@ for i, x in enumerate(squares):
     # add every item of nums to result
     return result
 `, checks: [['total([3, 1, 4])', '8'], ['total([])', '0'], ['total([-2, 2, 10])', '10'], ['total([7])', '7']],
-        hint: "<code>for x in nums:</code> then <code>result = result + x</code>." },
+        hint: "Start with a total of 0 before the loop. In the loop, add each number to it. Return it after the loop." },
       { type: "try", key: "t2", q: "<code>evens(nums)</code> returns a <b>new</b> list with only the even numbers, in the same order.", code:
 `def evens(nums):
     result = []
     return result
 `, checks: [['evens([1, 2, 3, 4, 6])', '[2, 4, 6]'], ['evens([1, 3])', '[]'], ['evens([])', '[]'], ['evens([0, -2, 5])', '[0, -2]']],
-        hint: "Remember <code>%</code>: a number is even when <code>x % 2 == 0</code>. Then <code>result.append(x)</code>." },
+        hint: "Start with an empty list. How do you know a number is even (think of <code>%</code>)? Add only those numbers to the new list." },
       { type: "try", key: "t3", q: "<code>max_index(nums)</code> returns the <b>index</b> of the biggest number (the first one if there are two). The list is never empty. Do not use <code>max()</code>.", code:
 `def max_index(nums):
     best = 0          # index of the biggest so far
     return best
 `, checks: [['max_index([3, 9, 4])', '1'], ['max_index([5])', '0'], ['max_index([1, 2, 3])', '2'], ['max_index([7, 7, 1])', '0'], ['max_index([-5, -1, -9])', '1']],
-        hint: "<code>for i in range(1, len(nums)):</code> and <code>if nums[i] &gt; nums[best]: best = i</code>." },
+        hint: "Remember the index of the biggest number so far, starting with index 0. Go over the other indexes and change it when you find a bigger number." },
     ],
   },
   {
@@ -563,12 +563,12 @@ for x, y in points:
 `def swap_pair(p):
     return p   # change this line
 `, checks: [['swap_pair((1, 2))', '(2, 1)'], ['swap_pair(("x", "y"))', '("y", "x")'], ['swap_pair((5, 5))', '(5, 5)']],
-        hint: "Unpack first: <code>a, b = p</code>. Then <code>return (b, a)</code>." },
+        hint: "A tuple can be unpacked into two names. Then build a new tuple in the other order." },
       { type: "try", key: "t2", q: "<code>add_points(p, q)</code> adds two points: <code>add_points((1, 2), (10, 20))</code> is <code>(11, 22)</code>.", code:
 `def add_points(p, q):
     return (0, 0)   # change this line
 `, checks: [['add_points((1, 2), (10, 20))', '(11, 22)'], ['add_points((0, 0), (0, 0))', '(0, 0)'], ['add_points((-1, 5), (1, -5))', '(0, 0)']],
-        hint: "<code>x1, y1 = p</code> and <code>x2, y2 = q</code>, then return <code>(x1 + x2, y1 + y2)</code>." },
+        hint: "Unpack each point into its x and y. Add the two x values and the two y values, then return them as one tuple." },
     ],
   },
   {
@@ -604,7 +604,7 @@ for ch, n in counts.items():
 `def lookup(book, name):
     return ""   # change this line
 `, checks: [['lookup({"Ann": "081", "Bo": "092"}, "Bo")', '"092"'], ['lookup({"Ann": "081"}, "Cy")', '"unknown"'], ['lookup({}, "Ann")', '"unknown"']],
-        hint: "<code>book.get(name, \"unknown\")</code> does it in one step. Or use <code>if name in book:</code>." },
+        hint: "First ask if name is a key in book. A dictionary also has a method that gives a default value when the key is not there." },
       { type: "try", key: "t2", q: "<code>count_words(text)</code> returns a dictionary: each word of text, and how many times it appears.", code:
 `def count_words(text):
     counts = {}
@@ -612,7 +612,7 @@ for ch, n in counts.items():
         pass   # change this line
     return counts
 `, checks: [['count_words("a b a")', '{"a": 2, "b": 1}'], ['count_words("")', '{}'], ['count_words("to be or not to be")', '{"to": 2, "be": 2, "or": 1, "not": 1}']],
-        hint: "Like the example above: <code>counts[word] = counts.get(word, 0) + 1</code>." },
+        hint: "Split the text into words. Keep a dictionary of counts, and make the count of each word 1 bigger. The example above shows how to deal with a word you have not seen yet." },
     ],
   },
   {
@@ -657,14 +657,14 @@ print(greet(greeting="Welcome", name="Cy"))` },
     # check every number here
     return lo, hi
 `, checks: [['min_max([3, 1, 9, 2])', '(1, 9)'], ['min_max([5])', '(5, 5)'], ['min_max([-1, -7, 0])', '(-7, 0)']],
-        hint: "<code>for x in nums:</code> then <code>if x &lt; lo: lo = x</code> and <code>if x &gt; hi: hi = x</code>." },
+        hint: "Start with the first number as both the smallest and the biggest so far. Go over the list and change each one when you find a smaller or a bigger number." },
       { type: "try", key: "t2", q: "<code>stats(nums)</code> returns two values: the total and the average. Give <code>places</code> the default value <code>2</code>, and round the average to that many decimal places with <code>round(avg, places)</code>.", code:
 `def stats(nums, places):
     total = sum(nums)
     avg = total / len(nums)
     return total, avg
 `, checks: [['stats([1, 2, 3, 4])', '(10, 2.5)'], ['stats([1, 2, 2])', '(5, 1.67)'], ['stats([1, 2, 2], 1)', '(5, 1.7)'], ['stats([1, 2, 2], places=0)', '(5, 2.0)']],
-        hint: "Change the first line to <code>def stats(nums, places=2):</code> and return <code>total, round(avg, places)</code>." },
+        hint: "A default value goes in the <code>def</code> line, right after the parameter name. A function can return two values at once, with a comma between them." },
     ],
   },
   /* ===================== Module 3: matplotlib + Big-O ===================== */
@@ -1083,7 +1083,7 @@ print(b.owner)         # AttributeError` },
     def __init__(self, name, year):
         pass   # store name and year here
 `, checks: [['Student("Ann", 3).name', '"Ann"'], ['Student("Ann", 3).year', '3'], ['s = Student("Bo", 1); s.year', '1']],
-        hint: "Replace <code>pass</code> with <code>self.name = name</code> and <code>self.year = year</code>." },
+        hint: "Inside <code>__init__</code>, save each parameter in an attribute of <code>self</code>, with the names the question asks for." },
     ],
   },
   {

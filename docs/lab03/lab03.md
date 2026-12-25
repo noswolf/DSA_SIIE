@@ -111,19 +111,7 @@ Start a counter at 0. Put `count = count + 1` where the `...` is. Return the cou
 
 <details><summary>Hint 2 — the steps</summary>
 
-`count = 0` · `for i in range(n):` · inside it `for j in range(i + 1, n):` · inside that `count = count + 1` · after the loops `return count`.
-
-</details>
-
-<details><summary>Hint 3 — pseudo-code</summary>
-
-```
-count = 0
-for i from 0 to n - 1:
-    for j from i + 1 to n - 1:
-        count = count + 1
-return count
-```
+Use a loop inside a loop. Make sure each pair is counted only once: where should the inner loop start?
 
 </details>
 
@@ -183,19 +171,7 @@ Go over the indexes. Add 1 to `steps` before you compare. When the item is `targ
 
 <details><summary>Hint 2 — the steps</summary>
 
-`steps = 0` · `for i in range(len(nums)):` · `steps = steps + 1` · `if nums[i] == target: return (i, steps)` · after the loop `return (-1, steps)`.
-
-</details>
-
-<details><summary>Hint 3 — pseudo-code</summary>
-
-```
-steps = 0
-for each index i of nums:
-    steps = steps + 1
-    if nums[i] is target: return (i, steps)
-return (-1, steps)
-```
+Look at the items one by one, and count one step each time you look. Stop as soon as you find the target. If the loop ends, the target is not in the list.
 
 </details>
 
@@ -230,19 +206,7 @@ A while loop that runs while `n > 1`. Each time, halve `n` and add 1 to the coun
 
 <details><summary>Hint 2 — the steps</summary>
 
-`count = 0` · `while n > 1:` · `n = n // 2` and `count = count + 1` · after the loop `return count`.
-
-</details>
-
-<details><summary>Hint 3 — pseudo-code</summary>
-
-```
-count = 0
-while n > 1:
-    n = n // 2
-    count = count + 1
-return count
-```
+Keep halving n in a loop and count each halving. When should the loop stop?
 
 </details>
 
@@ -283,22 +247,7 @@ Each step looks at the middle and throws away half of what is left. Count one st
 
 <details><summary>Hint 2 — the steps</summary>
 
-`lo, hi, steps = 0, len(nums) - 1, 0` · `while lo <= hi:` · `mid = (lo + hi) // 2` · `steps += 1` · three cases: `==` → `return (mid, steps)`, `<` → `lo = mid + 1`, else `hi = mid - 1` · after the loop `return (-1, steps)`.
-
-</details>
-
-<details><summary>Hint 3 — pseudo-code</summary>
-
-```
-lo = 0, hi = last index, steps = 0
-while lo <= hi:
-    mid = (lo + hi) // 2
-    steps = steps + 1
-    if nums[mid] == target: return (mid, steps)
-    if nums[mid] < target: lo = mid + 1
-    else: hi = mid - 1
-return (-1, steps)
-```
+Keep two ends of the part you still search, and look at the middle each time. Count each look. The middle item tells you which half to throw away. Stop when you find it or when nothing is left.
 
 </details>
 
@@ -333,19 +282,7 @@ Remember the numbers you have already seen. `x in seen` is O(1) when `seen` is a
 
 <details><summary>Hint 2 — the steps</summary>
 
-`seen = set()` · `for x in nums:` · if `x in seen`: return `True` · else `seen.add(x)` · after the loop return `False`.
-
-</details>
-
-<details><summary>Hint 3 — pseudo-code</summary>
-
-```
-seen = empty set
-for each x in nums:
-    if x is in seen: return True
-    add x to seen
-return False
-```
+Go through the list once and remember what you have already seen, in a set. If a number is already there, you found a duplicate.
 
 </details>
 
@@ -391,22 +328,7 @@ Go from left to right. At position `j`, the partner you need is `target - nums[j
 
 <details><summary>Hint 2 — the steps</summary>
 
-`first = {}` · `for j in range(len(nums)):` · `need = target - nums[j]` · if `need in first`: `return (first[need], j)` · if `nums[j]` is not in `first` yet: `first[nums[j]] = j` · after the loop `return (-1, -1)`.
-
-</details>
-
-<details><summary>Hint 3 — pseudo-code</summary>
-
-```
-first = empty dictionary
-for j from 0 to the last index:
-    need = target - nums[j]
-    if need is a key of first: return (first[need], j)
-    if nums[j] is not a key of first: first[nums[j]] = j
-return (-1, -1)
-```
-
-Check the order: look for the partner **before** you add `nums[j]`, so `i` and `j` are never the same position.
+Go through the list once. For each number, work out which other number you would need to reach the target. Remember each number you have seen and its position in a dictionary, so the check is O(1). Keep the first position of each number.
 
 </details>
 
@@ -446,21 +368,7 @@ Write your answers in the answer cell under the graph. Your TA reads them and ma
 
 <details><summary>Hint 2 — the steps</summary>
 
-`t_pairs = []` · `t_sum = []` · `for n in ns:` append the time of `'count_pairs(n)'` to `t_pairs`, and the time of `'sum(range(n))'` to `t_sum` · then `plt.plot(ns, t_pairs, label='count_pairs: O(N²)')` and `plt.plot(ns, t_sum, label='sum: O(N)')`.
-
-</details>
-
-<details><summary>Hint 3 — pseudo-code</summary>
-
-```
-ns = 20 sizes from 10 to 500
-t_pairs = empty list, t_sum = empty list
-for each n in ns:
-    add timeit of count_pairs(n), 10 runs, to t_pairs
-    add timeit of sum(range(n)), 10 runs, to t_sum
-plot ns against t_pairs, and ns against t_sum, each with a label
-add the x label, the y label, a title and the legend
-```
+Make one empty list of times for each function. Loop over `ns` and time both functions for each n, adding each time to its list. Then draw one line for each list, and give each line a label.
 
 </details>
 

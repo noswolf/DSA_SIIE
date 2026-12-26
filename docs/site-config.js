@@ -8,7 +8,7 @@
 // openModules: how many modules students can open. Before each class,
 //            change the number (1 -> 2 -> 3 -> 4) and push.
 // thisWeek:  the modules of the next class. The Roadmap draws one "This week" box around them.
-//            Change it together with openModules: [1, 2] for day 1, [4] for the OOP class. [] = no box.
+//            Change it together with openModules: [1, 2] for day 1, [4] for the class on Arrays & OOP. [] = no box.
 // showResults: false = no Results button or links (the page still opens at index.html#results).
 // modules:     the order students walk through. Do not change it during
 //            the semester unless you also tell the students.
@@ -32,6 +32,7 @@ window.SITE_GUIDE_TITLES = {
   "py-plots": "Drawing graphs with matplotlib", "py-steps": "Counting steps", "py-bigo": "Big-O", "py-timeit": "Measuring time with timeit",
   "py-classes": "Classes and objects", "py-classattr": "Class attributes", "py-methods": "Methods", "py-strrepr": "__str__ and __repr__",
   "py-objlists": "Objects that hold a list", "py-inherit": "Inheritance (short)", "py-abc": "Abstract base classes",
+  "py-array": "What is an array?", "py-arrayops": "Insert and remove", "py-dynarray": "How append grows",
 
 };
 window.SITE_CONFIG = {
@@ -76,10 +77,10 @@ window.SITE_CONFIG = {
       ],
     },
     {
-      n: 4, title: "Basic OOP",
+      n: 4, title: "Arrays & OOP", // the course's session 04: arrays first, then classes
       flowSandbox: false, // no "Flowchart Sandbox" link in the menu of this module
       steps: [
-        { kind: "guides", pages: ["py-classes", "py-classattr", "py-methods", "py-strrepr", "py-objlists", "py-inherit", "py-abc"] },
+        { kind: "guides", pages: ["py-array", "py-arrayops", "py-dynarray", "py-classes", "py-classattr", "py-methods", "py-strrepr", "py-objlists", "py-inherit", "py-abc"] },
         { kind: "python", lab: "lab04" },
       ],
     },

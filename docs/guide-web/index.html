@@ -135,6 +135,21 @@ table.t th{font-size:13px;color:var(--muted);font-weight:600}
 .vz-tbl td+td{white-space:nowrap}
 .vz-legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin:6px 0 0;font-family:var(--mono);font-size:13px}
 .vz-legend i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:5px}
+/* arrays: rows of places */
+.va-row{margin:0 0 14px}
+.va-cells{display:flex}
+.va-col{flex:0 1 72px;min-width:0;text-align:center}
+.va-i,.va-a{display:block;font-family:var(--mono);font-size:12px;color:var(--muted)}
+.va-c{display:flex;align-items:center;justify-content:center;height:44px;margin-right:-1px;border:1px solid var(--muted);background:var(--panel);font-family:var(--mono);font-size:clamp(11px,3.2vw,15px)}
+.va-cells.sep{gap:14px}
+.va-cells.sep .va-col{flex-basis:92px}
+.va-c.free{border-style:dashed}
+.va-c.hl{background:var(--hl);border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);font-weight:700}
+.va-row.old{opacity:.6}
+@media (prefers-reduced-motion:no-preference){.va-c.mv-r{animation:va-r .45s ease-out}.va-c.mv-l{animation:va-l .45s ease-out}.va-c.mv-d{animation:va-d .45s ease-out}}
+@keyframes va-r{from{transform:translateX(-100%)}}
+@keyframes va-l{from{transform:translateX(100%)}}
+@keyframes va-d{from{transform:translateY(-16px);opacity:0}}
 .vz-nav{display:flex;align-items:center;gap:10px;margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}
 .vz-dots{display:flex;gap:6px;margin:0 auto;flex-wrap:wrap;justify-content:center}
 .vz-dot{width:12px;height:12px;border-radius:50%;background:var(--panel);border:2px solid var(--muted);padding:0;cursor:pointer}
@@ -263,8 +278,8 @@ table.t th{font-size:13px;color:var(--muted);font-weight:600}
 .qcode{margin:0 0 12px}
 .qopts{display:flex;flex-wrap:wrap;gap:8px}
 .qopts .btn{font-family:var(--mono)}
-.qopts .btn.right{background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}
-.qopts .btn.wrong{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
+.qopts .btn.right,.qopts .btn.right:hover:not(:disabled){background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}
+.qopts .btn.wrong,.qopts .btn.wrong:hover:not(:disabled){background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
 .qfb{margin:10px 0 0;font-size:15px}
 .qfb.ok{color:var(--ok)}.qfb.no{color:var(--bad)}
 .qnav{display:flex;align-items:center;gap:10px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
@@ -361,9 +376,9 @@ table.t th{font-size:13px;color:var(--muted);font-weight:600}
 </div>
 
 <script>window.SITE_ROOT = "../";</script>
-<script src="../site-config.js?v=20261223b"></script>
-<script src="../lab-data.js?v=20261223b"></script>
-<script src="../site.js?v=20261223b"></script>
+<script src="../site-config.js?v=20261227c"></script>
+<script src="../lab-data.js?v=20261227c"></script>
+<script src="../site.js?v=20261227c"></script>
 <script>
 "use strict";
 const SITE_OK = Site.requireSid();
@@ -1513,6 +1528,168 @@ class Square(Shape):
         hint: "Look at <code>Rect</code> in the example above. Square is the same, with one number instead of two." },
     ],
   },
+  /* ===================== Module 4, first part: Arrays (the picture and the ideas; the coding is in the course's Lab 4) ===================== */
+  {
+    id: "py-array", title: "What is an array?",
+    lede: "An array keeps its items side by side in memory. That is why reading any item is fast.",
+    goals: ["See an array in memory", "Find the address of an item", "Tell static and dynamic arrays apart"],
+    blocks: [
+      { type: "text", html: `
+        <p>You already use <code>list</code>, <code>tuple</code> and <code>str</code>. All three keep items <b>in order</b>, and you read one item with its <b>index</b>. Inside, all three use an <b>array</b>.</p>
+        <p>Computer memory is a very long row of small places. Each place holds one <b>byte</b> and has a number, called its <b>address</b>. An array takes places that are <b>next to each other</b>, and every item gets the same number of bytes.</p>` },
+      { type: "viz", kind: "array", title: "An array in memory" },
+      { type: "text", html: `
+        <h2>Why reading is O(1)</h2>
+        <p>Python does not walk through the items to find <code>data[i]</code>. It calculates the address:</p>
+        <pre data-nohl><code>address = start + i × size</code></pre>
+        <p>That is one small calculation, for item 2 or for item 2,000,000. So <code>data[i]</code> is <b>O(1)</b>.</p>` },
+      { type: "try", key: "t1", q: `<p><code>address(start, size, i)</code> returns the address of the item at index <code>i</code>.</p>
+        <ul><li><code>start</code> is the address of the first item,</li><li><code>size</code> is how many bytes one item takes.</li></ul>
+        <p>Example: the array starts at 6000 and one item takes 2 bytes. Then <code>address(6000, 2, 1)</code> is <b>6002</b>.</p>`, code:
+`def address(start, size, i):
+    # calculate the address and return it
+    return 0
+`, checks: [['address(6000, 2, 1)', '6002'], ['address(6000, 2, 0)', '6000'], ['address(6000, 2, 2)', '6004'], ['address(100, 8, 10)', '180']],
+        hint: "How many bytes come before item <code>i</code>? There are <code>i</code> items before it, and each one takes <code>size</code> bytes." },
+      { type: "text", html: `
+        <h2>Static and dynamic arrays</h2>
+        <div class="tw"><table class="t"><thead><tr><th></th><th>Static array</th><th>Dynamic array</th></tr></thead><tbody>
+          <tr><td>Number of places</td><td>fixed when you make it</td><td>can grow</td></tr>
+          <tr><td>Examples</td><td>an array in C or Java</td><td>Python <code>list</code></td></tr>
+        </tbody></table></div>
+        <p>Python <code>tuple</code> and <code>str</code> have a fixed size too. They are also <b>immutable</b>: you cannot change the items.</p>` },
+      { type: "run", title: "Which one can change?", note: "Press Run and read the two errors. <code>try</code> / <code>except</code> catches the error, so the program does not stop. Then add one more line before <code>print(colors)</code> that puts \"yellow\" at the end of <code>colors</code>, and run again.", code:
+`colors = ["red", "blue"]        # a list: can change and grow
+colors[0] = "green"
+colors.append("pink")
+print(colors)
+
+point = (3, 4)                  # a tuple: fixed
+try:
+    point[0] = 9
+except TypeError as e:
+    print("tuple:", e)
+
+word = "CAR"                    # a string: fixed
+try:
+    word[0] = "B"
+except TypeError as e:
+    print("str:", e)` },
+      { type: "run", title: "Rows and columns", note: "An array can have two dimensions. In Python you can write it as a list of rows. A color picture has three dimensions: row, column and color. Change the last line to print 81.", code:
+`grid = [
+    [2, 16, 30],      # row 0
+    [12, 20, 81],     # row 1
+]
+print("rows:", len(grid))
+print("columns:", len(grid[0]))
+print(grid[1][0])     # row 1, column 0` },
+      { type: "quiz", key: "q1", q: "A list has 1,000,000 items. How does Python find <code>data[500000]</code>?", options: ["It reads the first 500,000 items one by one", "It calculates the address, then reads one place", "It cuts the list in half again and again"], answer: 1, why: "start + i × size gives the address at once. That is O(1).", wrong: "Not quite. Look at the formula. Does the calculation get longer when i gets bigger?" },
+      { type: "quiz", key: "q2", q: "<code>names</code> holds 3 short names. <code>books</code> holds 3 texts of 100,000 letters each. How fast is finding <code>books[1]</code>, next to <code>names[1]</code>?", options: ["Slower: Python passes 100,000 letters first", "The same: Python reads one address and follows it", "Slower: each place in books is bigger"], answer: 1, why: "Each place in a list holds one address, and all addresses have the same size. Long texts do not change the calculation: O(1).", wrong: "Not quite. What is in each place of the list: the text, or its address? Look at part 4 of the picture." },
+    ],
+  },
+  {
+    id: "py-arrayops", title: "Insert and remove",
+    lede: "The items of an array must stay side by side. So when you add or remove one, other items may have to move.",
+    goals: ["Watch items move", "Count the moves", "Find the best and the worst place"],
+    blocks: [
+      { type: "text", html: `
+        <p>Some list operations do not move anything. Others touch every item. <b>N</b> is how many items the list has.</p>
+        <div class="tw"><table class="t"><thead><tr><th>Operation</th><th>Running time</th></tr></thead><tbody>
+          <tr><td><code>len(data)</code></td><td>O(1): the list already knows its length</td></tr>
+          <tr><td><code>data[i]</code></td><td>O(1): calculate the address, then read</td></tr>
+          <tr><td><code>data[i] = val</code></td><td>O(1): calculate the address, then write</td></tr>
+          <tr><td><code>2 * data</code> (<code>2 * [1, 5]</code> gives <code>[1, 5, 1, 5]</code>)</td><td>O(N): copy every item</td></tr>
+          <tr><td><code>data.reverse()</code></td><td>O(N): go through the items</td></tr>
+          <tr><td><code>data.sort()</code></td><td>O(N log N): you learn why in a later class</td></tr>
+        </tbody></table></div>
+        <p>What about <code>insert</code> and <code>pop</code>? That depends on <b>where</b>. Watch the items move.</p>` },
+      { type: "viz", kind: "arrayshift", title: "Who has to move?" },
+      { type: "text", html: `
+        <ul>
+          <li><code>data.insert(k, value)</code> needs a free place at index k. Every item from index k to the end moves <b>one place to the right</b>.</li>
+          <li><code>data.pop(k)</code> leaves a hole at index k. Every item after k moves <b>one place to the left</b>.</li>
+        </ul>
+        <div class="watch">Python moves the items for you, so you see only one short line. The moves still take time.</div>` },
+      { type: "try", key: "t1", q: `<p>A list has <code>n</code> items. <code>moves_insert(n, k)</code> returns <b>how many items move</b> when you insert a new item at index <code>k</code>.</p>
+        <p>Example: the list has 3 items. Insert at index 0 moves all of them, so <code>moves_insert(3, 0)</code> is <b>3</b>. Insert at index 3 (the end) moves none: <b>0</b>.</p>`, code:
+`def moves_insert(n, k):
+    # how many items are at index k or after it?
+    return -1
+`, checks: [['moves_insert(3, 0)', '3'], ['moves_insert(3, 3)', '0'], ['moves_insert(10, 4)', '6'], ['moves_insert(0, 0)', '0']],
+        hint: "Draw a list of 5 items. Insert at index 2. Which items stay where they are?" },
+      { type: "try", key: "t2", q: `<p><code>moves_pop(n, k)</code> returns how many items move when you remove the item at index <code>k</code> from a list of <code>n</code> items.</p>
+        <p>Example: <code>moves_pop(3, 0)</code> is <b>2</b>. The first item is gone, and the other two move.</p>`, code:
+`def moves_pop(n, k):
+    # how many items are after index k?
+    return -1
+`, checks: [['moves_pop(3, 0)', '2'], ['moves_pop(3, 2)', '0'], ['moves_pop(10, 4)', '5'], ['moves_pop(1, 0)', '0']],
+        hint: "Use the same drawing. Remove the item at index 2. Which items have to move?" },
+      { type: "quiz", key: "q1", q: "<code>data</code> is empty. You call <code>data.insert(0, x)</code> <b>5 times</b>. How many moves is that in total?", options: ["0", "5", "10", "25"], answer: 2, why: "0 + 1 + 2 + 3 + 4 = 10. The list gets longer, so each insert moves more items than the one before.", wrong: "Not quite. How many items are in the list before the first insert? Before the second? Add the moves." },
+      { type: "quiz", key: "q2", q: "What is the Big-O of <code>data.insert(0, x)</code>?", options: ["O(1)", "O(log N)", "O(N)", "O(N²)"], answer: 2, why: "All N items move one place: N moves.", wrong: "Not quite. How many items move when the list has 10 items? And when it has 100?" },
+      { type: "quiz", key: "q3", q: "Inserting in the <b>middle</b> moves about N / 2 items. What is the Big-O?", options: ["O(1)", "O(N)", "O(N / 2)", "O(log N)"], answer: 1, why: "Drop the number in front: N / 2 is still O(N).", wrong: "Not quite. When N gets 10 times bigger, N / 2 gets 10 times bigger too. Which Big-O grows like that?" },
+      { type: "quiz", key: "q4", q: "What is the Big-O of <code>data.pop()</code>, which removes the <b>last</b> item?", options: ["O(1)", "O(N)", "O(log N)", "O(N²)"], answer: 0, why: "No item is after the last one, so no item moves.", wrong: "Not quite. Which items come after the last one? Do they have to move?" },
+    ],
+  },
+  {
+    id: "py-dynarray", title: "How append grows",
+    lede: "A Python list can grow, but the array inside it cannot. When the array is full, Python makes a bigger one.",
+    goals: ["See length and capacity", "Watch the array grow", "Understand amortized O(1)"],
+    blocks: [
+      { type: "text", html: `
+        <p>A list has two sizes:</p>
+        <ul>
+          <li><b>length</b>: how many items you put in. This is <code>len(data)</code>.</li>
+          <li><b>capacity</b>: how many places the array inside has. It is often bigger than the length, so there are free places for the next items.</li>
+        </ul>
+        <p>What if no free place is left? The items must stay side by side, but the next place in memory may already hold something else. So the list asks for a new, bigger array and copies the old items into it. (<code>insert</code> does this too.) In this picture, the new array is <b>2 times</b> bigger.</p>` },
+      { type: "viz", kind: "arraygrow", title: "Append 5 items" },
+      { type: "text", html: `
+        <h2>Is append O(1) or O(N)?</h2>
+        <ul>
+          <li>There is a free place: write the value. <b>O(1)</b>.</li>
+          <li>The array is full: copy all N old items first. <b>O(N)</b>.</li>
+        </ul>
+        <p>But the slow case is rare. In the picture, the copies were 1, then 2, then 4. Appends 6, 7 and 8 copy nothing. Look at the total:</p>
+        <div class="tw"><table class="t"><thead><tr><th>Appends</th><th>Items copied, in total</th><th>Copies for one append, on average</th></tr></thead><tbody>
+          <tr><td>8</td><td>1 + 2 + 4 = 7</td><td>7 ÷ 8 ≈ 0.9</td></tr>
+          <tr><td>9</td><td>1 + 2 + 4 + 8 = 15</td><td>15 ÷ 9 ≈ 1.7</td></tr>
+          <tr><td>16</td><td>1 + 2 + 4 + 8 = 15</td><td>15 ÷ 16 ≈ 0.9</td></tr>
+          <tr><td>1,024</td><td>1 + 2 + 4 + … + 512 = 1,023</td><td>1,023 ÷ 1,024 ≈ 1</td></tr>
+        </tbody></table></div>
+        <p>The average is always less than 2. Why? The last copy moves fewer than N items. All the copies before it, together, move even fewer: 1 + 2 + 4 is less than 8. So N appends copy fewer than 2 × N items.</p>
+        <p>We say append is <b>amortized O(1)</b>. <b>Amortized</b> means: share the cost of the few slow appends between all the appends.</p>
+        <div class="watch">Amortized O(1) does not mean every append is fast. One append can still be slow, when the array is full.</div>` },
+      { type: "run", title: "See a real list grow", note: "<code>sys.getsizeof</code> gives the size of the list in bytes. The size stays the same for some appends, then it jumps: Python took a bigger array. Look at the last lines: the longer the list, the bigger the jump. (Python does not always double. The numbers on your computer can be different.)", code:
+`import sys
+
+data = []
+last = sys.getsizeof(data)
+print("length 0:", last, "bytes")
+
+for i in range(200):
+    data.append(i)
+    size = sys.getsizeof(data)
+    if size != last:
+        print("length", len(data), ":", size, "bytes  <- a bigger array")
+        last = size` },
+      { type: "try", key: "t1", q: `<p>An array starts with capacity <b>1</b> and doubles when it is full: 1, 2, 4, 8, … <code>capacity_for(n)</code> returns the capacity after <code>n</code> items are added.</p>
+        <p>Example: 5 items do not fit in 4 places, so <code>capacity_for(5)</code> is <b>8</b>. But 4 items fit in 4 places: <code>capacity_for(4)</code> is <b>4</b>.</p>`, code:
+`def capacity_for(n):
+    capacity = 1
+    # make capacity bigger until n items fit
+    return capacity
+`, checks: [['capacity_for(1)', '1'], ['capacity_for(2)', '2'], ['capacity_for(4)', '4'], ['capacity_for(5)', '8'], ['capacity_for(100)', '128']],
+        hint: "Try n = 5 on paper. Write each capacity you go through. When do you stop?" },
+      { type: "quiz", key: "q1", q: "An array has capacity 8 and length 8. You append one more item, and the array doubles. How many <b>old</b> items are copied?", options: ["0", "1", "8", "16"], answer: 2, why: "The array is full, so all 8 old items go to the new array. Then the new item is written.", wrong: "Not quite. How many items are in the old array? Each one needs a place in the new array." },
+      { type: "quiz", key: "q2", q: "Now the capacity is 16 and the length is 9. How many items are copied by the <b>next</b> append?", options: ["0", "9", "16"], answer: 0, why: "There are free places. Python writes the value, and nothing is copied.", wrong: "Not quite. Compare the capacity and the length. Is there a free place?" },
+      { type: "quiz", key: "q3", q: "What does <b>amortized O(1)</b> mean for append?", options: ["Every append takes the same time", "The average cost of one append stays below a fixed number, even when N grows", "Append never copies items"], answer: 1, why: "A few appends are slow. Shared between all appends, the average stays below a fixed number (here: below 2 copies).", wrong: "Not quite. Look at the table. Some appends copy many items. What happens to the average?" },
+      { type: "text", html: `
+        <h2>Lab 4: Arrays</h2>
+        <p>The course's <b>Lab 4: Arrays</b> is a notebook: <a href="https://github.com/noswolf/DSA_SIIE/blob/main/2026/labs/L04/DSA_Lab_4_student.ipynb" target="_blank" rel="noopener">DSA_Lab_4_student.ipynb</a>. It is not Lab 04 on this website. There you measure <code>insert</code> yourself and build your own dynamic array.</p>
+        <p>You need <b>classes</b> to build it. The next pages teach them. The lab also uses <b>NumPy</b>, a library for arrays. This is new: the notebook tells you which command makes an empty array.</p>
+        <p>One question to think about: what happens if the array grows by a <b>fixed number</b> of places, and does not double?</p>` },
+    ],
+  },
 ];
 
 /* ---------- collection explorer ---------- */
@@ -1951,6 +2128,30 @@ function makeViz(host, kind) {
   $("[data-next]", host).addEventListener("click", () => go(at + 1));
   $(".vz-dots", host).addEventListener("click", (e) => { const d = e.target.closest("[data-go]"); if (d) go(+d.dataset.go); });
   paint();
+  // Arrays: keep the Next button in one place (room for the tallest part).
+  if (V.draw === vzArray) {
+    host.style.position = "relative";
+    let w = 0;
+    const fit = () => {
+      if (!host.clientWidth || host.clientWidth === w) return;
+      w = host.clientWidth;
+      const p = $(".vz", host).cloneNode(true);
+      p.setAttribute("aria-hidden", "true");
+      p.style.cssText = `position:absolute;visibility:hidden;left:0;top:0;width:${w}px`;
+      host.appendChild(p);
+      const parts = [".vz-t", ".vz-say", ".vz-stage"], els = parts.map((q) => $(q, p)), max = [0, 0, 0];
+      els.forEach((el) => { el.style.minHeight = ""; });
+      V.steps.forEach((x) => {
+        els[0].textContent = x.t; els[1].innerHTML = x.say; vzArray(els[2], x, V);
+        els.forEach((el, i) => { max[i] = Math.max(max[i], el.getBoundingClientRect().height); });
+      });
+      p.remove();
+      parts.forEach((q, i) => { $(q, host).style.minHeight = max[i] + "px"; });
+    };
+    // setTimeout: fit() changes the height of host, which the observer watches.
+    new ResizeObserver(() => setTimeout(fit)).observe(host);
+    if (document.fonts) document.fonts.ready.then(() => { w = 0; fit(); }); // fonts change the heights
+  }
 }
 /* Big-O: counter + graph. mem[at] keeps the N picked on each step. */
 function vzBigO(stage, st, V, mem, at) {
@@ -2065,6 +2266,78 @@ function vzNames(stage, st, V) {
   draw();
 }
 
+/* Arrays: rows of places. A row = { cap, v: [value or null for a free place], idx, addr: [..], hl: [indexes], mv: "r" | "l" | "d", old, sep: true = places that are not side by side } */
+function vzArray(stage, st, V) {
+  const row = (r) => `<div class="va-row${r.old ? " old" : ""}"><p class="vm-cap">${r.cap}</p><div class="va-cells${r.sep ? " sep" : ""}">${r.v.map((x, i) => {
+    const on = (r.hl || []).includes(i), free = x === null;
+    return `<div class="va-col">${r.idx === false ? "" : `<span class="va-i">${i}</span>`}<span class="va-c${on ? " hl" : ""}${free ? " free" : ""}${on && r.mv ? " mv-" + r.mv : ""}">${free ? "" : esc(String(x))}</span>${r.addr ? `<span class="va-a">${r.addr[i]}</span>` : ""}</div>`;
+  }).join("")}</div></div>`;
+  const pic = `<div>${st.rows.map(row).join("")}${st.count ? `<p class="vz-count">${st.count}</p>` : ""}</div>`;
+  let code = V.code, on = st.on;
+  if (code) { // show only the small program this part is about (programs are separated by "")
+    const from = code.lastIndexOf("", on[0]) + 1, end = code.indexOf("", on[0]);
+    code = code.slice(from, end < 0 ? undefined : end); on = on.map((i) => i - from);
+  }
+  stage.innerHTML = code ? `<div class="vz-grid"><div>${vzCode(code, on)}</div>${pic}</div>` : pic;
+}
+VIZ.array = {
+  steps: [
+    { t: "Three letters, side by side", rows: [{ cap: "Array: index on top, address below", v: ["C", "A", "R"], addr: [6000, 6002, 6004] }],
+      say: "The array starts at address 6000. Here each letter takes <b>2 bytes</b>: C uses 6000 and 6001. So the next letter starts at 6002." },
+    { t: "Find item 2 at once", rows: [{ cap: "Array: index on top, address below", v: ["C", "A", "R"], addr: [6000, 6002, 6004], hl: [2] }], count: "6000 + 2 × 2 = <b>6004</b>",
+      say: "To read index 2, Python calculates: start + index × size. It goes straight to 6004. It does not look at C and A." },
+    { t: "Words have different lengths", rows: [{ cap: "Can these be side by side?", v: ["BMW", "Audi", "Mercedes"], idx: false, sep: true }],
+      say: "Now each item needs a different number of bytes. The calculation above needs items of the <b>same</b> size. So what does a list do?" },
+    { t: "A list keeps addresses", rows: [{ cap: "The list cars: index on top", v: [9000, 9100, 9200] }, { cap: "The words, in other places in memory", v: ["BMW", "Audi", "Mercedes"], idx: false, sep: true, addr: [9000, 9100, 9200] }],
+      say: "A list does not hold the words. It holds the <b>address</b> of each word (a <b>reference</b>). All addresses have the same size, so the calculation works again." },
+    { t: "Read cars[1]", rows: [{ cap: "The list cars: index on top", v: [9000, 9100, 9200], hl: [1] }, { cap: "The words, in other places in memory", v: ["BMW", "Audi", "Mercedes"], idx: false, sep: true, addr: [9000, 9100, 9200], hl: [1] }],
+      say: "Go to index 1 in the list, read the address 9100, and follow it to <code>\"Audi\"</code>. Two small steps, for a list of any length: <b>O(1)</b>." },
+  ],
+  draw: vzArray,
+};
+VIZ.arrayshift = {
+  code: ["data = [10, 5, 8]", "data.insert(0, 20)", "", "data = [10, 5, 8]", "data.insert(3, 20)", "", "data = [10, 5, 8]", "data.insert(1, 20)", "", "data = [10, 5, 8]", "data.pop(0)"],
+  steps: [
+    { t: "Insert 20 at the beginning", on: [0], rows: [{ cap: "data", v: [10, 5, 8, null] }], count: "moves = <b>0</b>",
+      say: "The list has 3 items and one free place at the end. We want 20 at index 0, but 10 is there. (The next page shows where free places come from.)" },
+    { t: "Move 8", on: [1], rows: [{ cap: "data", v: [10, 5, null, 8], hl: [3], mv: "r" }], count: "moves = <b>1</b>",
+      say: "Start from the <b>last</b> item, so nothing is lost. 8 moves one place to the right." },
+    { t: "Move 5", on: [1], rows: [{ cap: "data", v: [10, null, 5, 8], hl: [2], mv: "r" }], count: "moves = <b>2</b>",
+      say: "Then 5 moves one place to the right." },
+    { t: "Move 10", on: [1], rows: [{ cap: "data", v: [null, 10, 5, 8], hl: [1], mv: "r" }], count: "moves = <b>3</b>",
+      say: "Then 10. Now index 0 is free." },
+    { t: "Write 20", on: [1], rows: [{ cap: "data", v: [20, 10, 5, 8], hl: [0], mv: "d" }], count: "moves = <b>3</b>",
+      say: "3 items were in the list, and all 3 moved. With N items, N items move: <b>O(N)</b>. This is the <b>worst case</b>." },
+    { t: "Insert at the end", on: [4], rows: [{ cap: "data", v: [10, 5, 8, 20], hl: [3], mv: "d" }], count: "moves = <b>0</b>",
+      say: "Start again with 10, 5, 8. Index 3 is already free, so nobody moves, even in a very long list: <b>O(1)</b>. This is the <b>best case</b>." },
+    { t: "Insert in the middle: make room", on: [7], rows: [{ cap: "data", v: [10, null, 5, 8], hl: [2, 3], mv: "r" }], count: "moves = <b>2</b>",
+      say: "Start again with 10, 5, 8. We want 20 at index 1. First 8 moves to the right, then 5. 10 stays." },
+    { t: "Write 20 in the middle", on: [7], rows: [{ cap: "data", v: [10, 20, 5, 8], hl: [1], mv: "d" }], count: "moves = <b>2</b>",
+      say: "Index 1 is free, so 20 goes in. Only the items from index 1 to the end moved." },
+    { t: "Remove the first item", on: [10], rows: [{ cap: "before: 10 goes out", v: [10, 5, 8], hl: [0], old: true }, { cap: "after", v: [null, 5, 8] }], count: "moves = <b>0</b>",
+      say: "Start again with 10, 5, 8. <code>pop(0)</code> takes 10 out and leaves a hole at index 0." },
+    { t: "Move 5", on: [10], rows: [{ cap: "data", v: [5, null, 8], hl: [0], mv: "l" }], count: "moves = <b>1</b>",
+      say: "Start from the item <b>next to the hole</b>. 5 moves one place to the left." },
+    { t: "Move 8", on: [10], rows: [{ cap: "data", v: [5, 8, null], hl: [1], mv: "l" }], count: "moves = <b>2</b>",
+      say: "Then 8 moves one place to the left. The hole is closed. With N items, N - 1 items move: <b>O(N)</b>." },
+  ],
+  draw: vzArray,
+};
+VIZ.arraygrow = {
+  steps: [
+    { t: "Append A", rows: [{ cap: "capacity 1", v: ["A"], hl: [0], mv: "d" }], count: "length 1 · capacity 1 · copied so far: <b>0</b>",
+      say: "The array has one place. A goes in. Now the array is <b>full</b>." },
+    { t: "Append B: full, so grow", rows: [{ cap: "old array, capacity 1", v: ["A"], old: true }, { cap: "new array, capacity 2", v: ["A", "B"], hl: [1], mv: "d" }], count: "length 2 · capacity 2 · copied so far: <b>1</b>",
+      say: "No free place. Make a new array with 2 places, copy A, then write B. The old array is not needed any more." },
+    { t: "Append C: grow again", rows: [{ cap: "old array, capacity 2", v: ["A", "B"], old: true }, { cap: "new array, capacity 4", v: ["A", "B", "C", null], hl: [2], mv: "d" }], count: "length 3 · capacity 4 · copied so far: <b>3</b>",
+      say: "Full again. The new array has 4 places. Copy A and B (2 more copies), then write C. One place is still free." },
+    { t: "Append D: fast", rows: [{ cap: "capacity 4", v: ["A", "B", "C", "D"], hl: [3], mv: "d" }], count: "length 4 · capacity 4 · copied so far: <b>3</b>",
+      say: "There is a free place. Just write D. Nothing is copied: <b>O(1)</b>." },
+    { t: "Append E: grow to 8", rows: [{ cap: "old array, capacity 4", v: ["A", "B", "C", "D"], old: true }, { cap: "new array, capacity 8", v: ["A", "B", "C", "D", "E", null, null, null], hl: [4], mv: "d" }], count: "length 5 · capacity 8 · copied so far: <b>7</b>",
+      say: "Full again: copy 4 items, then write E. This append was slow, but now there are 3 free places. The next 3 appends are fast." },
+  ],
+  draw: vzArray,
+};
 VIZ.classattr = {
   code: ["class Dog:", "    legs = 4", "", "    def __init__(self, name):", "        self.name = name", "", "a = Dog(\"Buddy\")", "b = Dog(\"Max\")", "print(a.legs)", "a.legs = 3", "print(a.legs, b.legs)"],
   steps: [
@@ -2713,6 +2986,9 @@ function markDone(pg, c, word) {
   if (c) { c.classList.add("solved"); const t = $(".tag", c); t.textContent = "✓ Solved"; t.className = "tag solved"; }
   const ks = pg.blocks.filter((b) => b.key), s = solved(pg);
   Site.setProgress($("#main"), ks.filter((b) => s[b.key]).length, ks.length, "exercises done");
+  // The note next to the Next button. It may start with "Module N is locked / not ready", so change only the count.
+  const left = ks.filter((b) => !s[b.key]).length, why = $(".site-next .why");
+  if (why) why.textContent = why.textContent.replace(/\d+ exercises? left on this page\.|You finished this page\./, left ? `${left} ${left === 1 ? "exercise" : "exercises"} left on this page.` : "You finished this page.");
   renderNav(pg.id);
 }
 // Big-O questions that follow each other become one card: one question at a time, with Previous / Next.

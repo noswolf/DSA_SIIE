@@ -569,8 +569,8 @@ html[data-goals="text"] .site-goals li:not(.h)::before{content:counter(g) ".";di
     const back = opts.back || prevStep(here);
     const prev = backBtn(back);
     if (!nxt) return CFG.showResults === false
-      ? `<nav class="site-next">${prev}${why}<a class="site-go" href="${ROOT}index.html">Back to the roadmap →</a></nav>`
-      : `<nav class="site-next">${prev}${why}<a class="site-go" href="${ROOT}index.html#results">See all results →</a></nav>`;
+      ? `<nav class="site-next">${prev}${why}<a class="site-go" href="${ROOT}index.html">Back to the roadmap →</a></nav>${clearBox(here, null)}`
+      : `<nav class="site-next">${prev}${why}<a class="site-go" href="${ROOT}index.html#results">See all results →</a></nav>${clearBox(here, null)}`;
     if (!isOpen(nxt.module)) {
       return `<nav class="site-next">${prev}<span class="why">🔒 Module ${nxt.module} opens before its class. ${opts.why || ""}</span><a class="site-go" href="${ROOT}index.html">Back to the roadmap →</a></nav>${clearBox(here, nxt)}`;
     }
@@ -706,6 +706,7 @@ html[data-goals="text"] .site-goals li:not(.h)::before{content:counter(g) ".";di
     const name = (/name '(\w+)'/.exec(msg) || [])[1];
     switch (kind) {
       case "SyntaxError":
+        if (/expected an indented block|unexpected indent|unindent does not match/.test(msg)) return errorTip("IndentationError", msg);
         if (/expected ':'/.test(msg)) return "Add : at the end of the if / elif / else / def / for / while line.";
         if (/unterminated string|EOL while scanning/.test(msg)) return "A string has no closing quote. Check \" and ' on that line.";
         if (/was never closed|unexpected EOF/.test(msg)) return "A ( or [ is never closed. Count the brackets on that line.";

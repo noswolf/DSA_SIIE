@@ -360,9 +360,9 @@ dialog.cbhelp .f{display:flex;justify-content:flex-end;gap:8px;padding:12px 20px
 </div>
 
 <script>window.SITE_ROOT = "../";</script>
-<script src="../site-config.js?v=20261227c"></script>
-<script src="../lab-data.js?v=20261227c"></script>
-<script src="../site.js?v=20261227c"></script>
+<script src="../site-config.js?v=20261228b"></script>
+<script src="../lab-data.js?v=20261228b"></script>
+<script src="../site.js?v=20261228b"></script>
 <script>
 "use strict";
 const SITE_OK = Site.requireSid();
@@ -725,7 +725,7 @@ function uploadNotes(n, fname, code) {
     notes.push(`<b>${esc(fname)}</b> ${/\.py\.txt$/.test(lower) ? "ends with <b>.txt</b> (Notepad adds it)" : "is not a .py file"}. The tests still ran on it. Save your code as <b>${esc(want)}</b> before you hand it in.`);
   } else if (own && own[1] !== lab.id) {
     notes.push(`<b>${esc(fname)}</b> is the name of a file for ${labWord(own[1])}. This page is ${labWord(lab.id)}, problem ${n} (<b>${esc(want)}</b>).`);
-  } else if (own && +own[2] !== n && lab.problems.some((x) => x.num === +own[2])) {
+  } else if (!hit && own && +own[2] !== n && lab.problems.some((x) => x.num === +own[2])) {
     notes.push(`<b>${esc(fname)}</b> is the name of the file for problem ${own[2]}, but this page is problem ${n}. Meant problem ${own[2]}? Open that problem and upload it there.`);
   } else if (lower !== want) {
     notes.push(`The file name should be <b>${esc(want)}</b>. The tests ran on your code anyway, but save it with that name before you hand it in.`);
@@ -806,7 +806,7 @@ function renderTabs() {
     const r = stOf(p.num) === "error" ? "fail" : stOf(p.num);
     const mk = r === "pass" ? '<span class="mk pass">✓</span>' : r === "fail" ? '<span class="mk fail">✗</span>' : "";
     const sk = Site.skipped(lab.id, p.num), ta = Site.taCheck(lab.id, p.num), ch = Site.challenge(lab.id, p.num);
-    tabs.push(`<a class="tab${current === p.num ? " on" : ""}${sk ? " skip" : ""}" ${sk ? 'aria-disabled="true" title="You do not need to do this problem"' : `href="#${lab.id}/p${p.num}"`}>${p.num} · ${esc(ta ? p.title : (p.fn || p.title))}${sk ? ' <span class="skipnote">(not needed)</span>' : ""}${ta ? ' <span class="skipnote">(TA checks)</span>' : ""}${ch ? ' <span class="chal">Challenge</span>' : ""}${mk}</a>`);
+    tabs.push(`<a class="tab${current === p.num ? " on" : ""}${sk ? " skip" : ""}" ${sk ? 'aria-disabled="true" title="You do not need to do this problem"' : `href="#${lab.id}/p${p.num}"`}>${p.num} · ${esc(ta ? p.title : (p.fn || p.title))}${sk ? ' <span class="skipnote">(not needed)</span>' : ""}${ta ? ' <span class="skipnote">(TA checks)</span>' : ""}${ch ? ` <span class="chal">${Site.challengeWord(lab.id, p.num)}</span>` : ""}${mk}</a>`);
   }
   $("#tabs").innerHTML = tabs.join("");
 }
@@ -849,7 +849,7 @@ function renderSheet() {
       href: `#${lab.id}/p${p.num}`, num: p.num, title: p.title,
       sub: p.ta ? esc(whenText(p)) : `<code>${esc(p.fn)}(${esc((p.params || []).join(", "))})</code>${p.when ? ` · ${esc(p.when)}` : ""}${p.due ? ` · due ${esc(p.due)}` : ""}`,
       stars: p.stars,
-      status: Site.skipped(lab.id, p.num) ? { cls: "", text: "Not needed" } : p.ta ? { cls: "", text: "TA checks" } : Site.challenge(lab.id, p.num) && !(statusOf(p) || {}).text ? { cls: "chal", text: "Challenge" } : statusOf(p),
+      status: Site.skipped(lab.id, p.num) ? { cls: "", text: "Not needed" } : p.ta ? { cls: "", text: "TA checks" } : Site.challenge(lab.id, p.num) && !(statusOf(p) || {}).text ? { cls: "chal", text: Site.challengeWord(lab.id, p.num) } : statusOf(p),
       skip: Site.skipped(lab.id, p.num),
     }));
     sheet.innerHTML = `<p class="kicker">Module ${lab.module} · ${esc(Site.labNo(lab.id))} · Python</p><h1>${esc(lab.title)}</h1>
@@ -908,7 +908,7 @@ function drawNext() {
   const passed = Site.pyPassed(lab.id, ic);
   const why = passed < ic.length
     ? `Pass every problem (${passed} of ${ic.length} passed).`
-    : `All problems passed.`;
+    : lab.problems.some((p) => Site.challenge(lab.id, p.num) && stOf(p.num) !== "pass") ? `Lab done. The problems left are optional.` : `All problems passed.`;
   // Grey Back and green Next walk through About → problem 1 → … → last problem. Only the last one goes on to the next step.
   const total = lab.problems.length;
   const here = { kind: "python", lab: lab.id, module: lab.module };
@@ -920,9 +920,11 @@ function drawNext() {
     $("#labnext").innerHTML = Site.nextBar(here, { why, back });
     return;
   }
+  // Only optional problems after this one: a student may stop here, so "Clear my work" shows already.
+  const onlyOptional = current > 0 && lab.problems.every((p) => p.num <= current || Site.challenge(lab.id, p.num));
   const backBtn = Site.backBtn(back || Site.prevStep(here));
   const goText = current === 0 ? `Start 1. ${esc(lab.problems[0].title)}` : `Next: Problem ${current + 1}`;
-  $("#labnext").innerHTML = `<nav class="site-next"><span class="why">${why}</span>${backBtn}<a class="site-go" href="#${lab.id}/p${current + 1}">${goText} →</a></nav>`;
+  $("#labnext").innerHTML = `<nav class="site-next"><span class="why">${why}</span>${backBtn}<a class="site-go" href="#${lab.id}/p${current + 1}">${goText} →</a></nav>${onlyOptional ? Site.clearBox(here, Site.STEPS[Site.find(here) + 1]) : ""}`;
 }
 
 /* ---------- result card ---------- */

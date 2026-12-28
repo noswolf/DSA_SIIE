@@ -1,5 +1,5 @@
 """
-Lab 04, Problem 7 - Shapes
+Lab 04, Problem 7 - Vehicles
 
 Write the methods of the classes below. Save this file as lab04_p7.py.
 - Do NOT use input(). The test file makes objects and calls the methods for you.
@@ -10,34 +10,28 @@ Check your work (the test file must be in the same folder):
 """
 
 
-class Shape:
-    """Every shape has area() and describe(). Make Shape abstract: nobody can write Shape()."""
-    name = "Shape"
+class Vehicle:
+    """v = Vehicle(25); v.move() -> "Moved", and v.fuel is 15."""
 
-    def area(self):
-        """Every child class writes its own area()."""
+    def __init__(self, fuel):
+        """Store fuel."""
 
-    def describe(self):
-        """Return "<name> with area <area rounded to 2 places>", for example "Circle with area 12.56"."""
+    def refuel(self, amount):
+        """Add amount to fuel. Return the fuel now."""
 
-
-class Circle(Shape):
-    """c = Circle(2) -> c.area() is 12.56 (use 3.14 for pi)."""
-    name = "Circle"
-
-    def __init__(self, radius):
-        """Store radius."""
-
-    def area(self):
-        """Return 3.14 * radius * radius."""
+    def move(self):
+        """Uses 10 fuel: return "Moved". Not enough fuel: change nothing and return "Please add fuel."."""
 
 
-class Square(Shape):
-    """s = Square(3) -> s.area() is 9."""
-    name = "Square"
+class Car(Vehicle):
+    """c = Car(120); c.move() -> "Drove", and c.fuel is 70."""
 
-    def __init__(self, side):
-        """Store side."""
+    def move(self):
+        """Uses 50 fuel: return "Drove". Not enough fuel: change nothing and return "Please add fuel."."""
 
-    def area(self):
-        """Return side * side."""
+
+class Plane(Vehicle):
+    """p = Plane(300); p.move() -> "Flew", and p.fuel is 100."""
+
+    def move(self):
+        """Uses 200 fuel: return "Flew". Not enough fuel: change nothing and return "Please add fuel."."""

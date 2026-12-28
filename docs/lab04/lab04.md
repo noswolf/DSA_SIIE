@@ -33,14 +33,15 @@ The tests only use your `import`, `def` and `class` lines.
 - No `input()`. No `print()` for the answer — use `return`.
 - Every method has `self` as its first parameter.
 - Keep the class name and the method names exactly as written.
-- Problems 5, 6, 7, 9, 10 and 11 have two or three classes. Write all of them in the same file.
+- Problems 5, 6, 7, 9 and 10 have two or more classes. Write all of them in the same file.
 - Do not edit `test_lab04.py`.
 
 ### What to submit
 
 | Problem | Submit |
 |---|---|
-| 1–11 | `lab04_p1.py` … `lab04_p11.py`, uploaded on each problem page |
+| 1–8 | `lab04_p1.py` … `lab04_p8.py`, uploaded on each problem page |
+| 9–10 (optional) | `lab04_p9.py` and `lab04_p10.py`, only if you want more practice |
 
 ---
 
@@ -309,152 +310,7 @@ Guide: [Inheritance](https://noswolf.github.io/DSA_SIIE/guide-web/index.html#py-
 
 ---
 
-## Problem 7 — Shapes
-
-<!-- stars: 3 -->
-
-`Shape` is an **abstract** class: nobody can make a plain `Shape()`, only a `Circle` or a `Square`. Each child class writes its own `area()`. `describe()` is written **once**, in `Shape`, and works for every child.
-
-```python
-from abc import ABC, abstractmethod
-
-class Shape(ABC):
-    name = "Shape"
-```
-
-```python
-class Circle(Shape):
-    name = "Circle"
-    def __init__(self, radius):
-```
-
-```python
-class Square(Shape):
-    name = "Square"
-    def __init__(self, side):
-```
-
-| Method | Where | Returns |
-|---|---|---|
-| `area()` | `Shape`: abstract (`@abstractmethod`) · `Circle`: 3.14 × radius × radius · `Square`: side × side | the area |
-| `describe()` | `Shape` only | `"<name> with area <area>"`, the area rounded to 2 places: `"Circle with area 12.56"` |
-
-```python
-Circle(2).describe()     # "Circle with area 12.56"
-Square(3).describe()     # "Square with area 9"
-Shape()                  # TypeError: Can't instantiate abstract class Shape ...
-```
-
-Use `3.14` for pi. Guide: [Abstract base classes](https://noswolf.github.io/DSA_SIIE/guide-web/index.html#py-abc).
-
-<details><summary>Hint 1 — the idea</summary>
-
-In `describe`, `self` is a `Circle` or a `Square`. So `self.name` and `self.area()` give that shape's own name and area, even though `describe` is written in `Shape`.
-
-</details>
-
-<details><summary>Hint 2 — the steps</summary>
-
-Mark `area` in `Shape` as an abstract method, so every shape must write its own. `describe` asks the shape for its area, rounds it, and builds the sentence.
-
-</details>
-
----
-
-## Problem 8 — Student Grades
-
-<!-- stars: 2 -->
-
-A student has a midterm score and a final score. The pass mark is the same for every student, so it is a **class attribute**: `PASS_MARK = 50`.
-
-```python
-class Student:
-    PASS_MARK = 50
-    def __init__(self, name, midterm, final):
-```
-
-| Method | Returns |
-|---|---|
-| `total()` | midterm + final |
-| `grade()` | `"A"` if the total is 80 or more, `"B"` 70 or more, `"C"` 60 or more, `"D"` 50 or more, else `"F"` |
-| `passed()` | `True` if the total is at least `Student.PASS_MARK` |
-| `__str__()` | `"name: total (grade)"`, for example `"Ann: 85 (A)"` |
-
-```python
-s = Student("Ann", 40, 45)
-s.total()       # 85
-s.grade()       # "A"
-s.passed()      # True
-str(s)          # "Ann: 85 (A)"
-```
-
-Guide: [Class attributes](https://noswolf.github.io/DSA_SIIE/guide-web/index.html#py-classattr).
-
-<details><summary>Hint 1 — the idea</summary>
-
-`grade`, `passed` and `__str__` all need the total. Do not add the two scores again in each method: call `self.total()`.
-
-</details>
-
-<details><summary>Hint 2 — the steps</summary>
-
-In `grade`, check from the top grade down. The first one that is true wins. In `passed`, use the pass mark that belongs to the class.
-
-</details>
-
----
-
-## Problem 9 — Wallet and Employee
-
-<!-- stars: 3 -->
-
-An employee **has** a wallet: the `Wallet` object is stored inside the `Employee`. Write both classes in the same file.
-
-```python
-class Wallet:
-    def __init__(self, balance):
-```
-
-```python
-class Employee:
-    def __init__(self, name, wallet):
-```
-
-A new employee has `self.energy = 50`.
-
-| Class | Method | What it does | Returns |
-|---|---|---|---|
-| `Wallet` | `pay(amount)` | takes `amount` away if there is enough money (if not, changes nothing) | `True` if paid, else `False` |
-| `Employee` | `buy(price, energy)` | pays `price` from **its wallet**. If that worked, adds `energy` (never more than 100) | `True` if bought, else `False` |
-| `Employee` | `work(hours)` | loses 10 energy for each hour (never below 0) | the energy left |
-
-```python
-w = Wallet(100)
-e = Employee("Ann", w)
-e.buy(40, 20)      # True
-e.energy           # 70
-w.balance          # 60   (the same wallet: Ann paid from it)
-e.buy(90, 10)      # False (only 60 left)
-e.work(3)          # 40
-```
-
-Guide: [Objects that hold other objects](https://noswolf.github.io/DSA_SIIE/guide-web/index.html#py-objlists).
-
-<details><summary>Hint 1 — the idea</summary>
-
-The employee does not look at the money itself. It asks its wallet: `self.wallet.pay(price)`. The wallet says yes (`True`) or no (`False`).
-
-</details>
-
-<details><summary>Hint 2 — the steps</summary>
-
-In `buy`, ask the wallet to pay first. If it cannot, stop there. Otherwise add the energy, but never above 100. In `work`, the energy never goes below 0.
-
-</details>
-
----
-
-## Problem 10 — Vehicles
+## Problem 7 — Vehicles
 
 <!-- stars: 2.5 -->
 
@@ -506,7 +362,100 @@ Every `move` has the same shape: check the fuel first, and if there is not enoug
 
 ---
 
-## Problem 11 — Wizard Duel
+## Problem 8 — Student Grades
+
+<!-- stars: 2 -->
+
+A student has a midterm score and a final score. The pass mark is the same for every student, so it is a **class attribute**: `PASS_MARK = 50`.
+
+```python
+class Student:
+    PASS_MARK = 50
+    def __init__(self, name, midterm, final):
+```
+
+| Method | Returns |
+|---|---|
+| `total()` | midterm + final |
+| `grade()` | `"A"` if the total is 80 or more, `"B"` 70 or more, `"C"` 60 or more, `"D"` 50 or more, else `"F"` |
+| `passed()` | `True` if the total is at least `Student.PASS_MARK` |
+| `__str__()` | `"name: total (grade)"`, for example `"Ann: 85 (A)"` |
+
+```python
+s = Student("Ann", 40, 45)
+s.total()       # 85
+s.grade()       # "A"
+s.passed()      # True
+str(s)          # "Ann: 85 (A)"
+```
+
+Guide: [Class attributes](https://noswolf.github.io/DSA_SIIE/guide-web/index.html#py-classattr).
+
+<details><summary>Hint 1 — the idea</summary>
+
+`grade`, `passed` and `__str__` all need the total. Do not add the two scores again in each method: call `self.total()`.
+
+</details>
+
+<details><summary>Hint 2 — the steps</summary>
+
+In `grade`, check from the top grade down. The first one that is true wins. In `passed`, use the pass mark that belongs to the class.
+
+</details>
+
+---
+
+## Problem 9 — Wallet and Employee *(optional)*
+
+<!-- stars: 3 -->
+
+An employee **has** a wallet: the `Wallet` object is stored inside the `Employee`. Write both classes in the same file.
+
+```python
+class Wallet:
+    def __init__(self, balance):
+```
+
+```python
+class Employee:
+    def __init__(self, name, wallet):
+```
+
+A new employee has `self.energy = 50`.
+
+| Class | Method | What it does | Returns |
+|---|---|---|---|
+| `Wallet` | `pay(amount)` | takes `amount` away if there is enough money (if not, changes nothing) | `True` if paid, else `False` |
+| `Employee` | `buy(price, energy)` | pays `price` from **its wallet**. If that worked, adds `energy` (never more than 100) | `True` if bought, else `False` |
+| `Employee` | `work(hours)` | loses 10 energy for each hour (never below 0) | the energy left |
+
+```python
+w = Wallet(100)
+e = Employee("Ann", w)
+e.buy(40, 20)      # True
+e.energy           # 70
+w.balance          # 60   (the same wallet: Ann paid from it)
+e.buy(90, 10)      # False (only 60 left)
+e.work(3)          # 40
+```
+
+Guide: [Objects that hold other objects](https://noswolf.github.io/DSA_SIIE/guide-web/index.html#py-objlists).
+
+<details><summary>Hint 1 — the idea</summary>
+
+The employee does not look at the money itself. It asks its wallet: `self.wallet.pay(price)`. The wallet says yes (`True`) or no (`False`).
+
+</details>
+
+<details><summary>Hint 2 — the steps</summary>
+
+In `buy`, ask the wallet to pay first. If it cannot, stop there. Otherwise add the energy, but never above 100. In `work`, the energy never goes below 0.
+
+</details>
+
+---
+
+## Problem 10 — Wizard Duel *(optional)*
 
 <!-- stars: 3.5 -->
 

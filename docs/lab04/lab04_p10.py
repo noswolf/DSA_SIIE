@@ -1,5 +1,5 @@
 """
-Lab 04, Problem 10 - Vehicles
+Lab 04, Problem 10 - Wizard Duel
 
 Write the methods of the classes below. Save this file as lab04_p10.py.
 - Do NOT use input(). The test file makes objects and calls the methods for you.
@@ -10,28 +10,39 @@ Check your work (the test file must be in the same folder):
 """
 
 
-class Vehicle:
-    """v = Vehicle(25); v.move() -> "Moved", and v.fuel is 15."""
+class Wizard:
+    """a = Wizard("Ann", 100, 50); a.cast(Fireball(), b) -> True."""
 
-    def __init__(self, fuel):
-        """Store fuel."""
+    def __init__(self, name, hp, mana):
+        """Store name, hp and mana."""
 
-    def refuel(self, amount):
-        """Add amount to fuel. Return the fuel now."""
+    def cast(self, spell, target):
+        """Not enough mana for spell.cost: return False. Else pay the mana, let the spell do its work
+        (spell.use(self, target)) and return True."""
 
-    def move(self):
-        """Uses 10 fuel: return "Moved". Not enough fuel: change nothing and return "Please add fuel."."""
-
-
-class Car(Vehicle):
-    """c = Car(120); c.move() -> "Drove", and c.fuel is 70."""
-
-    def move(self):
-        """Uses 50 fuel: return "Drove". Not enough fuel: change nothing and return "Please add fuel."."""
+    def is_alive(self):
+        """Return True if hp is more than 0."""
 
 
-class Plane(Vehicle):
-    """p = Plane(300); p.move() -> "Flew", and p.fuel is 100."""
+class Spell:
+    """Every spell has a cost and a use(). Make Spell abstract: nobody can write Spell()."""
+    cost = 0
 
-    def move(self):
-        """Uses 200 fuel: return "Flew". Not enough fuel: change nothing and return "Please add fuel."."""
+    def use(self, caster, target):
+        """Every child class writes its own use()."""
+
+
+class Fireball(Spell):
+    """Costs 20 mana. Takes 30 hp from the target (0 at least)."""
+    cost = 20
+
+    def use(self, caster, target):
+        """Take 30 hp from target. hp never goes below 0."""
+
+
+class Heal(Spell):
+    """Costs 15 mana. Gives the caster 25 hp."""
+    cost = 15
+
+    def use(self, caster, target):
+        """Add 25 hp to caster."""

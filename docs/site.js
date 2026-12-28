@@ -33,7 +33,7 @@
     try { v = sessionStorage.getItem(SID_KEY) || ""; } catch (e) { v = window.__sid || ""; }
     return v || (NEED_ID ? "" : "guest");
   }
-  function setSid(v) { try { sessionStorage.setItem(SID_KEY, v); } catch (e) { window.__sid = v; } }
+  function setSid(v) { try { sessionStorage.setItem(SID_KEY, v); } catch (e) { window.__sid = v; } moveLab04(); }
   function validSid(v) { return /^\d{8}$/.test(v); }
   // Teacher mode: the "I'm a teacher" button on the ID page. No ID needed, every module is open. (No password: there is nothing secret here.)
   const TEACHER = "teacher";
@@ -49,6 +49,27 @@
   const key = (area, k) => `site:${sid()}:${area}:${k}`;
   const get = (area, k) => ls.get(key(area, k));
   const set = (area, k, v) => ls.set(key(area, k), v);
+
+  // Lab 04 changed on 28 Dec 2026: old problem 7 was removed, old 10 is now 7, old 11 is now 10.
+  // Work is saved by problem number, so move it once per student ID. "ui: lab04moved" remembers that it is done.
+  function moveLab04() {
+    if (!sid() || get("ui", "lab04moved")) return;
+    const FROM = { 7: 10, 10: 11, 11: null }; // new number: old number (null = nothing goes there)
+    const shift = (o) => {
+      const old = { ...o };
+      Object.keys(FROM).forEach((n) => { const v = old[FROM[n]]; if (v === undefined) delete o[n]; else o[n] = v; });
+    };
+    const card = get("py", "lab04");
+    if (card) { ["results", "firstPass"].forEach((f) => { if (card[f]) shift(card[f]); }); set("py", "lab04", card); }
+    [["pycode", "lab04:"], ["pyfile", "lab04:"], ["ui", "dl:lab04:"]].forEach(([area, k]) => {
+      const o = {};
+      [7, 10, 11].forEach((n) => { const v = get(area, k + n); if (v !== null) o[n] = v; });
+      shift(o);
+      [7, 10, 11].forEach((n) => { if (o[n] !== undefined) set(area, k + n, o[n]); else try { localStorage.removeItem(key(area, k + n)); } catch (e) { /* storage blocked */ } });
+    });
+    set("ui", "lab04moved", true);
+  }
+  moveLab04();
 
   // ---------- steps ----------
   const STEPS = [];
@@ -90,8 +111,10 @@
   function skipped(lab, n) { const p = (LABS[lab] ? LABS[lab].problems : []).find((x) => x.num === n); return !!p && /skip/i.test(p.when || ""); }
   // A problem whose heading says *(check: by TA)* has no tests: the TA looks at it in class. It is not counted.
   function taCheck(lab, n) { const p = (LABS[lab] ? LABS[lab].problems : []).find((x) => x.num === n); return !!p && !!p.ta; }
-  // A problem whose heading says *(challenge …)* is optional: it stays open and testable, but it is not counted.
-  function challenge(lab, n) { const p = (LABS[lab] ? LABS[lab].problems : []).find((x) => x.num === n); return !!p && /challenge/i.test(p.when || ""); }
+  // A problem whose heading says *(optional)* or *(challenge …)*: it stays open and testable, but it is not counted.
+  function challenge(lab, n) { const p = (LABS[lab] ? LABS[lab].problems : []).find((x) => x.num === n); return !!p && /challenge|optional/i.test(p.when || ""); }
+  // The word on its purple label.
+  function challengeWord(lab, n) { const p = (LABS[lab] ? LABS[lab].problems : []).find((x) => x.num === n); return p && /challenge/i.test(p.when || "") ? "Challenge" : "Optional"; }
   function counted(lab, n) { return !skipped(lab, n) && !taCheck(lab, n) && !challenge(lab, n); }
   function flowNeeded(st) { return flowProblems(st).filter((n) => !skipped(st.lab, n)); }
 
@@ -1157,9 +1180,9 @@ html[data-goals="text"] .site-goals li:not(.h)::before{content:counter(g) ".";di
 
   window.Site = {
     ROOT, CFG, LABS, STEPS, sid, setSid, validSid, isTeacher, TEACHER, signOut, clearMyWork, ask, requireSid, get, set,
-    moduleOf, isOpen, exists, same, find, url, label, labNo, lessonNum, guideNum, guideTitle, inClass, skipped, taCheck, challenge, counted, flowNeeded, flowNo, flowProblems,
+    moduleOf, isOpen, exists, same, find, url, label, labNo, lessonNum, guideNum, guideTitle, inClass, skipped, taCheck, challenge, challengeWord, counted, flowNeeded, flowNo, flowProblems,
     lessonDone, guideDone, flowDone, flowCount, pyResults, pyPassed, stepDone, current, dueDate, pyStatus,
-    nextBar, backBtn, prevStep, sideNav, initSide, lockedPage, whoHtml, injectCss, problemList, starsText,
+    nextBar, clearBox, backBtn, prevStep, sideNav, initSide, lockedPage, whoHtml, injectCss, problemList, starsText,
     download, runBar, paintRunBar, RUN_ICON, goals, progress, setProgress, foldNav, nowModule, howTo, hlPy, errorTip,
     projector: { open: projOpen, close: projClose },
   };

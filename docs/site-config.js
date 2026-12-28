@@ -6,9 +6,9 @@
 //                    Use this for a demo only. Teachers use the "I'm a teacher" button on the ID page
 //                    (no ID, every module open), so students can type their ID as normal.
 // openModules: how many modules students can open. Before each class,
-//            change the number (1 -> 2 -> 3 -> 4) and push.
+//            change the number (1 -> 2 -> 3 -> 4 -> 5) and push.
 // thisWeek:  the modules of the next class. The Roadmap draws one "This week" box around them.
-//            Change it together with openModules: [1, 2] for day 1, [4] for the class on Arrays & OOP. [] = no box.
+//            Change it together with openModules: [1, 2] for day 1, [4] for the OOP class, [5] for the class on arrays. [] = no box.
 // showResults: false = no Results button or links (the page still opens at index.html#results).
 // modules:     the order students walk through. Do not change it during
 //            the semester unless you also tell the students.
@@ -46,9 +46,9 @@ window.SITE_CONFIG = {
   goalsStyle: "text",
   requireId: true,
   // Modules that end a class day. On the last page of these modules the student sees "Clear my work on this computer"
-  // (Modules 1-2 are taught on one day and Modules 3-4 on another, so each day ends after Module 2 or Module 4).
-  endOfDayModules: [2, 4],
-  openModules: 4, // Modules 1-4 (Labs 01-04)
+  // (Modules 1-2 are taught on one day, Module 4 and Module 5 each end another day).
+  endOfDayModules: [2, 4, 5],
+  openModules: 4, // Modules 1-4 (Labs 01-04). Module 5 (Arrays) opens before its class: change to 5, and thisWeek to [5]
   thisWeek: [4], // one "This week" box on the Roadmap around these modules
   modules: [
     {
@@ -77,11 +77,18 @@ window.SITE_CONFIG = {
       ],
     },
     {
-      n: 4, title: "Arrays & OOP", // the course's session 04: arrays first, then classes
+      n: 4, title: "Basic OOP",
       flowSandbox: false, // no "Flowchart Sandbox" link in the menu of this module
       steps: [
-        { kind: "guides", pages: ["py-array", "py-arrayops", "py-dynarray", "py-classes", "py-classattr", "py-methods", "py-strrepr", "py-objlists", "py-inherit", "py-abc"] },
+        { kind: "guides", pages: ["py-classes", "py-classattr", "py-methods", "py-strrepr", "py-objlists", "py-inherit", "py-abc"] },
         { kind: "python", lab: "lab04" },
+      ],
+    },
+    {
+      n: 5, title: "Arrays", // students write the code in the course's Lab 4 notebook (linked on the last page)
+      flowSandbox: false,
+      steps: [
+        { kind: "guides", pages: ["py-array", "py-arrayops", "py-dynarray"] },
       ],
     },
   ],

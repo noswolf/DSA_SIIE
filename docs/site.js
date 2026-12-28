@@ -80,6 +80,8 @@
   }));
   const moduleOf = (n) => CFG.modules.find((w) => w.n === n);
   const isOpen = (module) => isTeacher() || module <= CFG.openModules;
+  // Teacher mode only: a label on a module that is still locked for students.
+  const lockedNote = (module) => isTeacher() && module > CFG.openModules ? `<span class="t-lock">🔒 Students cannot open this yet</span>` : "";
   // Lessons are numbered in the order of the roadmap (ids such as "lesson-mod" have no number in them).
   const lessonNum = (id) => STEPS.filter((s) => s.kind === "lesson").findIndex((s) => s.id === id) + 1;
   function exists(st) { return st.kind === "lesson" || st.kind === "guide" || !!LABS[st.lab]; }
@@ -222,6 +224,7 @@ pre:not(.out):not(.output){border:1px solid var(--line)}
 .tab.skip:not(.on),.ftab.skip:not(.on){opacity:.5;border-style:dashed;pointer-events:none;cursor:not-allowed}.plist li.skip{cursor:not-allowed}.plist li.skip a{opacity:.5;border-style:dashed;pointer-events:none}
 .skipnote{color:var(--muted);font-weight:400;font-size:12px}
 .tab.on .skipnote{color:inherit;opacity:.85}
+.t-lock{display:inline-block;margin-top:6px;padding:1px 9px;border:1px solid var(--w-line);border-radius:999px;background:var(--w-bg);color:var(--w-ink);font:600 12px/1.6 var(--sans);letter-spacing:0;text-transform:none}
 .ps.chal{border-color:var(--e-line);background:var(--e-bg);color:var(--e-ink)}
 .chal{display:inline-block;margin-left:4px;padding:0 7px;border:1px solid var(--e-line);border-radius:999px;background:var(--e-bg);color:var(--e-ink);font-weight:600;font-size:11px;line-height:18px;vertical-align:1px}
 tr.skip td{opacity:.5}
@@ -817,7 +820,7 @@ html[data-goals="text"] .site-goals li:not(.h)::before{content:counter(g) ".";di
         if (!here) { g.items.forEach((li) => { li.style.display = "none"; }); return; }
         // The module card is gone: its heading takes the place of the page name at the top of the menu ("Flowchart Lab" / "Python Lab" / "Python guide").
         const brand = document.querySelector(".side .brand");
-        if (brand) brand.innerHTML = `<span class="brand-k">Module ${n}</span>${esc(title)}${total ? `<span class="brand-n${allDone ? " done" : ""}">${allDone ? "✓" : done + "/" + total}</span>` : ""}`;
+        if (brand) brand.innerHTML = `<span class="brand-k">Module ${n}</span>${esc(title)}${total ? `<span class="brand-n${allDone ? " done" : ""}">${allDone ? "✓" : done + "/" + total}</span>` : ""}${lockedNote(n) ? `<br>${lockedNote(n)}` : ""}`;
         // Group the rows like the Roadmap cards: Lessons · Python guide · Lab NN · Flowchart · Lab NN · Python.
         const runs = [];
         g.items.forEach((li) => {
@@ -1181,7 +1184,7 @@ html[data-goals="text"] .site-goals li:not(.h)::before{content:counter(g) ".";di
 
   window.Site = {
     ROOT, CFG, LABS, STEPS, sid, setSid, validSid, isTeacher, TEACHER, signOut, clearMyWork, ask, requireSid, get, set,
-    moduleOf, isOpen, exists, same, find, url, label, labNo, lessonNum, guideNum, guideTitle, inClass, skipped, taCheck, challenge, challengeWord, counted, flowNeeded, flowNo, flowProblems,
+    moduleOf, isOpen, lockedNote, exists, same, find, url, label, labNo, lessonNum, guideNum, guideTitle, inClass, skipped, taCheck, challenge, challengeWord, counted, flowNeeded, flowNo, flowProblems,
     lessonDone, guideDone, flowDone, flowCount, pyResults, pyPassed, stepDone, current, dueDate, pyStatus,
     nextBar, clearBox, backBtn, prevStep, sideNav, initSide, lockedPage, whoHtml, injectCss, problemList, starsText,
     download, runBar, paintRunBar, RUN_ICON, goals, progress, setProgress, foldNav, nowModule, howTo, hlPy, errorTip,

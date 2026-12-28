@@ -428,6 +428,7 @@ table.t td{vertical-align:top}
 table.t tbody tr:nth-child(even) td{background:var(--bg)}
 table.t td:first-child{font-weight:600}
 table.t code{white-space:nowrap}
+.sheet table.t code{white-space:normal}  /* lab problem: a long call wraps, so the Returns column is never cut off */
 /* clearer text */
 .lede{color:var(--ink);opacity:.82;line-height:1.6}
 .card > p,.card .do li,.prose p,.prose li{line-height:1.7}

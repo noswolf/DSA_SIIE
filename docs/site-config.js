@@ -85,10 +85,11 @@ window.SITE_CONFIG = {
       ],
     },
     {
-      n: 5, title: "Arrays", // students write the code in the course's Lab 4 notebook (linked on the last page)
+      n: 5, title: "Arrays", // Lab 05 is practice. Students also do the course's Lab 4 notebook (linked on the last guide page)
       flowSandbox: false,
       steps: [
         { kind: "guides", pages: ["py-array", "py-arrayops", "py-dynarray"] },
+        { kind: "python", lab: "lab05" },
       ],
     },
   ],

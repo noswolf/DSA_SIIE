@@ -4,13 +4,13 @@
 // requireId: true  = students type their 8-digit ID first (the ID page).
 //            false = no ID page. Everyone uses one shared "guest" profile.
 //                    Use this for a demo only. Teachers use the "I'm a teacher" button on the ID page
-//                    (no ID, every module open), so students can type their ID as normal.
+//                    (no ID, modules open up to teacherUpTo), so students can type their ID as normal.
 // show (one per module, in the list below): choose what students see. Change the word, then push.
 //            "open"   = students can open it.
 //            "locked" = grey on the Roadmap, with a lock. Students cannot open it.
 //            "hidden" = students do not see it at all.
 //            Every module is separate: you can open Module 7 and keep Module 6 locked or hidden.
-//            Teacher mode opens every module and shows which ones students cannot open.
+//            Teacher mode shows every module, and opens them up to teacherUpTo (below).
 // thisWeek:  the modules of the next class. The Roadmap draws one "This week" box around them.
 //            Change it together with show: [1, 2] for day 1, [4] for the OOP class, [5] for the class on arrays. [] = no box.
 // showResults: false = no Results button or links (the page still opens at index.html#results).
@@ -60,6 +60,8 @@ window.SITE_CONFIG = {
   // Modules that end a class day. On the last page of these modules the student sees "Clear my work on this computer"
   // (Modules 1-2 are taught on one day, Modules 4 to 14 each end another day).
   endOfDayModules: [2, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14],
+  // Teacher mode can open Modules 1 to this number. The later ones are grey, with a lock. 14 = every module.
+  teacherUpTo: 5,
   thisWeek: [4], // one "This week" box on the Roadmap around these modules
   modules: [
     {

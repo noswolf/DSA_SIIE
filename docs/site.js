@@ -10,7 +10,7 @@
 //   site:<id>:fcode:<lab>:<n>     flowchart program      written by flowchart-web
 //   site:<id>:py:<lab>            {hash, results, firstPass}  written by lab-web
 //   site:<id>:pycode:<lab>        Python code            written by lab-web
-// Teacher mode uses the profile "teacher" (button on the ID page): no ID, all modules open.
+// Teacher mode uses the profile "teacher" (button on the ID page): no ID, modules open up to teacherUpTo in site-config.js.
 // The student ID itself is kept for this browser tab only (sessionStorage),
 // so the next person on a shared lab computer must type their own ID.
 // ===================================================================
@@ -110,11 +110,13 @@
   const moduleOf = (n) => CFG.modules.find((w) => w.n === n);
   // Each module in site-config.js has its own show: "open" | "locked" (grey, with a lock) | "hidden" (students do not see it).
   const showOf = (module) => (moduleOf(module) || {}).show || "locked";
-  const isOpen = (module) => isTeacher() || showOf(module) === "open";
+  const TEACHER_UP_TO = CFG.teacherUpTo || Infinity;
+  const isOpen = (module) => showOf(module) === "open" || (isTeacher() && module <= TEACHER_UP_TO);
   // The modules this person sees on the Roadmap and in Results.
   const modules = () => CFG.modules.filter((w) => isTeacher() || showOf(w.n) !== "hidden");
   // Teacher mode only: a label on a module that students cannot open.
   const lockedNote = (module) => !isTeacher() || showOf(module) === "open" ? ""
+    : !isOpen(module) ? '<span class="t-lock">Locked for now</span>'
     : `<span class="t-lock">${showOf(module) === "hidden" ? "Hidden from students" : "🔒 Students cannot open this yet"}</span>`;
   // Lessons are numbered in the order of the roadmap (ids such as "lesson-mod" have no number in them).
   const lessonNum = (id) => STEPS.filter((s) => s.kind === "lesson").findIndex((s) => s.id === id) + 1;
@@ -742,8 +744,8 @@ html[data-goals="text"] .site-goals li:not(.h)::before{content:counter(g) ".";di
   function lockedPage(st) {
     injectCss();
     const w = moduleOf(st.module);
-    return `<div class="site-lock"><p class="kicker">Module ${st.module}${w && w.show !== "hidden" ? " · " + w.title : ""}</p><h1>🔒 Not open yet</h1>
-      <p>Module ${st.module} opens before its class. Finish the open modules first.</p>
+    return `<div class="site-lock"><p class="kicker">Module ${st.module}${w && (isTeacher() || w.show !== "hidden") ? " · " + w.title : ""}</p><h1>🔒 Not open yet</h1>
+      <p>${isTeacher() ? `Module ${st.module} is locked for now, also in teacher mode.` : `Module ${st.module} opens before its class. Finish the open modules first.`}</p>
       <p><a class="site-go" style="margin:0 auto" href="${ROOT}index.html">Back to the roadmap →</a></p></div>`;
   }
 
@@ -939,7 +941,7 @@ html[data-goals="text"] .site-goals li:not(.h)::before{content:counter(g) ".";di
   function whoHtml() {
     injectCss();
     if (!NEED_ID) return "";
-    if (isTeacher()) return `<span class="site-who"><b>Teacher mode</b> · all modules open<button type="button" data-site-signout>Exit</button></span>`;
+    if (isTeacher()) return `<span class="site-who"><b>Teacher mode</b> · ${CFG.modules.every((w) => isOpen(w.n)) ? "all modules open" : `Modules 1 to ${TEACHER_UP_TO} open`}<button type="button" data-site-signout>Exit</button></span>`;
     return `<span class="site-who id"><span>Student ID</span><b>${sid()}</b><button type="button" data-site-signout>Not you?</button></span>`;
   }
   document.addEventListener("click", (e) => {

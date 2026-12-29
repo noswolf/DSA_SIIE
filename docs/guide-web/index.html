@@ -146,6 +146,10 @@ table.t th{font-size:13px;color:var(--muted);font-weight:600}
 .va-c.free{border-style:dashed}
 .va-c.hl{background:var(--hl);border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);font-weight:700}
 .va-row.old{opacity:.6}
+.va-row.line{display:flex;align-items:center;gap:10px;margin:0 0 8px}
+.va-row.line .vm-cap{flex:0 0 76px;margin:0}
+.va-row.line .va-cells{flex:1;min-width:0}
+.va-c.out{opacity:.4;background:var(--soft);text-decoration:line-through}
 @media (prefers-reduced-motion:no-preference){.va-c.mv-r{animation:va-r .45s ease-out}.va-c.mv-l{animation:va-l .45s ease-out}.va-c.mv-d{animation:va-d .45s ease-out}}
 @keyframes va-r{from{transform:translateX(-100%)}}
 @keyframes va-l{from{transform:translateX(100%)}}
@@ -245,6 +249,12 @@ table.t th{font-size:13px;color:var(--muted);font-weight:600}
 @keyframes stOut{from{opacity:0;transform:translateX(-120px) scale(.6)}to{opacity:1;transform:none}}
 @keyframes stIn{from{opacity:0;transform:translateY(-22px)}to{opacity:1;transform:none}}
 @media (max-width:520px){.st-line,.st-heads{grid-template-columns:150px minmax(0,1fr)}.st-belt{padding-left:8px;justify-content:center}.st-say{min-height:120px}}
+/* step view with one bar under the picture, like "Play with it" (from Module 5) */
+.onebar.stepping .code{display:none}
+.onebar.stepping .st-host{border-top:0;padding:0}
+.onebar .st-nav{position:sticky;bottom:0;z-index:3;background:var(--panel);padding-bottom:10px;margin-top:14px}
+.onebar .st-head{display:flex;align-items:baseline}
+.onebar .st-say{margin-top:6px}.onebar .vz-dots{align-items:center}
 /* the page shape of the OOP Sandbox: like a lab page, but half and half. Left: the picture. Right: the code and the output. */
 .lay-split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start;max-width:1400px;margin:0 auto}
 .lay-split .right{display:flex;flex-direction:column;gap:14px;min-width:0}
@@ -376,9 +386,10 @@ table.t th{font-size:13px;color:var(--muted);font-weight:600}
 </div>
 
 <script>window.SITE_ROOT = "../";</script>
-<script src="../site-config.js?v=20261228e"></script>
-<script src="../lab-data.js?v=20261228e"></script>
-<script src="../site.js?v=20261228e"></script>
+<script src="../site-config.js?v=20261229k"></script>
+<script src="../lab-data.js?v=20261229k"></script>
+<script src="../site.js?v=20261229k"></script>
+<script src="play.js?v=20261229k"></script>
 <script>
 "use strict";
 const SITE_OK = Site.requireSid();
@@ -1610,6 +1621,10 @@ print(grid[1][0])     # row 1, column 0` },
           <li><code>data.pop(k)</code> leaves a hole at index k. Every item after k moves <b>one place to the left</b>.</li>
         </ul>
         <div class="watch">Python moves the items for you, so you see only one short line. The moves still take time.</div>` },
+      { type: "play", kind: "array", title: "Insert and remove: who has to move?", missions: [
+        { t: "Insert something with <b>0</b> moves.", ok: (r) => r.op === "ins" && r.st.mv === 0 || r.op === "app" && r.st.mv === 0 },
+        { t: "Insert at the place where <b>everybody</b> has to move.", ok: (r) => r.op === "ins" && r.a.index === 0 && r.st.mv > 0 },
+        { t: "Delete the first item. Count the moves.", ok: (r) => r.op === "del" && r.a.index === 0 && r.st.mv > 0 } ] },
       { type: "try", key: "t1", q: `<p>A list has <code>n</code> items. <code>moves_insert(n, k)</code> returns <b>how many items move</b> when you insert a new item at index <code>k</code>.</p>
         <p>Example: the list has 3 items. Insert at index 0 moves all of them, so <code>moves_insert(3, 0)</code> is <b>3</b>. Insert at index 3 (the end) moves none: <b>0</b>.</p>`, code:
 `def moves_insert(n, k):
@@ -1691,6 +1706,1507 @@ for i in range(200):
         <p>One question to think about: what happens if the array grows by a <b>fixed number</b> of places, and does not double?</p>` },
     ],
   },
+  /* ===================== Module 6: Binary Search (the full functions are written in the course's Lab 5 notebook) ===================== */
+  {
+    id: "py-linsearch", title: "Linear search",
+    lede: "Searching means: find where a value is. The simplest way is to look at the items one by one.",
+    goals: ["Watch a search, item by item", "Count the looks", "Tell \"found at 0\" and \"not found\" apart"],
+    blocks: [
+      { type: "text", html: `
+        <p>You have a list and a value to find. The value is called the <b>target</b>. You want the <b>index</b> of the target, or the answer "it is not here".</p>
+        <p><b>Linear search</b> starts at index 0 and looks at each item in turn:</p>
+        <ul>
+          <li>the item is the target: stop, the answer is its index,</li>
+          <li>the item is something else: go to the next one,</li>
+          <li>no items are left: the target is not in the list.</li>
+        </ul>` },
+      { type: "viz", kind: "linsearch", title: "Look at each item" },
+      { type: "text", html: `
+        <h2>How many looks?</h2>
+        <p><b>N</b> is how many items the list has.</p>
+        <div class="tw"><table class="t"><thead><tr><th>Case</th><th>When</th><th>Looks</th><th>Big-O</th></tr></thead><tbody>
+          <tr><td>Best</td><td>the target is the first item</td><td>1</td><td>O(1)</td></tr>
+          <tr><td>Average</td><td>the target is somewhere in the list</td><td>about N / 2</td><td>O(N)</td></tr>
+          <tr><td>Worst</td><td>the target is the last item, or not in the list</td><td>N</td><td>O(N)</td></tr>
+        </tbody></table></div>
+        <p>When we say "linear search is O(N)", we mean the worst case. The items can be in <b>any order</b>: linear search always works.</p>` },
+      { type: "play", kind: "search", opt: { only: "lin", nums: [40, 15, 72, 8, 33, 60, 21], t: 33 }, title: "Look at the items one by one", missions: [
+        { t: "Find a number with only <b>1</b> look.", ok: (r) => r.st.f && r.st.n === 1 },
+        { t: "What is the <b>worst</b> number to look for? Make it look at all of them.", ok: (r) => !r.st.f } ] },
+      { type: "try", key: "t1", q: `<p><code>looks(data, target)</code> returns <b>how many items</b> linear search looks at before it stops.</p>
+        <ul><li>The target is in the list: count the items up to the target, with the target too.</li><li>The target is not in the list: every item was looked at.</li></ul>
+        <p>Example: <code>looks([23, 8, 45, 12, 31], 12)</code> is <b>4</b>.</p>`, code:
+`def looks(data, target):
+    count = 0
+    # look at the items one by one and count
+    return count
+`, checks: [['looks([23, 8, 45, 12, 31], 12)', '4'], ['looks([23, 8, 45, 12, 31], 23)', '1'], ['looks([23, 8, 45, 12, 31], 50)', '5'], ['looks([], 7)', '0'], ['looks([6, 6, 6], 6)', '1']],
+        hint: "Add 1 for every item you look at. When the item is the target, you do not need to look at the others. What can a function do to stop at once?" },
+      { type: "text", html: `
+        <h2>What to return when it is not found</h2>
+        <p>The function must also say "not here". Programmers use different values for this. The course's Lab 5 notebook uses <code>False</code>. The labs on this website use <code>-1</code>, because no item has the index -1 when you count from the front.</p>
+        <div class="watch">In Python, <code>False == 0</code> is <code>True</code>. So with <code>False</code>, "found at index 0" and "not found" can look the same.</div>` },
+      { type: "run", title: "Index 0 or not found?", note: "Both parts search for \"tea\". In the first list it is at index 0, in the second it is missing. Look at the two <code>if</code> lines. <code>is False</code> asks: is this really the value <code>False</code>, not the number 0? Then change <code>found_at = 0</code> to <code>found_at = 2</code> and run again.", code:
+`found_at = 0          # "tea" is the first item
+missing = False       # "tea" is not in the list
+
+print("== False:", found_at == False, missing == False)
+print("is False:", found_at is False, missing is False)
+
+if found_at == False:
+    print("Wrong! We say 'not found', but it is at index", found_at)
+if found_at is not False:
+    print("Right: found at index", found_at)` },
+      { type: "quiz", key: "q1", q: "A list has 1,000 items. The target is <b>not</b> in it. How many items does linear search look at?", options: ["1", "500", "999", "1,000"], answer: 3, why: "It can only say \"not here\" after it has looked at every item.", wrong: "Not quite. Can you be sure the target is missing before you have seen the last item?" },
+      { type: "quiz", key: "q2", q: "A list holds the same value at index 2 and at index 5. Linear search starts from the front. Which index does it return?", options: ["2", "5", "both"], answer: 0, why: "It stops at the first one it meets, so it never sees index 5.", wrong: "Not quite. Which one does it meet first? What does it do then?" },
+      { type: "quiz", key: "q3", q: "You know that <code>target in data</code> gives True or False. What is its Big-O for a list?", options: ["O(1)", "O(log N)", "O(N)"], answer: 2, why: "<code>in</code> on a list is a linear search that Python does for you.", wrong: "Not quite. The line is short, but Python still has to look at the items." },
+    ],
+  },
+  {
+    id: "py-binsearch", title: "Binary search",
+    lede: "When the items are in order, one look in the middle tells you which half to throw away.",
+    goals: ["Follow low, high and mid", "Throw away half after each look", "Know when to stop"],
+    blocks: [
+      { type: "text", html: `
+        <p>Think of a paper dictionary. You look for the word "map". You open it in the middle and see "nose". Do you read the pages after "nose"? No: "map" must be <b>before</b> it. One look, and half of the book is gone.</p>
+        <p><b>Binary search</b> does the same with a list. It needs three indexes:</p>
+        <ul>
+          <li><code>low</code>: the first index where the target can still be,</li>
+          <li><code>high</code>: the last index where the target can still be,</li>
+          <li><code>mid</code>: the index in the middle of the two.</li>
+        </ul>
+        <div class="watch">The list must be <b>in order</b> (sorted). If it is not, binary search can throw away the half that holds the target.</div>` },
+      { type: "viz", kind: "binsearch", title: "Find 45, then find 20" },
+      { type: "text", html: `
+        <h2>The steps in words</h2>
+        <ol>
+          <li>Start with <code>low</code> at the first index and <code>high</code> at the last index.</li>
+          <li>Find <code>mid</code> and look at that item.</li>
+          <li>It is the target: stop, the answer is <code>mid</code>.</li>
+          <li>The target is <b>smaller</b>: only the left part is left, so <code>high</code> becomes <code>mid - 1</code>.</li>
+          <li>The target is <b>bigger</b>: only the right part is left, so <code>low</code> becomes <code>mid + 1</code>.</li>
+          <li>Go back to step 2 while <code>low</code> is not bigger than <code>high</code>. When <code>low</code> is bigger, no items are left: the target is not in the list.</li>
+        </ol>
+        <p>You write the whole function in the course's Lab 5 notebook. Here you practise its two small parts.</p>` },
+      { type: "play", kind: "search", opt: { only: "bin", nums: [8, 15, 21, 33, 40, 60, 72], t: 60 }, title: "Throw away half", missions: [
+        { t: "Which number is found with <b>1</b> look?", ok: (r) => r.st.f && r.st.n === 1 },
+        { t: "Find a number that needs <b>3</b> looks.", ok: (r) => r.st.f && r.st.n === 3 },
+        { t: "Look for a number that is not there. How many looks?", ok: (r) => !r.st.f } ] },
+      { type: "try", key: "t1", q: `<p><code>middle(low, high)</code> returns the index in the middle of <code>low</code> and <code>high</code>. If there are two middle items, take the <b>left</b> one.</p>
+        <p>Example: <code>middle(5, 9)</code> is <b>7</b>. For <code>middle(0, 9)</code> the two middle items are 4 and 5, so the answer is <b>4</b>.</p>`, code:
+`def middle(low, high):
+    # an index must be a whole number
+    return 0
+`, checks: [['middle(0, 9)', '4'], ['middle(5, 9)', '7'], ['middle(6, 6)', '6'], ['middle(3, 4)', '3']],
+        hint: "The middle of two numbers is their sum, cut in half. An index cannot be 4.5. Which kind of division gives a whole number?" },
+      { type: "try", key: "t2", q: `<p><code>next_range(data, target, low, high)</code> does <b>one look</b>. It looks at the middle item and returns the new <code>low</code> and <code>high</code>, together: <code>return low, high</code>.</p>
+        <p>In this exercise the middle item is never the target.</p>
+        <p>Example: <code>data</code> is <code>[8, 12, 19, 23, 31]</code> and the target is 23. The middle of 0 and 4 is 2, and <code>data[2]</code> is 19. 23 is bigger, so the answer is <b>(3, 4)</b>.</p>`, code:
+`def next_range(data, target, low, high):
+    # 1. find the middle index
+    # 2. compare the target with the middle item, then change low or high
+    return low, high
+`, checks: [['next_range([8, 12, 19, 23, 31], 23, 0, 4)', '(3, 4)'], ['next_range([8, 12, 19, 23, 31], 8, 0, 4)', '(0, 1)'], ['next_range([8, 12, 19, 23, 31], 31, 3, 4)', '(4, 4)'], ['next_range([8, 12, 19, 23, 31], 20, 3, 3)', '(3, 2)']],
+        hint: "Only one of the two changes. The middle item is already checked, so it must not be in the new range." },
+      { type: "quiz", key: "q1", q: "The middle item is smaller than the target. Which part can you throw away?", options: ["The left part and the middle item", "The right part and the middle item", "Only the middle item"], answer: 0, why: "The list is in order, so every item on the left is also too small.", wrong: "Not quite. The target is bigger than the middle item. Where do the bigger items stand?" },
+      { type: "quiz", key: "q2", q: "Why is it <code>low = mid + 1</code> and not <code>low = mid</code>?", options: ["The item at mid is already checked. With low = mid the loop may never end", "It makes the numbers look nicer", "The index mid does not exist"], answer: 0, why: "Try low = 3 and high = 4: mid is 3. With low = mid, low stays 3 for ever.", wrong: "Not quite. Try it with low = 3 and high = 4. What is mid? What is the new low?" },
+      { type: "quiz", key: "q3", q: "Now <code>low</code> is 3 and <code>high</code> is 2. What does that mean?", options: ["Start again from the beginning", "The target is at index 2", "No items are left: the target is not in the list"], answer: 2, why: "low has passed high, so there is no place left where the target can be.", wrong: "Not quite. Which indexes are from 3 up to 2? How many are there?" },
+      { type: "quiz", key: "q4", q: "You use binary search to find 5 in <code>[9, 2, 7, 5, 1]</code>. What happens?", options: ["It finds 5 at index 3", "It says 5 is not in the list", "Python shows an error"], answer: 1, why: "The middle item is 7. 5 is smaller, so it keeps only the left part: 9 and 2. The 5 was on the right. Python shows no error, only a wrong answer.", wrong: "Not quite. Do it by hand. The middle item is 7. Which part is thrown away? Where is the 5?" },
+    ],
+  },
+  {
+    id: "py-searchsteps", title: "How many steps?",
+    lede: "Linear search looks at up to N items. Binary search looks at far fewer, because every look cuts the list in half.",
+    goals: ["Count the looks of a binary search", "Compare O(N) and O(log N)", "Choose the right search"],
+    blocks: [
+      { type: "text", html: `
+        <p>Start with 1,000 items. After one look, at most 500 are left. Then 250, 125, 62, 31, 15, 7, 3, 1. The 10th look is at the last item. So 1,000 items need <b>at most 10 looks</b>.</p>
+        <div class="tw"><table class="t"><thead><tr><th>Items (N)</th><th>Linear search, worst case</th><th>Binary search, worst case</th></tr></thead><tbody>
+          <tr><td>10</td><td>10</td><td>4</td></tr>
+          <tr><td>100</td><td>100</td><td>7</td></tr>
+          <tr><td>1,000</td><td>1,000</td><td>10</td></tr>
+          <tr><td>1,000,000</td><td>1,000,000</td><td>20</td></tr>
+          <tr><td>1,000,000,000</td><td>1,000,000,000</td><td>30</td></tr>
+        </tbody></table></div>
+        <p>You know this shape from Module 3: cutting in half again and again is <b>O(log N)</b>. The best case is O(1): the target is the first middle item.</p>` },
+      { type: "try", key: "t1", q: `<p><code>worst_looks(n)</code> returns the most looks that binary search needs for <code>n</code> items. Each look checks one item and leaves at most <code>n // 2</code> items. Stop when no items are left.</p>
+        <p>Example: 10 items → 5 → 2 → 1 → 0. That is 4 looks, so <code>worst_looks(10)</code> is <b>4</b>.</p>`, code:
+`def worst_looks(n):
+    count = 0
+    # one look, then half of the items are left
+    return count
+`, checks: [['worst_looks(10)', '4'], ['worst_looks(1)', '1'], ['worst_looks(0)', '0'], ['worst_looks(100)', '7'], ['worst_looks(1000000)', '20']],
+        hint: "It is like <code>halving</code> on the page \"Counting steps\". Check where this loop stops: at 1 or at 0?" },
+      { type: "run", title: "Draw both", note: "The first run takes a while, because matplotlib has to load. One line goes up and up, the other is almost flat. Change 200 to 2000 and run again. Which line changes its height a lot?", code:
+`import matplotlib.pyplot as plt
+
+def halve_until_empty(n):
+    count = 0
+    while n > 0:
+        n = n // 2
+        count += 1
+    return count
+
+xs = list(range(1, 200))
+plt.plot(xs, xs, label="linear search: N")
+plt.plot(xs, [halve_until_empty(n) for n in xs], label="binary search: log N")
+plt.xlabel("N (items in the list)")
+plt.ylabel("looks, worst case")
+plt.legend()
+plt.show()` },
+      { type: "text", html: `
+        <h2>Which one should you use?</h2>
+        <div class="tw"><table class="t"><thead><tr><th></th><th>Linear search</th><th>Binary search</th></tr></thead><tbody>
+          <tr><td>Order of the items</td><td>any order</td><td>must be sorted</td></tr>
+          <tr><td>Worst case</td><td>O(N)</td><td>O(log N)</td></tr>
+          <tr><td>Good for</td><td>a short list, or one search in a list with no order</td><td>a long sorted list, or many searches</td></tr>
+        </tbody></table></div>
+        <div class="watch">Sorting is not free. It costs O(N log N), which is more than one linear search. It pays off when you search many times.</div>` },
+      { type: "quiz", key: "q1", q: "A sorted list grows from 1,000 items to 2,000 items. How many <b>more</b> looks does binary search need in the worst case?", options: ["1", "2", "10", "1,000"], answer: 0, why: "The first look cuts 2,000 back to 1,000. After that it is the same as before: 11 looks, not 10.", wrong: "Not quite. How many items are left after the first look?" },
+      { type: "quiz", key: "q2", q: "You have 5,000 names in <b>no order</b>. You search for one name, one time. What is the least work?", options: ["Sort the names, then binary search", "Linear search", "Binary search without sorting"], answer: 1, why: "Sorting alone already costs more than looking at every name once.", wrong: "Not quite. How much does sorting cost? And does binary search work when there is no order?" },
+      { type: "quiz", key: "q3", q: "What is the Big-O of binary search in the <b>worst</b> case?", options: ["O(1)", "O(log N)", "O(N)", "O(N log N)"], answer: 1, why: "Every look cuts the list in half.", wrong: "Not quite. Look at the table: N gets 1,000 times bigger, and the looks go from 10 to 20." },
+      { type: "text", html: `
+        <h2>Lab 5: Searching</h2>
+        <p>The course's <b>Lab 5: Searching</b> is a notebook: <a href="https://github.com/noswolf/DSA_SIIE/blob/main/2026/labs/L05/DSA_Lab_5_student.ipynb" target="_blank" rel="noopener">DSA_Lab_5_student.ipynb</a>. It is not Lab 05 on this website. There you write both searches yourself and measure their time.</p>
+        <p>Remember: in the notebook, "not found" is <code>False</code>.</p>
+        <p>For more practice, do <b>Lab 06</b>, the next step on this website.</p>` },
+    ],
+  },
+  /* ===================== Module 7: Hash Tables (the search method with linear probing is written in the course's Lab 5 notebook) ===================== */
+  {
+    id: "py-hashing", title: "What is hashing?",
+    lede: "Searching means looking at items until you find the right one. Hashing calculates where the item is, so you go straight there.",
+    goals: ["Turn a key into a bucket number", "Find an item with one look", "Make a number from a word"],
+    blocks: [
+      { type: "text", html: `
+        <p>A school has 7 lockers, with the numbers 0 to 6. Where does the bag of student 37 go? You could open the lockers one by one to find a free one, and later open them one by one again to find the bag. Or you use a <b>rule</b>: divide the student number by 7 and take the remainder. 37 % 7 is 2, so the bag goes into locker 2. To find it again, do the same calculation.</p>
+        <p>This is <b>hashing</b>. The words you need:</p>
+        <ul>
+          <li><b>key</b>: what you search with (here the student number),</li>
+          <li><b>bucket</b>: one place in the table (here a locker),</li>
+          <li><b>N</b>: how many buckets the table has, also called its <b>capacity</b>,</li>
+          <li><b>hash function</b>: the rule that turns a key into a bucket number,</li>
+          <li><b>hash table</b>: the array of buckets, filled with this rule.</li>
+        </ul>
+        <p>The simplest hash function is the <b>division method</b>: <code>key % N</code>. The remainder is always from 0 to N - 1, so it is always a real bucket number.</p>` },
+      { type: "viz", kind: "hashing", title: "Put keys in, then find them" },
+      { type: "try", key: "t1", q: `<p><code>bucket(key, n)</code> returns the bucket number of <code>key</code> in a table with <code>n</code> buckets. Use the division method.</p>
+        <p>Example: <code>bucket(37, 7)</code> is <b>2</b>.</p>`, code:
+`def bucket(key, n):
+    return 0   # change this line
+`, checks: [['bucket(37, 7)', '2'], ['bucket(50, 7)', '1'], ['bucket(5, 7)', '5'], ['bucket(70, 10)', '0'], ['bucket(1234, 100)', '34']],
+        hint: "Which operator gives the remainder of a division? You used it in Module 1." },
+      { type: "text", html: `
+        <h2>When the key is a word</h2>
+        <p>A word has no remainder. So first make a number from the word, then use <code>% N</code>.</p>
+        <p>Every letter already has a number in Python. <code>ord("a")</code> gives it: <code>ord("a")</code> is 97, <code>ord("b")</code> is 98, <code>ord("c")</code> is 99. A simple hash function adds the numbers of all the letters.</p>` },
+      { type: "try", key: "t2", q: `<p><code>word_bucket(word, n)</code> adds the <code>ord</code> numbers of all letters in <code>word</code>, then returns the bucket number.</p>
+        <p>Example: for <code>"cab"</code> the sum is 99 + 97 + 98 = 294. With 10 buckets, <code>word_bucket("cab", 10)</code> is <b>4</b>.</p>`, code:
+`def word_bucket(word, n):
+    total = 0
+    # add ord(...) of every letter to total
+    return 0
+`, checks: [['word_bucket("cab", 10)', '4'], ['word_bucket("a", 10)', '7'], ['word_bucket("tea", 7)', '6'], ['word_bucket("eat", 7)', '6'], ['word_bucket("", 5)', '0']],
+        hint: "A for loop goes over the letters of a word. Add first. Use % only once, after the loop." },
+      { type: "text", html: `
+        <p>Did you see it? "tea" and "eat" get the <b>same</b> bucket, because they have the same letters. Two keys in one bucket is called a <b>collision</b>. The next page is about this.</p>
+        <p>Python has its own hash function: <code>hash()</code>. It mixes the letters much better.</p>` },
+      { type: "run", title: "Python's own hash function", note: "Look at the two words with the same letters: their hash values are not the same. (By chance, two keys can still get the same bucket.) A small whole number is its own hash value. The numbers of the words can be different the next time you start Python, so never save them in a file.", code:
+`for key in ["tea", "eat", 37, 175]:
+    print(key, "-> hash value", hash(key), "-> bucket", hash(key) % 10)` },
+      { type: "quiz", key: "q1", q: "A hash table has 11 buckets. Which bucket does the key 25 get with the division method?", options: ["2", "3", "11", "25"], answer: 1, why: "25 = 2 × 11 + 3. The remainder is 3.", wrong: "Not quite. How many times does 11 go into 25? What is left?" },
+      { type: "quiz", key: "q2", q: "A table uses <code>key % 7</code>, and the keys go up to 1,000. What is the biggest bucket number it can give?", options: ["6", "7", "1,000"], answer: 0, why: "A remainder is always smaller than the number you divide by.", wrong: "Not quite. Can a remainder after dividing by 7 be 7?" },
+      { type: "quiz", key: "q3", q: "You look for the key 26 in a table with 7 buckets. 26 % 7 is 5, and bucket 5 holds the key 12. What do you know?", options: ["26 is in the table", "Bucket 5 holds another key, so you must compare the keys", "The hash function is broken"], answer: 1, why: "12 % 7 is also 5. The bucket number tells you where to look. Then you still compare the key.", wrong: "Not quite. What is 12 % 7?" },
+    ],
+  },
+  {
+    id: "py-probing", title: "Collisions and linear probing",
+    lede: "Two keys can get the same bucket. One way out: walk to the next free bucket.",
+    goals: ["See why collisions happen", "Put a key in the next free bucket", "Know when a search can stop"],
+    blocks: [
+      { type: "text", html: `
+        <p>There are many possible keys and only a few buckets. So sooner or later two keys get the same bucket number. This is a <b>collision</b>. It is normal, not a mistake. A hash table only needs a rule for it.</p>
+        <p><b>Linear probing</b> is the simplest rule: the bucket is taken, so try the next one, then the next one, until you find a free bucket. After the last bucket, go back to bucket 0.</p>` },
+      { type: "viz", kind: "probing", title: "Put five keys into 7 buckets, then search" },
+      { type: "text", html: `
+        <h2>The steps in words</h2>
+        <p><b>Put a key in</b></p>
+        <ol>
+          <li>Calculate its bucket number.</li>
+          <li>The bucket is free: put the key there and stop.</li>
+          <li>The bucket is taken: go to the next bucket and do step 2 again.</li>
+          <li>You have tried all N buckets: the table is full.</li>
+        </ol>
+        <p><b>Search for a key</b></p>
+        <ol>
+          <li>Start at the same bucket number, and walk the same way.</li>
+          <li>The bucket holds your key: found.</li>
+          <li>The bucket holds another key: go to the next bucket.</li>
+          <li>The bucket is <b>empty</b>: stop, the key is not in the table. If it were in the table, it would be here.</li>
+          <li>You have tried all N buckets: the key is not in the table.</li>
+        </ol>
+        <p>You write the search in the course's Lab 5 notebook. Here you practise how to walk.</p>` },
+      { type: "play", kind: "hash", title: "Put your own keys in", missions: [
+        { t: "Find a key with only <b>1</b> look.", ok: (r) => r.op === "find" && r.st.looks === 1 },
+        { t: "Make a collision: put in a key that has to go on to another bucket.", ok: (r) => r.op === "put" && r.st.looks > 1 } ] },
+      { type: "try", key: "t1", q: `<p><code>places(key, n, count)</code> returns a <b>list</b> of the first <code>count</code> buckets that linear probing tries for <code>key</code>. The table has <code>n</code> buckets.</p>
+        <p>Example: 13 % 7 is 6. Bucket 6 is the last one, so the next one is 0. <code>places(13, 7, 3)</code> is <b>[6, 0, 1]</b>.</p>`, code:
+`def places(key, n, count):
+    result = []
+    # start at the bucket of key, then add the next buckets
+    return result
+`, checks: [['places(13, 7, 3)', '[6, 0, 1]'], ['places(15, 7, 4)', '[1, 2, 3, 4]'], ['places(9, 10, 2)', '[9, 0]'], ['places(8, 5, 1)', '[3]'], ['places(4, 3, 3)', '[1, 2, 0]']],
+        hint: "The next bucket is the old one plus 1. When this gives n, you need 0 instead. You can use an if. Or ask: what is n % n?" },
+      { type: "text", html: `
+        <h2>What makes it slow</h2>
+        <p>The taken buckets grow into long groups. A group is called a <b>cluster</b>. Every key that lands in a cluster must walk to its end, and then it makes the cluster one bucket longer.</p>
+        <p>So keep some buckets free. Python's own <code>dict</code> does this: when its table gets too full, it makes a bigger one and puts every key in again, like the list in "How append grows".</p>
+        <div class="tw"><table class="t"><thead><tr><th>Case</th><th>When</th><th>Big-O</th></tr></thead><tbody>
+          <tr><td>Best</td><td>no collision: one look</td><td>O(1)</td></tr>
+          <tr><td>Average</td><td>a good hash function and enough free buckets: a few looks</td><td>O(1)</td></tr>
+          <tr><td>Worst</td><td>all keys stand in one cluster: you may look at all of them</td><td>O(N)</td></tr>
+        </tbody></table></div>
+        <details class="more"><summary>Why is it hard to remove a key?</summary><p>If you just empty its bucket, there is a hole in the walk. A search stops at an empty bucket, so it would not find the keys behind the hole. Hash tables put a special mark there: "something was here, keep walking".</p></details>` },
+      { type: "quiz", key: "q1", q: "A table has 7 buckets. Buckets 3, 4 and 5 are taken. You put in the key 10. Where does it go with linear probing?", options: ["Bucket 3", "Bucket 4", "Bucket 6", "Bucket 0"], answer: 2, why: "10 % 7 is 3. Buckets 3, 4 and 5 are taken, so it goes into 6.", wrong: "Not quite. Start with 10 % 7. Then walk to the first free bucket." },
+      { type: "quiz", key: "q2", q: "You search with linear probing and come to an <b>empty</b> bucket. What does it mean?", options: ["Go on to the next bucket", "The key is not in the table", "The table is full"], answer: 1, why: "When a key is put in, it takes the first free bucket of its walk. So it cannot be behind an empty one.", wrong: "Not quite. If your key had walked this way, would it have left this bucket empty?" },
+      { type: "quiz", key: "q3", q: "Which keys cause a collision in a table with 10 buckets (division method)?", options: ["12 and 21", "12 and 32", "12 and 13"], answer: 1, why: "12 % 10 and 32 % 10 are both 2.", wrong: "Not quite. Calculate % 10 for both keys." },
+    ],
+  },
+  {
+    id: "py-chaining", title: "Chaining",
+    lede: "Another way out of a collision: let one bucket hold many keys.",
+    goals: ["Keep a list in every bucket", "Search in one bucket only", "Compare the ways to handle a collision"],
+    blocks: [
+      { type: "text", html: `
+        <p>With linear probing, a bucket holds one key, so the second key has to go somewhere else. With <b>chaining</b>, every bucket holds a small <b>list</b>. All keys with the same bucket number go into the same list. Nobody has to walk to another bucket.</p>` },
+      { type: "viz", kind: "chaining", title: "Five buckets, a list in each" },
+      { type: "text", html: `
+        <p>In Python, the table is a list of lists: <code>buckets[2]</code> is the whole list in bucket 2. (In the course slides, each bucket holds a <b>linked list</b>. You will learn about these later. The idea is the same.)</p>` },
+      { type: "play", kind: "hash", opt: { chain: 1 }, title: "Same bucket, longer chain", missions: [
+        { t: "Put two keys into the <b>same</b> bucket.", ok: (r) => r.op === "put" && r.st.looks > 0 } ] },
+      { type: "run", title: "Make empty buckets", note: "The first way looks good, but it makes <b>one</b> list and shows it three times. Put 7 into one bucket and it is in all of them. The second way makes a new list each time around the loop.", code:
+`wrong = [[]] * 3
+wrong[1].append(7)
+print("wrong:", wrong)
+
+right = []
+for i in range(3):
+    right.append([])
+right[1].append(7)
+print("right:", right)` },
+      { type: "try", key: "t1", q: `<p><code>is_here(buckets, key)</code> returns <code>True</code> if <code>key</code> is in the table, else <code>False</code>. Look in <b>one</b> bucket only. The number of buckets is <code>len(buckets)</code>.</p>
+        <p>Example: in <code>[[30], [], [12, 7]]</code> there are 3 buckets.</p>
+        <ul><li>For the key 12: 12 % 3 is 0. Bucket 0 is <code>[30]</code>, so the answer is <b>False</b>. The 12 is in the wrong bucket, and nobody looks for it there.</li><li>For the key 30: 30 % 3 is 0, so the answer is <b>True</b>.</li></ul>`, code:
+`def is_here(buckets, key):
+    # 1. which bucket?
+    # 2. is the key in this bucket's list?
+    return False
+`, checks: [['is_here([[30], [], [12, 7]], 30)', 'True'], ['is_here([[30], [], [12, 7]], 12)', 'False'], ['is_here([[30], [], [12, 7, 22], [], [19]], 22)', 'True'], ['is_here([[30], [], [12, 7, 22], [], [19]], 9)', 'False'], ['is_here([[]], 4)', 'False']],
+        hint: "First calculate the bucket number. Then buckets[number] is a normal list, and you know how to ask if a value is in a list." },
+      { type: "text", html: `
+        <h2>Other ways to find a free bucket</h2>
+        <p>Linear probing always takes one step, and this builds clusters. Two other ways use bigger steps, so the keys do not all stand together. Look at a key with bucket number 1 in a table with 11 buckets:</p>
+        <div class="tw"><table class="t"><thead><tr><th>Way</th><th>How far from bucket 1</th><th>Buckets it tries</th></tr></thead><tbody>
+          <tr><td><b>Linear probing</b></td><td>1, 2, 3</td><td>1, 2, 3, 4</td></tr>
+          <tr><td><b>Quadratic probing</b></td><td>1, 4, 9 (the squares of 1, 2, 3)</td><td>1, 2, 5, 10</td></tr>
+          <tr><td><b>Double hashing</b></td><td>a second hash function gives the step for this key. For example 3: then 3, 6, 9</td><td>1, 4, 7, 10</td></tr>
+        </tbody></table></div>
+        <p>These three put every key into the table itself. Together they are called <b>open addressing</b>.</p>
+        <h2>Open addressing or chaining?</h2>
+        <div class="tw"><table class="t"><thead><tr><th></th><th>Open addressing</th><th>Chaining</th></tr></thead><tbody>
+          <tr><td>One bucket holds</td><td>one key</td><td>a list of keys</td></tr>
+          <tr><td>After a collision</td><td>try another bucket</td><td>add the key to the list of this bucket</td></tr>
+          <tr><td>More keys than buckets?</td><td>not possible, the table is full</td><td>possible, but the lists get long</td></tr>
+          <tr><td>Average search</td><td>O(1)</td><td>O(1)</td></tr>
+          <tr><td>Worst search</td><td>O(N)</td><td>O(number of keys): all keys in one list</td></tr>
+        </tbody></table></div>` },
+      { type: "quiz", key: "q1", q: "A table with chaining has 5 buckets. You put in 5, 10, 15 and 20. What does the table look like?", options: ["Four buckets hold one key each", "Bucket 0 holds all four keys", "The table is full"], answer: 1, why: "All four keys give the remainder 0. Now a search in bucket 0 is a linear search.", wrong: "Not quite. Calculate % 5 for each key." },
+      { type: "quiz", key: "q2", q: "You have 12 keys and 10 buckets. Which way can hold all the keys?", options: ["Linear probing", "Chaining", "Both"], answer: 1, why: "With linear probing one bucket holds one key, so 10 buckets hold at most 10 keys.", wrong: "Not quite. How many keys fit into one bucket in each way?" },
+      { type: "quiz", key: "q3", q: "Quadratic probing starts at bucket 2 in a table with 11 buckets. Buckets 2 and 3 are taken. Which bucket does it try next?", options: ["4", "6", "9"], answer: 1, why: "The distances from bucket 2 are 1, 4, 9. So it tries 3, then 2 + 4 = 6.", wrong: "Not quite. The distances from the first bucket are the squares: 1, 4, 9." },
+    ],
+  },
+  {
+    id: "py-dictset", title: "dict and set",
+    lede: "You do not have to build a hash table yourself. Python has two of them ready: dict and set.",
+    goals: ["Meet the set", "See what you save with in", "Choose between list, set and dict"],
+    blocks: [
+      { type: "text", html: `
+        <p>You know the <b>dictionary</b> from Module 2. It is a hash table: it hashes the key, goes to the bucket, and finds the key together with its <b>value</b>.</p>
+        <p>A <b>set</b> is a hash table with keys only, no values. Use it when you just want to know: <b>have I seen this before?</b></p>
+        <div class="tw"><table class="t"><thead><tr><th>Write</th><th>Meaning</th></tr></thead><tbody>
+          <tr><td><code>seen = set()</code></td><td>a new empty set</td></tr>
+          <tr><td><code>seen.add(5)</code></td><td>put 5 in. If it is already there, nothing changes</td></tr>
+          <tr><td><code>5 in seen</code></td><td>is 5 in the set?</td></tr>
+          <tr><td><code>len(seen)</code></td><td>how many different items</td></tr>
+          <tr><td><code>set([3, 1, 3])</code></td><td>make a set from a list. Repeats disappear</td></tr>
+        </tbody></table></div>
+        <div class="watch"><code>{}</code> is an empty <b>dictionary</b>. An empty set is <code>set()</code>.</div>` },
+      { type: "run", title: "Try a set", note: "Add \"tea\" a second time and look at the length. A set has no index, so <code>drinks[0]</code> does not work. It can also show its items in another order than you added them.", code:
+`drinks = set()
+drinks.add("tea")
+drinks.add("milk")
+drinks.add("tea")
+print(drinks, "has", len(drinks), "items")
+print("tea" in drinks, "cola" in drinks)
+
+print(len(set([3, 1, 3, 3, 1])), "different numbers")` },
+      { type: "text", html: `
+        <h2>The same word, not the same work</h2>
+        <p><code>x in data</code> looks the same for a list, a set and a dictionary. Inside it is very different:</p>
+        <div class="tw"><table class="t"><thead><tr><th><code>data</code> is a</th><th>What Python does</th><th>Big-O of <code>in</code></th></tr></thead><tbody>
+          <tr><td>list</td><td>looks at the items one by one</td><td>O(N)</td></tr>
+          <tr><td>set</td><td>hashes <code>x</code> and goes to its bucket</td><td>O(1) on average</td></tr>
+          <tr><td>dict</td><td>hashes the key <code>x</code> and goes to its bucket</td><td>O(1) on average</td></tr>
+        </tbody></table></div>
+        <p>If you ask N times inside a loop, the list costs O(N²) and the set costs O(N).</p>` },
+      { type: "try", key: "t1", q: `<p><code>first_repeat(data)</code> goes through the numbers from left to right. It returns the first number that it has <b>already seen</b>. If every number is there only once, it returns <code>-1</code>. Use a set.</p>
+        <p>Example: in <code>[4, 7, 9, 7, 4]</code>, the second 7 comes before the second 4. The answer is <b>7</b>.</p>`, code:
+`def first_repeat(data):
+    seen = set()
+    # for each number: have you seen it? if not, remember it
+    return -1
+`, checks: [['first_repeat([4, 7, 9, 7, 4])', '7'], ['first_repeat([1, 2, 3])', '-1'], ['first_repeat([5, 5])', '5'], ['first_repeat([])', '-1'], ['first_repeat([0, 3, 0])', '0']],
+        hint: "Ask first, add after. If you add the number first, then every number is already in the set." },
+      { type: "run", title: "Which keys are allowed?", note: "A key must have a hash value that never changes. A list can change, so Python does not hash it. Use a tuple instead: change <code>[13, 100]</code> to <code>(13, 100)</code> and run again.", code:
+`places = {}
+places["Bangkok"] = "a word is fine"
+places[42] = "a number is fine"
+print(places)
+
+places[[13, 100]] = "a list is not"
+print(places)` },
+      { type: "text", html: `
+        <h2>Which one should you use?</h2>
+        <div class="tw"><table class="t"><thead><tr><th>You need</th><th>Use</th></tr></thead><tbody>
+          <tr><td>the items in order, or an item by its index, or repeats</td><td>list</td></tr>
+          <tr><td>only "is it there?", or each item once</td><td>set</td></tr>
+          <tr><td>a value for each key: a count, a price, a phone number</td><td>dict</td></tr>
+        </tbody></table></div>` },
+      { type: "quiz", key: "q1", q: "What does <code>len(set([2, 2, 5, 2]))</code> give?", options: ["1", "2", "4"], answer: 1, why: "The set holds 2 and 5, each one once.", wrong: "Not quite. Which different numbers are in the list?" },
+      { type: "quiz", key: "q2", q: "You want to count how many times each word is in a book. What fits best?", options: ["list", "set", "dict"], answer: 2, why: "Each word (the key) needs a number (the value). A set can only say that the word is there.", wrong: "Not quite. You need a number for every word. Which one keeps pairs?" },
+      { type: "quiz", key: "q3", q: "You have a sorted list with 1,000,000 numbers and a set with the same numbers. You want all numbers <b>from 100 to 200</b>. Which one helps more?", options: ["The set, because it is O(1)", "The sorted list", "They are the same"], answer: 1, why: "In the sorted list these numbers stand next to each other. A hash table does not keep its keys in order, so it can only answer questions about one exact key.", wrong: "Not quite. Hashing finds one exact key. Do neighbours like 100 and 101 stand together in order of size?" },
+      { type: "text", html: `
+        <h2>Lab 5: Hash tables</h2>
+        <p>The second half of the course's <b>Lab 5</b> notebook is about hashing: <a href="https://github.com/noswolf/DSA_SIIE/blob/main/2026/labs/L05/DSA_Lab_5_student.ipynb" target="_blank" rel="noopener">DSA_Lab_5_student.ipynb</a>. There you finish a <code>HashTable2</code> class that uses linear probing. The method that puts data in is already written: read it first, because your search has to walk the same way.</p>
+        <p>In that notebook, a key that is not there gives the text <code>"Not Found"</code>.</p>
+        <p>For more practice, do <b>Lab 07</b>, the next step on this website.</p>` },
+    ],
+  },
+  /* ===================== Module 8: Sorting ===================== */
+  {
+    id: "py-swap", title: "Compare and swap",
+    lede: "Every simple sorting method is built from two small moves: compare two items, and swap them.",
+    goals: ["See why order helps", "Swap two items", "Know what is counted"],
+    blocks: [
+      { type: "text", html: `
+        <p>In an ordered list you can use binary search. The smallest item is first, the biggest is last, and equal items stand together. So it is worth the work to <b>sort</b> first.</p>
+        <p>A computer cannot see the whole list like you. It can only <b>compare</b> two items at a time. Try it: press Start, and look only at the yellow bars.</p>` },
+      { type: "play", kind: "sort", opt: { algo: "bubble", nums: [40, 10, 30] }, title: "Three numbers, compare and swap", missions: [
+        { t: "Find three numbers that need <b>0</b> swaps.", ok: (r) => r.op === "go" && r.a.numbers.length === 3 && r.st.s === 0 },
+        { t: "Find three numbers that need <b>3</b> swaps.", ok: (r) => r.op === "go" && r.a.numbers.length === 3 && r.st.s === 3 } ] },
+      { type: "text", html: `
+        <h2>Swapping in Python</h2>
+        <p>Two cups, one with tea and one with coffee. You cannot swap the drinks directly. You need a third, empty cup.</p>` },
+      { type: "viz", kind: "swapcups", title: "Why two simple lines are not enough" },
+      { type: "text", html: `<p>Python has a short way that does both at the same time: <code>nums[0], nums[1] = nums[1], nums[0]</code>. The right side is read first, then both places are filled.</p>` },
+      { type: "try", key: "t1", q: `<p><code>swap(nums, i, j)</code> swaps the items at index <code>i</code> and index <code>j</code>, then returns the list.</p><p>Example: <code>swap([5, 8, 2], 0, 2)</code> is <b>[2, 8, 5]</b>.</p>`, code:
+`def swap(nums, i, j):
+    # swap the two items here
+    return nums
+`, checks: [['swap([5, 8, 2], 0, 2)', '[2, 8, 5]'], ['swap(["a", "b"], 0, 1)', '["b", "a"]'], ['swap([1, 2, 3], 1, 1)', '[1, 2, 3]'], ['swap([4, 9, 7, 1], 3, 1)', '[4, 1, 7, 9]']],
+        hint: "Look at the short way above. It swaps index 0 and index 1. What do you write in place of 0 and 1?" },
+      { type: "text", html: `
+        <h2>What we count</h2>
+        <div class="tw"><table class="t"><thead><tr><th>Word</th><th>What it means</th></tr></thead><tbody>
+          <tr><td><b>comparison</b></td><td>look at two items and ask which one is bigger</td></tr>
+          <tr><td><b>swap</b> or <b>exchange</b></td><td>two items change places</td></tr>
+          <tr><td><b>round</b> or <b>pass</b></td><td>one walk through the unsorted part</td></tr>
+          <tr><td><b>in place</b></td><td>sort inside the same list, without a second list</td></tr></tbody></table></div>` },
+      { type: "quiz", key: "q1", q: "<code>nums = [3, 7]</code>. You run <code>nums[0] = nums[1]</code> and then <code>nums[1] = nums[0]</code>. What is in the list?", options: ["[7, 3]", "[7, 7]", "[3, 3]", "[3, 7]"], answer: 1, why: "After the first line the 3 is gone. The second line copies 7 back.", wrong: "Not quite. Do the two lines on paper. What is in place 0 after the first line?" },
+    ],
+  },
+  {
+    id: "py-bubble", title: "Bubble sort",
+    lede: "Compare neighbours and swap them. Big numbers travel to the right, like bubbles that go up in water.",
+    goals: ["Follow one round", "Know what is finished after each round", "Count the comparisons"],
+    blocks: [
+      { type: "play", kind: "bubble", opt: { algo: "bubble" }, title: "Watch the big numbers travel", missions: [
+        { t: "Sort a list of 5 numbers with <b>10 swaps</b>.", ok: (r) => r.op === "go" && r.a.numbers.length === 5 && r.st.s === 10 },
+        { t: "Sort a list that is sorted already. How many comparisons?", ok: (r) => r.op === "go" && r.st.s === 0 && r.a.numbers.length > 3 },
+        { t: "Use the same number two times. Do equal numbers swap?", ok: (r) => r.op === "go" && new Set(r.a.numbers).size < r.a.numbers.length } ] },
+      { type: "text", html: `
+        <p>After round 1 the biggest number is at the end. After round 2 the two biggest are in place. So every round can stop <b>one place earlier</b>.</p>
+        <p>5 numbers need 4 + 3 + 2 + 1 = 10 comparisons. N numbers need N(N - 1) / 2. This is <b>O(N²)</b>.</p>
+        <details class="more"><summary>The course slides walk from right to left. Is that different?</summary><p>No. It is the same idea in a mirror: the <b>smallest</b> number travels to the <b>left</b>, and the sorted part grows at the front. The number of comparisons and swaps is the same.</p></details>` },
+      { type: "try", key: "t1", q: `<p>Do only <b>one round</b>, from left to right. <code>one_round(nums)</code> compares every pair of neighbours once, swaps them if the left one is bigger, and returns the list.</p><p>Example: <code>one_round([5, 2, 9, 1])</code> is <b>[2, 5, 1, 9]</b>.</p>`, code:
+`def one_round(nums):
+    for i in range(len(nums) - 1):
+        # compare nums[i] with its right neighbour
+        pass
+    return nums
+`, checks: [['one_round([5, 2, 9, 1])', '[2, 5, 1, 9]'], ['one_round([3, 2, 1])', '[2, 1, 3]'], ['one_round([1, 2, 3])', '[1, 2, 3]'], ['one_round([7])', '[7]'], ['one_round([])', '[]']],
+        hint: "The right neighbour of nums[i] is nums[i + 1]. If the left one is bigger, swap the two as on the page before. The loop stops at len(nums) - 1 because the last item has no right neighbour." },
+      { type: "quiz", key: "q1", q: "You did 2 rounds of bubble sort (left to right) on 6 numbers. What do you know for sure?", options: ["The first 2 numbers are in place", "The last 2 numbers are in place", "The list is sorted"], answer: 1, why: "Every round brings the biggest number that is left to the end.", wrong: "Not quite. Press Sort above and look at the green bars after two rounds." },
+      { type: "quiz", key: "q2", q: "Which list gives bubble sort the <b>most</b> swaps?", options: ["1 2 3 4 5", "2 1 3 5 4", "5 4 3 2 1"], answer: 2, why: "Every pair is in the wrong order, so every comparison is followed by a swap: 10 swaps.", wrong: "Not quite. Type the list into the picture above and look at the counter." },
+    ],
+  },
+  {
+    id: "py-selection", title: "Selection sort",
+    lede: "Look for the smallest number, and swap it to the front. Then look for the next smallest.",
+    goals: ["Remember a place, not a value", "See the sorted part grow at the front", "Count the swaps"],
+    blocks: [
+      { type: "play", kind: "selection", opt: { algo: "selection" }, title: "Find the smallest, then swap once", missions: [
+        { t: "Sort <b>big to small</b> numbers. Compare the swaps with bubble sort.", ok: (r) => r.op === "go" && r.a.numbers.length > 3 && r.a.numbers.every((v, i, a) => !i || a[i - 1] > v) },
+        { t: "Find 5 numbers that need exactly <b>1</b> swap.", ok: (r) => r.op === "go" && r.a.numbers.length === 5 && r.st.s === 1 } ] },
+      { type: "text", html: `
+        <p>The word <b>smallest</b> under a bar is not a value. It is an <b>index</b>: "the smallest I have seen so far is <i>here</i>". You need the place, because you want to swap it later.</p>
+        <p>There is at most one swap in every round, so at most N - 1 swaps. The comparisons are the same as in bubble sort: <b>O(N²)</b>. It does not matter if the list is sorted already.</p>` },
+      { type: "try", key: "t1", q: `<p><code>smallest_from(nums, start)</code> returns the <b>index</b> of the smallest number. Look only at the places from <code>start</code> to the end. If the smallest is there two times, take the first one.</p><p>Example: <code>smallest_from([1, 8, 5, 3, 9], 1)</code> is <b>3</b>. The 1 at index 0 does not count.</p>`, code:
+`def smallest_from(nums, start):
+    small = start          # the index of the smallest so far
+    # look at the places after start
+    return small
+`, checks: [['smallest_from([1, 8, 5, 3, 9], 1)', '3'], ['smallest_from([4, 2, 7], 0)', '1'], ['smallest_from([4, 2, 7], 2)', '2'], ['smallest_from([5, 3, 3], 0)', '1'], ['smallest_from([9, 8, 7, 6], 0)', '3']],
+        hint: "Loop over the indexes with range(start + 1, len(nums)). Compare nums[i] with nums[small], not with small. When nums[i] is smaller, remember i." },
+      { type: "quiz", key: "q1", q: "Selection sort works on [6, 2, 8, 1]. What does the list look like after round 1?", options: ["[1, 2, 8, 6]", "[1, 6, 2, 8]", "[2, 6, 1, 8]"], answer: 0, why: "The smallest is 1 at index 3. It swaps with the 6 at index 0. The 2 and the 8 stay.", wrong: "Not quite. Only two numbers change places: the smallest and the one at index 0." },
+    ],
+  },
+  {
+    id: "py-insertion", title: "Insertion sort",
+    lede: "This is how most people sort playing cards in their hand: take the next card and push it into the right place.",
+    goals: ["Grow a sorted part", "Move bigger numbers to the right", "See why a nearly sorted list is fast"],
+    blocks: [
+      { type: "play", kind: "insertion", opt: { algo: "insertion" }, title: "Take a card, find its place", missions: [
+        { t: "Sort 6 numbers with only <b>5 comparisons</b>.", ok: (r) => r.op === "go" && r.a.numbers.length === 6 && r.st.c === 5 },
+        { t: "Find the worst case for 5 numbers: <b>10 moves</b>.", ok: (r) => r.op === "go" && r.a.numbers.length === 5 && r.st.s === 10 } ] },
+      { type: "text", html: `
+        <div class="tw"><table class="t"><thead><tr><th>The list is</th><th>What happens</th><th>Big-O</th></tr></thead><tbody>
+          <tr><td>sorted already</td><td>every card looks left once and stays</td><td><b>O(N)</b></td></tr>
+          <tr><td>nearly sorted</td><td>most cards move only a little</td><td>close to O(N)</td></tr>
+          <tr><td>big to small</td><td>every card walks to the very front</td><td><b>O(N²)</b></td></tr></tbody></table></div>
+        <details class="more"><summary>Why does it start with the second number?</summary><p>One card alone is always sorted. So the sorted part starts with the first number, and the first card you take is the one at index 1.</p></details>` },
+      { type: "try", key: "t1", q: `<p>Where does a new card go? <code>place_for(cards, new)</code> gets a <b>sorted</b> list and a new number. Return the index where the new number belongs. Equal cards stay on its left.</p><p>Start at the <b>right</b> end and walk to the left, as in the picture.</p><p>Example: <code>place_for([2, 5, 8], 6)</code> is <b>2</b>: after 2 and 5, before 8.</p>`, code:
+`def place_for(cards, new):
+    place = len(cards)     # start behind the last card
+    # while the card on the left of place is bigger: go one to the left
+    return place
+`, checks: [['place_for([2, 5, 8], 6)', '2'], ['place_for([2, 5, 8], 9)', '3'], ['place_for([2, 5, 8], 1)', '0'], ['place_for([2, 5, 5, 8], 5)', '3'], ['place_for([], 4)', '0']],
+        hint: "The card on the left of place is cards[place - 1]. The loop needs two questions, joined with and: is place still bigger than 0? Is the card on the left bigger than new? Ask them in this order. If you turn them around, cards[-1] looks at the wrong end of the list." },
+      { type: "quiz", key: "q1", q: "1,000 names are sorted. You add 1 new name at the end and want to sort again. Which method has the least work?", options: ["Bubble sort", "Selection sort", "Insertion sort"], answer: 2, why: "The first 1,000 names look left once each. Only the new name walks.", wrong: "Not quite. Which method notices that a number is already in the right place?" },
+    ],
+  },
+  {
+    id: "py-recursion", title: "A function that calls itself",
+    lede: "Merge sort needs one new idea: recursion. A function may call itself, with a smaller problem.",
+    goals: ["Read a recursive function", "Find the base case", "Follow the calls that wait"],
+    blocks: [
+      { type: "text", html: `
+        <p>You stand in a long line and want to know how many people are in front of you. You ask the person in front: "How many are in front of <i>you</i>?" They ask the next one, and so on. The first person says "0". Then the answers come back, and everybody adds 1.</p>
+        <p>Nobody counted the whole line. Everybody solved a <b>smaller</b> problem and waited for an answer.</p>` },
+      { type: "run", title: "The same idea in Python", note: "<code>total(4)</code> is 4 + 3 + 2 + 1. Look at the last line of the function: it calls <code>total</code> again, with a smaller number.", code:
+`def total(n):
+    if n == 0:                  # base case: stop here
+        return 0
+    return n + total(n - 1)     # a smaller problem
+
+print(total(4))` },
+      { type: "play", kind: "calls", title: "The calls wait on top of each other", missions: [
+        { t: "Add 1 + 2 + 3 + 4 + 5 + 6. Which n do you need?", ok: (r) => r.st.v === 21 },
+        { t: "Make only the base case run.", ok: (r) => r.op === "go" && r.a.n === 0 },
+        { t: "What happens with a negative n?", ok: (r) => r.st.neg } ] },
+      { type: "text", html: `
+        <p>Every recursive function has two parts:</p>
+        <div class="tw"><table class="t"><thead><tr><th>Part</th><th>What it does</th><th>If you forget it</th></tr></thead><tbody>
+          <tr><td><b>Base case</b></td><td>a problem so small that the answer is clear. No new call.</td><td>the calls never stop: <code>RecursionError</code></td></tr>
+          <tr><td><b>Recursive step</b></td><td>calls the same function with a <b>smaller</b> problem</td><td>the function does nothing useful</td></tr></tbody></table></div>` },
+      { type: "try", key: "t1", q: `<p><code>count_down(n)</code> returns the list from <code>n</code> down to 0. Use recursion, no loop.</p><p>Example: <code>count_down(3)</code> is <b>[3, 2, 1, 0]</b>.</p>`, code:
+`def count_down(n):
+    if n == 0:
+        return []                 # is this right for n = 0?
+    return [n]                    # add the smaller problem here
+`, checks: [['count_down(3)', '[3, 2, 1, 0]'], ['count_down(0)', '[0]'], ['count_down(1)', '[1, 0]'], ['count_down(5)', '[5, 4, 3, 2, 1, 0]']],
+        hint: "Pretend that count_down(n - 1) already works and gives you a list. For n = 3 it gives [2, 1, 0]. What do you put in front of it? You can join two lists with +." },
+      { type: "quiz", key: "q1", q: "What does this function give for <code>f(3)</code>?<br><code>def f(n):<br>&nbsp;&nbsp;&nbsp;&nbsp;if n == 1: return 1<br>&nbsp;&nbsp;&nbsp;&nbsp;return n * f(n - 1)</code>", options: ["3", "5", "6", "It never stops"], answer: 2, why: "f(3) = 3 × f(2) = 3 × 2 × f(1) = 3 × 2 × 1 = 6.", wrong: "Not quite. Write f(3) = 3 × f(2). Then write what f(2) is." },
+    ],
+  },
+  {
+    id: "py-merge", title: "Merge sort",
+    lede: "Cut the list in half until every piece is tiny. Then put the pieces back together in order.",
+    goals: ["Merge two sorted lists", "See the cutting and the merging", "Understand O(N log N)"],
+    blocks: [
+      { type: "play", kind: "merge", title: "Fall apart, come back in order", missions: [
+        { t: "Sort 8 numbers. Then read the counter: how many comparisons?", ok: (r) => r.op === "go" && r.a.numbers.length === 8 },
+        { t: "Try 5 numbers. The halves cannot be the same size. Does it still work?", ok: (r) => r.op === "go" && r.a.numbers.length === 5 } ] },
+      { type: "text", html: `
+        <h2>The important part: merging</h2>
+        <p>Two sorted piles of cards lie in front of you. The smallest card of all must be on top of one of the piles. So you only compare the two <b>top</b> cards, and take the smaller one. Again and again, until one pile is empty. Then put the rest of the other pile at the end.</p>` },
+      { type: "try", key: "t1", q: `<p><code>merge(a, b)</code> gets two <b>sorted</b> lists. Return one sorted list with all the numbers. Do not use <code>sort()</code> or <code>sorted()</code>.</p><p>Example: <code>merge([2, 7], [3, 5, 9])</code> is <b>[2, 3, 5, 7, 9]</b>.</p>`, code:
+`def merge(a, b):
+    result = []
+    i = 0                  # the top card of a
+    j = 0                  # the top card of b
+    while i < len(a) and j < len(b):
+        # 1. put the smaller one of a[i] and b[j] into result
+        # 2. go one step on in the list you took it from
+        break              # delete this line when your loop works
+    # 3. one list is empty now. Add the rest of the other one
+    return result
+`, checks: [['merge([2, 7], [3, 5, 9])', '[2, 3, 5, 7, 9]'], ['merge([1, 2], [3, 4])', '[1, 2, 3, 4]'], ['merge([], [4, 6])', '[4, 6]'], ['merge([5], [1, 2, 3])', '[1, 2, 3, 5]'], ['merge([4, 4], [4])', '[4, 4, 4]']],
+        hint: "Inside the loop you need if and else. In the if you take a[i] and make i bigger. In the else you take b[j] and make j bigger. After the loop: a[i:] is everything that is left of a, and b[j:] is everything that is left of b. One of them is empty, so you can add both." },
+      { type: "text", html: `
+        <h2>Why it is fast</h2>
+        <p>8 numbers: cut 3 times (8 → 4 → 2 → 1). That is log₂ 8 = 3 levels. On every level all N numbers move up once. So the work is N × log N: <b>O(N log N)</b>.</p>
+        <p>The price: while it merges, it needs a second list as big as the first. It does not sort in place.</p>
+        <details class="more"><summary>Where is the recursion?</summary><p>To sort 8 numbers: sort the left 4, sort the right 4, merge. How do you sort 4 numbers? In the same way, with 2 and 2. The base case is a list with 1 number (or none): it is sorted already.</p></details>` },
+      { type: "quiz", key: "q1", q: "You merge [3, 8] and [4, 5]. Which two numbers do you compare first?", options: ["3 and 4", "8 and 5", "3 and 8"], answer: 0, why: "Always the first numbers of the two lists. 3 is smaller, so 3 goes first.", wrong: "Not quite. Each list is sorted already. Where is its smallest number?" },
+      { type: "quiz", key: "q2", q: "How many levels of cutting do 16 numbers need until every piece has 1 number?", options: ["4", "8", "15", "16"], answer: 0, why: "16 → 8 → 4 → 2 → 1: four cuts. log₂ 16 = 4.", wrong: "Not quite. Halve 16 again and again and count." },
+    ],
+  },
+  {
+    id: "py-whichsort", title: "Which one is faster?",
+    lede: "For 8 numbers all of them are fine. For 1,000 numbers the difference is huge.",
+    goals: ["Compare four methods", "Use Python's own sort", "Sort by what you want"],
+    blocks: [
+      { type: "play", kind: "race", title: "Count the comparisons", missions: [
+        { t: "Find a case where <b>insertion sort</b> beats merge sort.", ok: (r) => r.st.best === "insertion" },
+        { t: "Go to 1024 mixed numbers. How many times more work is bubble sort?", ok: (r) => r.st.n === 1024 && r.st.how === "mixed" },
+        { t: "Double the numbers from 64 to 128. What happens to bubble sort?", ok: (r) => r.st.n === 128 } ] },
+      { type: "text", html: `
+        <div class="tw"><table class="t"><thead><tr><th></th><th>Best</th><th>Worst</th><th>Swaps or moves</th><th>In place?</th></tr></thead><tbody>
+          <tr><td><b>Bubble</b></td><td>O(N²)</td><td>O(N²)</td><td>many</td><td>yes</td></tr>
+          <tr><td><b>Selection</b></td><td>O(N²)</td><td>O(N²)</td><td>very few: at most N - 1</td><td>yes</td></tr>
+          <tr><td><b>Insertion</b></td><td><b>O(N)</b>, sorted list</td><td>O(N²)</td><td>none to many</td><td>yes</td></tr>
+          <tr><td><b>Merge</b></td><td>O(N log N)</td><td><b>O(N log N)</b></td><td>copies to a second list</td><td>no</td></tr></tbody></table></div>
+        <details class="more"><summary>I read that bubble sort can be O(N) in the best case</summary><p>Yes, with one extra rule: if a whole round had no swap, stop. The version in this module and in the course notebook does not have this rule, so it always does all the comparisons.</p></details>
+        <h2>Python's own sort</h2>
+        <p>In real programs you use <code>sorted(...)</code> or <code>.sort()</code>. They are O(N log N) and mix the ideas of merge sort and insertion sort.</p>` },
+      { type: "run", title: "sorted, sort and key", note: "<code>sorted</code> makes a new list. <code>.sort()</code> changes the old list and gives back <code>None</code>. With <code>key</code> you give a function: Python calls it for every item and sorts by the answers.", code:
+`words = ["pear", "fig", "banana", "kiwi"]
+
+print(sorted(words))                 # by the alphabet
+print(sorted(words, key=len))        # by the length
+print(sorted(words, reverse=True))   # big to small
+
+def last_letter(word):
+    return word[-1]
+
+print(sorted(words, key=last_letter))
+print(words)                         # the old list did not change` },
+      { type: "text", html: `<p>Look at <code>key=len</code>: "pear" and "kiwi" both have 4 letters. They keep their old order. A sort that does this is called <b>stable</b>.</p>` },
+      { type: "try", key: "t1", q: `<p>Every person is a tuple with a name and an age: <code>("Ann", 20)</code>. <code>oldest_first(people)</code> returns a new list, the oldest person first. The same age: keep the old order.</p>`, code:
+`def age_of(person):
+    return person[0]       # is this the age?
+
+def oldest_first(people):
+    return sorted(people, key=age_of)
+`, checks: [['oldest_first([("Ann", 20), ("Bob", 31), ("Cat", 25)])', '[("Bob", 31), ("Cat", 25), ("Ann", 20)]'], ['oldest_first([("Dan", 9), ("Eve", 9)])', '[("Dan", 9), ("Eve", 9)]'], ['oldest_first([])', '[]']],
+        hint: "Two things are wrong. In a tuple the first item has index 0 and the second has index 1. And sorted goes from small to big, but you want big to small: look at the third print above." },
+      { type: "text", html: `
+        <h2>Lab 6: Sorting</h2>
+        <p>In the course's notebook you write bubble, selection and insertion sort yourself, and count comparisons and exchanges: <a href="https://github.com/noswolf/DSA_SIIE/blob/main/2026/labs/L06/DSA_Lab_6_student.ipynb" target="_blank" rel="noopener">DSA_Lab_6_student.ipynb</a>.</p>
+        <ul><li>The notebook does bubble sort from <b>right to left</b>. Look at the note on the page "Bubble sort".</li><li>It calls a swap an <b>exchange</b>. In insertion sort it counts every move as one exchange.</li></ul>` },
+      { type: "quiz", key: "q1", q: "<code>nums = [3, 1, 2]</code>. What is <code>x</code> after <code>x = nums.sort()</code>?", options: ["[1, 2, 3]", "None", "[3, 1, 2]"], answer: 1, why: ".sort() changes nums itself and gives back None. For a new list use sorted(nums).", wrong: "Not quite. Which one gives back a list: sorted(nums) or nums.sort()?" },
+    ],
+  },
+  /* end of Module 8 */
+  /* ===================== Module 9: Linked Lists ===================== */
+  {
+    id: "py-getset", title: "Getters and setters",
+    lede: "Let methods guard the data of an object, so nobody puts nonsense into it.",
+    goals: ["Read names that start with _", "Write a getter and a setter", "Refuse a wrong value"],
+    blocks: [
+      { type: "text", html: `
+        <p>In the notebook you will see names like <code>_head</code> and <code>_count</code>. The <code>_</code> in front is a message to other programmers: <b>"This belongs to the class. Do not touch it from outside."</b> Python does not stop you. It is a sign on the door, not a lock.</p>
+        <p>From outside, you use methods:</p>
+        <div class="tw"><table class="t"><thead><tr><th></th><th>What it does</th><th>Example</th></tr></thead><tbody>
+          <tr><td><b>getter</b></td><td>gives you the value</td><td><code>account.get_money()</code></td></tr>
+          <tr><td><b>setter</b></td><td>checks the new value, then stores it</td><td><code>account.set_money(50)</code></td></tr></tbody></table></div>` },
+      { type: "run", title: "The setter says no", steps: true, note: "Watch <code>_money</code> in the box. The second call wants to store -20. The <code>if</code> stops it.", code:
+`class Account:
+    def __init__(self):
+        self._money = 0
+
+    def get_money(self):
+        return self._money
+
+    def set_money(self, amount):
+        if amount >= 0:
+            self._money = amount
+
+a = Account()
+a.set_money(50)
+a.set_money(-20)
+print(a.get_money())` },
+      { type: "try", key: "t1", q: `<p>Write the setter. A score is a number from 0 to 100. Any other number is ignored: the old score stays.</p><p>The function <code>scores</code> is for the test. It calls your setter many times and gives back the last score. <code>scores([70, 150])</code> is <b>70</b>.</p>`, code:
+`class Student:
+    def __init__(self, name):
+        self._name = name
+        self._score = 0
+
+    def get_score(self):
+        return self._score
+
+    def set_score(self, value):
+        pass               # check value first, then store it
+
+def scores(values):
+    s = Student("Ann")
+    for v in values:
+        s.set_score(v)
+    return s.get_score()
+`, checks: [['scores([70, 150])', '70'], ['scores([100])', '100'], ['scores([30, 0])', '0'], ['scores([-1])', '0'], ['scores([40, 60, 101, -5])', '60']],
+        hint: "Write one if with two questions: is value at least 0, and at most 100? Only then store it in self._score. No else is needed: when you do nothing, the old score stays." },
+      { type: "quiz", key: "q1", q: "What does the <code>_</code> in <code>self._head</code> do?", options: ["Python gives an error if you use it from outside", "It tells people: please do not use this from outside", "It makes the variable faster"], answer: 1, why: "It is an agreement between programmers. Python itself does not check it.", wrong: "Not quite. Is it a lock or a sign?" },
+    ],
+  },
+  {
+    id: "py-nodes", title: "Nodes and arrows",
+    lede: "An array keeps its items side by side. A linked list keeps them anywhere, and every item knows where the next one is.",
+    goals: ["Make a node", "Join nodes with next", "Know what head and None are"],
+    blocks: [
+      { type: "text", html: `
+        <p>Think of a treasure hunt. You find a box. Inside is a sweet and a note: "the next box is under the tree". The boxes can be anywhere in the garden. You only need to know where the <b>first</b> one is.</p>
+        <p>Such a box is called a <b>node</b>. It has a <b>value</b> and an arrow to the <b>next</b> node.</p>` },
+      { type: "play", kind: "list", opt: { vals: ["Ann", "Bob", "Cat"], ops: ["walk"] }, title: "Three nodes, one head", missions: [{ t: "Walk to the end. What does the last arrow point to?", ok: (r) => r.op === "walk" }] },
+      { type: "text", html: `
+        <div class="tw"><table class="t"><thead><tr><th>Word</th><th>Meaning</th></tr></thead><tbody>
+          <tr><td><b>node</b></td><td>one box: a value and an arrow</td></tr>
+          <tr><td><b>next</b></td><td>the arrow: a reference to another node object</td></tr>
+          <tr><td><b>head</b></td><td>the first node. Lose it, and you lose the whole list</td></tr>
+          <tr><td><b>None</b></td><td>"no node": the list ends here</td></tr></tbody></table></div>
+        <h2>A node in Python</h2><p>It is a tiny class. You know everything in it from Module 4.</p>` },
+      { type: "run", title: "Make two nodes and join them", steps: true, note: "Go step by step. Before the line <code>a.next = b</code> there are two boxes that do not know each other.", code:
+`class Node:
+    def __init__(self, value):
+        self.value = value
+        self.next = None
+
+a = Node("Ann")
+b = Node("Bob")
+a.next = b
+print(a.value)
+print(a.next.value)` },
+      { type: "text", html: `<p>Read <code>a.next.value</code> from left to right: start at <code>a</code>, follow the arrow <code>next</code>, and you stand on Bob's node. Now take its <code>value</code>.</p>` },
+      { type: "try", key: "t1", q: `<p><code>third(head)</code> returns the value of the <b>third</b> node. The list always has 3 nodes or more.</p><p><code>make([...])</code> builds the nodes for the test. <code>third(make([5, 8, 2]))</code> is <b>2</b>.</p>`, code:
+`class Node:
+    def __init__(self, value, next=None):
+        self.value = value
+        self.next = next
+
+def make(values):          # for the test: a Python list -> nodes
+    head = None
+    for v in reversed(values):
+        head = Node(v, head)
+    return head
+
+def third(head):
+    return head.value      # this is the first one
+`, checks: [['third(make([5, 8, 2]))', '2'], ['third(make(["a", "b", "c", "d"]))', '"c"'], ['third(make([1, 1, 9, 1, 1]))', '9']],
+        hint: "head is the first node. head.next is the second node. How many arrows do you follow to the third one? Take .value only at the very end." },
+      { type: "quiz", key: "q1", q: "A list has the nodes Ann → Bob → Cat, and <code>head</code> is Ann's node. What is <code>head.next.next.next</code>?", options: ["Cat's node", "None", "An error"], answer: 1, why: "Three arrows: Bob, Cat, and then None. Only the next step, None.next, would be an error.", wrong: "Not quite. Put your finger on Ann and follow three arrows." },
+    ],
+  },
+  {
+    id: "py-walk", title: "Walk through a list",
+    lede: "There is no list[2] here. To get to a node, you start at the head and follow the arrows.",
+    goals: ["Use a current pointer", "Stop at None", "Count and search on the way"],
+    blocks: [
+      { type: "play", kind: "list", opt: { vals: ["Ann", "Bob", "Cat", "Dan"], ops: ["walk", "find"], name: "Cat" }, title: "current moves, the list stays", missions: [
+        { t: "Find somebody with only <b>1</b> step.", ok: (r) => r.op === "find" && r.st.i === 0 },
+        { t: "Look for a name that is not there. How do you know?", ok: (r) => r.op === "find" && r.st.i === -1 } ] },
+      { type: "text", html: `<p><b>current</b> is just a name that points to one node. <code>current = current.next</code> moves the name to the next node. The nodes themselves do not move.</p>` },
+      { type: "run", title: "The walk", steps: true, note: "The loop asks: am I still on a node? After the last node, <code>current</code> is <code>None</code> and the loop stops.", code:
+`class Node:
+    def __init__(self, value, next=None):
+        self.value = value
+        self.next = next
+
+head = Node(5, Node(8, Node(2)))
+
+total = 0
+current = head
+while current is not None:
+    total = total + current.value
+    current = current.next
+print(total)` },
+      { type: "text", html: `
+        <h2>Three mistakes everybody makes once</h2>
+        <div class="tw"><table class="t"><thead><tr><th>Mistake</th><th>What you see</th></tr></thead><tbody>
+          <tr><td>You forget <code>current = current.next</code></td><td>the loop never ends</td></tr>
+          <tr><td>You write <code>head = head.next</code></td><td>it works, but the start of the list is lost</td></tr>
+          <tr><td>You write <code>while current.next is not None</code></td><td>it stops <b>on</b> the last node, so the last value is not counted. (Sometimes this is what you want!)</td></tr></tbody></table></div>` },
+      { type: "try", key: "t1", q: `<p><code>count(head)</code> returns how many nodes there are. An empty list (<code>None</code>) has 0.</p>`, code:
+`class Node:
+    def __init__(self, value, next=None):
+        self.value = value
+        self.next = next
+
+def make(values):
+    head = None
+    for v in reversed(values):
+        head = Node(v, head)
+    return head
+
+def count(head):
+    n = 0
+    # walk from head to None
+    return n
+`, checks: [['count(make([5, 8, 2]))', '3'], ['count(make([]))', '0'], ['count(make([7]))', '1'], ['count(make([1, 2, 3, 4, 5, 6]))', '6']],
+        hint: "It is the same loop as in the example. You do not need the value: on every node, add 1. Do you start with current = head, and do you move current inside the loop?" },
+      { type: "try", key: "t2", q: `<p><code>has(head, value)</code> returns <code>True</code> if one of the nodes holds <code>value</code>, else <code>False</code>.</p>`, code:
+`class Node:
+    def __init__(self, value, next=None):
+        self.value = value
+        self.next = next
+
+def make(values):
+    head = None
+    for v in reversed(values):
+        head = Node(v, head)
+    return head
+
+def has(head, value):
+    return False
+`, checks: [['has(make([5, 8, 2]), 8)', 'True'], ['has(make([5, 8, 2]), 2)', 'True'], ['has(make([5, 8, 2]), 3)', 'False'], ['has(make([]), 3)', 'False']],
+        hint: "Walk as before. If the value is right, you can return True at once. When may you say False? Only after the whole walk, so this return stands after the loop, not inside it." },
+      { type: "quiz", key: "q1", q: "A list has N nodes. How long does it take to get to the last one?", options: ["O(1)", "O(log N)", "O(N)"], answer: 2, why: "You must follow every arrow. An array can calculate the address, a linked list cannot.", wrong: "Not quite. Is there a short way to the last node?" },
+    ],
+  },
+  {
+    id: "py-llinsert", title: "Insert a node",
+    lede: "Nobody has to move. You only change arrows. But the order of the changes is important.",
+    goals: ["Insert at the front", "Insert in the middle", "Never lose the rest of the list"],
+    blocks: [
+      { type: "play", kind: "list", opt: { vals: ["Ann", "Bob", "Cat"], ops: ["front", "before", "end"] }, title: "Put a new node into the list", missions: [
+        { t: "Insert with <b>0</b> steps of walking.", ok: (r) => ["front", "before"].includes(r.op) && r.st.st === 0 && r.st.i === 0 },
+        { t: "Insert somebody before Cat. Where must you stop?", ok: (r) => r.op === "before" && r.a["this one"].toLowerCase() === "cat" && r.st.i > 0 },
+        { t: "Insert at the end. Why does it need so many steps?", ok: (r) => r.op === "end" } ] },
+      { type: "text", html: `
+        <h2>First hold the new hand, then let go</h2>
+        <p>Ann holds Bob's hand. Dan wants to stand between them.</p>
+        <div class="tw"><table class="t"><thead><tr><th>Right order</th><th>Wrong order</th></tr></thead><tbody>
+          <tr><td>1. Dan takes <b>Bob's</b> hand.<br>2. Ann lets go of Bob and takes Dan's hand.</td><td>1. Ann lets go of Bob and takes Dan's hand.<br>2. Now where is Bob? <b>Nobody knows.</b> Bob and everybody behind Bob are lost.</td></tr></tbody></table></div>
+        <p>In Python: first set the arrow of the <b>new</b> node, then the arrow of the <b>old</b> node.</p>` },
+      { type: "try", key: "t1", q: `<p><code>put_second(head, value)</code> puts a new node right <b>behind the first one</b> and returns the head. The list has at least one node.</p><p><code>show(...)</code> turns the nodes into a Python list for the test: <code>show(put_second(make([1, 2, 3]), 9))</code> is <b>[1, 9, 2, 3]</b>.</p>`, code:
+`class Node:
+    def __init__(self, value, next=None):
+        self.value = value
+        self.next = next
+
+def make(values):
+    head = None
+    for v in reversed(values):
+        head = Node(v, head)
+    return head
+
+def show(node):
+    result = []
+    while node is not None:
+        result.append(node.value)
+        node = node.next
+    return result
+
+def put_second(head, value):
+    new = Node(value)
+    # 1. the arrow of the new node
+    # 2. the arrow of the head
+    return head
+`, checks: [['show(put_second(make([1, 2, 3]), 9))', '[1, 9, 2, 3]'], ['show(put_second(make([1]), 9))', '[1, 9]'], ['show(put_second(make(["a", "b"]), "x"))', '["a", "x", "b"]']],
+        hint: "Draw it: Ann is head, Dan is new. Which node must new.next point to? It is the node that head points to now. Then head.next must point to new. If you lose the rest of the list, you did line 2 first." },
+      { type: "text", html: `
+        <div class="tw"><table class="t"><thead><tr><th>Where</th><th>Walk</th><th>Change arrows</th><th>Together</th></tr></thead><tbody>
+          <tr><td>at the front</td><td>nothing</td><td>O(1)</td><td><b>O(1)</b></td></tr>
+          <tr><td>in the middle</td><td>to the node before it</td><td>O(1)</td><td>O(N)</td></tr>
+          <tr><td>at the end</td><td>through the whole list</td><td>O(1)</td><td>O(N). With a <b>tail</b> pointer (a second name, like head, that points to the last node): O(1)</td></tr></tbody></table></div>` },
+      { type: "quiz", key: "q1", q: "You insert a node before Cat. On which node do you stop walking?", options: ["On Cat", "On the node before Cat", "On the head"], answer: 1, why: "The arrow that must change belongs to the node before Cat. From Cat you cannot go back.", wrong: "Not quite. Whose arrow points to Cat now? That one must change." },
+    ],
+  },
+  {
+    id: "py-lldelete", title: "Delete a node",
+    lede: "To delete a node, let the arrow before it jump over it.",
+    goals: ["Jump over a node", "Treat the head in a special way", "Know what happens to the old node"],
+    blocks: [
+      { type: "play", kind: "list", opt: { vals: ["Ann", "Bob", "Cat", "Dan"], ops: ["del"], name: "Cat" }, title: "Let the arrow jump", missions: [
+        { t: "Delete the <b>head</b>. What is different?", ok: (r) => r.op === "del" && r.st.i === 0 },
+        { t: "Delete the <b>last</b> node. Where does the arrow point now?", ok: (r) => r.op === "del" && r.st.i === r.st.was - 1 && r.st.i > 0 },
+        { t: "Delete a name that is not there.", ok: (r) => r.op === "del" && r.st.i === -1 } ] },
+      { type: "text", html: `
+        <p>You do not destroy the node. You only make sure that <b>no arrow points to it</b>. Python sees that nobody can reach it any more and throws it away. This is called <b>garbage collection</b>.</p>
+        <h2>Check these cases</h2>
+        <div class="tw"><table class="t"><thead><tr><th>Case</th><th>What to do</th></tr></thead><tbody>
+          <tr><td>The list is empty</td><td>nothing. Do not ask for <code>head.next</code>: head is None</td></tr>
+          <tr><td>It is the head</td><td>there is no node before it. The head itself moves to the next node</td></tr>
+          <tr><td>It is in the middle or at the end</td><td>stop one node <b>before</b> it, and let its arrow jump</td></tr>
+          <tr><td>It is not in the list</td><td>the walk ends at None. Change nothing</td></tr></tbody></table></div>` },
+      { type: "try", key: "t1", q: `<p><code>drop_second(head)</code> takes the <b>second</b> node out and returns the head. If there is no second node, nothing changes. The list can be empty.</p>`, code:
+`class Node:
+    def __init__(self, value, next=None):
+        self.value = value
+        self.next = next
+
+def make(values):
+    head = None
+    for v in reversed(values):
+        head = Node(v, head)
+    return head
+
+def show(node):
+    result = []
+    while node is not None:
+        result.append(node.value)
+        node = node.next
+    return result
+
+def drop_second(head):
+    # is there a second node? Then jump over it
+    return head
+`, checks: [['show(drop_second(make([1, 2, 3])))', '[1, 3]'], ['show(drop_second(make([1, 2])))', '[1]'], ['show(drop_second(make([1])))', '[1]'], ['show(drop_second(make([])))', '[]']],
+        hint: "The second node is head.next. The one after it is head.next.next. Before you may ask for them, check two things: head is not None, and head.next is not None. Ask in this order, joined with and." },
+      { type: "quiz", key: "q1", q: "Ann → Bob → Cat. You run <code>head.next = head.next.next</code>. Which list do you have?", options: ["Ann → Cat", "Bob → Cat", "Ann → Bob"], answer: 0, why: "head.next.next is Cat. Now Ann points to Cat, and nobody points to Bob.", wrong: "Not quite. Whose arrow is head.next? Where does it point after this line?" },
+    ],
+  },
+  {
+    id: "py-arrayorlist", title: "Array or linked list?",
+    lede: "Neither is always better. One is good at finding, the other is good at changing.",
+    goals: ["Compare the work", "Choose the right one"],
+    blocks: [
+      { type: "text", html: `<p>Do the same job in both pictures: insert something at the front. First the array: watch who has to <b>move</b>.</p>` },
+      { type: "play", kind: "array", title: "Array: insert at index 0", missions: [{ t: "Insert at index 0. How many moves?", ok: (r) => r.op === "ins" && r.a.index === 0 && r.st.mv > 0 }] },
+      { type: "text", html: `<p>Now the linked list. Nobody moves.</p>` },
+      { type: "play", kind: "list", opt: { vals: ["12", "35", "7", "48", "20"], ops: ["front", "find", "end"], name: "99" }, title: "Linked list: insert at the front", missions: [{ t: "Insert at the front. How many steps?", ok: (r) => r.op === "front" }, { t: "Now find 20. How many steps?", ok: (r) => r.op === "find" && r.st.i >= 4 }] },
+      { type: "text", html: `
+        <div class="tw"><table class="t"><thead><tr><th>Job</th><th>Array (Python list)</th><th>Linked list</th></tr></thead><tbody>
+          <tr><td>get item number i</td><td><b>O(1)</b></td><td>O(N)</td></tr>
+          <tr><td>insert or delete at the front</td><td>O(N)</td><td><b>O(1)</b></td></tr>
+          <tr><td>insert or delete in the middle</td><td>O(N): move items</td><td>O(N): walk there. O(1) if you stand there already</td></tr>
+          <tr><td>insert at the end</td><td><b>O(1)</b> on average</td><td>O(N), with a tail pointer <b>O(1)</b></td></tr>
+          <tr><td>memory</td><td>items side by side, some free places</td><td>an extra arrow for every item</td></tr></tbody></table></div>` },
+      { type: "quiz", key: "q1", q: "A music app shows song number 500 when you type 500. Which one is better?", options: ["Array", "Linked list"], answer: 0, why: "Getting item i is O(1) in an array. A linked list walks over 499 songs first.", wrong: "Not quite. Which one can jump to an index?" },
+      { type: "quiz", key: "q2", q: "A program adds a new message at the <b>front</b>, thousands of times. It never jumps to a number. Which one is better?", options: ["Array", "Linked list"], answer: 1, why: "Every insert at the front is O(1). The array would move all messages every time.", wrong: "Not quite. What does an array do with all its items when you insert at index 0?" },
+    ],
+  },
+  {
+    id: "py-doubly", title: "Two arrows, or a circle",
+    lede: "Give every node a second arrow, and you can walk back. Join the last node to the first, and the list never ends.",
+    goals: ["Walk in both directions", "Know the price of the second arrow", "Stop in a circle"],
+    blocks: [
+      { type: "play", kind: "list", opt: { dbl: 1, vals: ["Ann", "Bob", "Cat"], ops: ["back", "walk", "before", "del"] }, title: "Doubly linked list: next and prev", missions: [
+        { t: "Walk back from the tail to the head.", ok: (r) => r.op === "back" }, { t: "Insert somebody in the middle. How many arrows change?", ok: (r) => r.op === "before" && r.st.i > 0 } ] },
+      { type: "text", html: `
+        <p>In a <b>doubly linked list</b> every node has <code>next</code> and <code>prev</code>. You can go back, for example "previous song". If you stand on a node, you can delete it at once: it knows both neighbours.</p>
+        <p>The price: one more arrow for every node, and every change must repair <b>both</b> directions. An insert in the middle changes 4 arrows: two in the new node, one in each neighbour.</p>` },
+      { type: "play", kind: "list", opt: { circ: 1, vals: ["Ann", "Bob", "Cat"], ops: ["walk", "front"] }, title: "Circular linked list: no end", missions: [{ t: "Walk around once. Where do you stop?", ok: (r) => r.op === "walk" }] },
+      { type: "text", html: `
+        <p>In a <b>circular</b> list the last node points to the head. It is good for things that go around: players in a board game, songs on repeat. But <code>while current is not None</code> never stops here. Stop when <code>current</code> is the head <b>again</b>.</p>
+        <h2>Lab 7: Linked lists</h2>
+        <p>In the course's notebook you write a <code>SinglyLinkedList</code> class: <a href="https://github.com/noswolf/DSA_SIIE/blob/main/2026/labs/L07/DSA_Lab_7_student.ipynb" target="_blank" rel="noopener">DSA_Lab_7_student.ipynb</a>. The pictures on the pages "Walk", "Insert" and "Delete" show every step you need.</p>
+        <ul><li>Its nodes have <code>_name</code> and <code>_next</code>. Here they are called <code>value</code> and <code>next</code>. The idea is the same.</li>
+        <li>A special first object, the <b>sentinel</b>, keeps <code>_head</code> and <code>_count</code>. So the methods write <code>self._head</code>, and they must update <code>self._count</code> too.</li>
+        <li>The challenge is a list that is circular <b>and</b> doubly linked: <a href="https://github.com/noswolf/DSA_SIIE/blob/main/2026/labs/L07/DSA_Lab_7_challenge.ipynb" target="_blank" rel="noopener">DSA_Lab_7_challenge.ipynb</a>.</li></ul>` },
+      { type: "quiz", key: "q1", q: "You stand on Bob's node in the middle, and you want to delete it. In which list can you do it <b>without</b> walking from the head?", options: ["Singly linked list", "Doubly linked list", "In both"], answer: 1, why: "Bob's node knows the node before it (prev) and after it (next). Join these two.", wrong: "Not quite. Whose arrow must jump over Bob? Can Bob's node find it?" },
+    ],
+  },
+  /* end of Module 9 */
+  /* ===================== Module 10: Stacks ===================== */
+  {
+    id: "py-stack", title: "What is a stack?",
+    lede: "A pile of plates. You put a plate on the top, and you take a plate from the top. Nowhere else.",
+    goals: ["Push and pop", "Say in which order things come out", "Know what LIFO means"],
+    blocks: [
+      { type: "play", kind: "stack", title: "One way in, the same way out", missions: [
+        { t: "Pop until the stack is empty. Then pop once more.", ok: (r) => r.op === "pop" && r.st.empty },
+        { t: "Push 1, 2, 3 onto an empty stack. Which one comes out first?", ok: (r) => r.op === "pop" && r.st.out === 3 && r.S.length === 2 && r.S[0].v === 1 && r.S[1].v === 2 },
+        { t: "Look at the top without taking it.", ok: (r) => r.op === "top" && r.st.top !== undefined } ] },
+      { type: "text", html: `
+        <p>The last thing that goes in is the first thing that comes out: <b>L</b>ast <b>I</b>n, <b>F</b>irst <b>O</b>ut, or <b>LIFO</b>.</p>
+        <div class="tw"><table class="t"><thead><tr><th>Operation</th><th>What it does</th><th>Big-O</th></tr></thead><tbody>
+          <tr><td><b>push(x)</b></td><td>put x on the top</td><td>O(1)</td></tr>
+          <tr><td><b>pop()</b></td><td>take the top away and give it back</td><td>O(1)</td></tr>
+          <tr><td><b>top()</b> (or peek)</td><td>look at the top, take nothing away</td><td>O(1)</td></tr>
+          <tr><td><b>is_empty()</b>, <b>len()</b></td><td>is there anything? how many?</td><td>O(1)</td></tr></tbody></table></div>
+        <p>You know stacks already: the <b>Undo</b> button takes back the last change first. The <b>Back</b> button goes to the last page first. And in Module 8 you saw function calls wait on top of each other: this is the <b>call stack</b>.</p>` },
+      { type: "quiz", key: "q1", q: "push A, push B, pop, push C, push D, pop. What is on the stack now, from the bottom to the top?", options: ["A, B", "A, C", "C, D", "A, B, C"], answer: 1, why: "B went out first, then D. A and C are left.", wrong: "Not quite. Draw the pile and cross out what is popped." },
+      { type: "quiz", key: "q2", q: "You push 1, 2, 3 and then pop three times. In which order do they come out?", options: ["1, 2, 3", "3, 2, 1"], answer: 1, why: "The last one in is the first one out. A stack turns the order around.", wrong: "Not quite. Which one lies on the top?" },
+    ],
+  },
+  {
+    id: "py-stacklist", title: "A stack in Python",
+    lede: "A Python list is a good stack, if you only use its end.",
+    goals: ["Use append and pop as a stack", "Check for empty", "Choose the right end"],
+    blocks: [
+      { type: "text", html: `
+        <div class="tw"><table class="t"><thead><tr><th>Stack</th><th>Python list</th></tr></thead><tbody>
+          <tr><td>push x</td><td><code>stack.append(x)</code></td></tr>
+          <tr><td>pop</td><td><code>stack.pop()</code></td></tr>
+          <tr><td>top</td><td><code>stack[-1]</code></td></tr>
+          <tr><td>is it empty?</td><td><code>len(stack) == 0</code></td></tr></tbody></table></div>` },
+      { type: "run", title: "A list that works like a stack", note: "The top is always at the <b>end</b> of the list, on the right.", code:
+`stack = []
+stack.append("red")
+stack.append("blue")
+stack.append("green")
+print(stack)
+
+print("top:", stack[-1])
+print("pop:", stack.pop())
+print("pop:", stack.pop())
+print(stack)` },
+      { type: "text", html: `
+        <h2>Why the end, and not the front?</h2>
+        <p>Do you remember arrays? At the end nobody has to move: O(1). At the front everybody has to move: O(N). Try both in the picture.</p>` },
+      { type: "play", kind: "array", title: "Append at the end, or insert at index 0", missions: [
+        { t: "Append: how many moves?", ok: (r) => r.op === "app" && r.st.mv === 0 }, { t: "Insert at index 0: how many moves?", ok: (r) => r.op === "ins" && r.a.index === 0 && r.st.mv > 0 } ] },
+      { type: "try", key: "t1", q: `<p><code>safe_pop(stack)</code> takes the top away and returns it. If the stack is empty, it returns <code>None</code> and does not crash.</p>`, code:
+`def safe_pop(stack):
+    return stack.pop()     # crashes when the stack is empty
+`, checks: [['safe_pop([4, 7, 9])', '9'], ['safe_pop([5])', '5'], ['safe_pop([])', 'None']],
+        hint: "Ask first: is there anything in the stack? If not, return None. Only after this question may you call pop()." },
+      { type: "try", key: "t2", q: `<p><code>tops(actions)</code> plays a list of actions on an empty stack. <code>"pop"</code> takes the top away (if the stack is empty, nothing happens). Everything else is pushed. After <b>every</b> action, write down what is on the top, or <code>None</code> if the stack is empty. Return this list.</p><p>Example: <code>tops([4, 7, "pop"])</code> is <b>[4, 7, 4]</b>.</p>`, code:
+`def tops(actions):
+    stack = []
+    result = []
+    for a in actions:
+        # 1. pop or push
+        # 2. what is on the top now?
+        pass
+    return result
+`, checks: [['tops([4, 7, "pop"])', '[4, 7, 4]'], ['tops([4, "pop"])', '[4, None]'], ['tops(["pop", 1])', '[None, 1]'], ['tops([1, 2, "pop", 3, "pop", "pop"])', '[1, 2, 1, 3, 1, None]'], ['tops([])', '[]']],
+        hint: "Part 1 is an if with else. Inside the pop part, check that the stack is not empty. Part 2 comes after part 1, for every action: is there a top? Then add stack[-1] to the result, else add None." },
+      { type: "text", html: `
+        <h2>A stack from nodes</h2>
+        <p>A linked list can be a stack too. Which end is the top? The <b>head</b>: insert at the front and delete at the front are both O(1), without walking.</p>` },
+      { type: "play", kind: "list", opt: { vals: ["7", "4"], ops: ["front", "del"], name: "9" }, title: "Push at the head", missions: [{ t: "Push 9 at the front. Then pop it again.", ok: (r) => r.op === "del" && r.st.i === 0 }] },
+      { type: "quiz", key: "q1", q: "You use the <b>front</b> of a Python list as the top: <code>insert(0, x)</code> and <code>pop(0)</code>. What is wrong?", options: ["It gives the wrong order", "It works, but every push and pop is O(N)", "Python does not allow it"], answer: 1, why: "The order is right. But all other items have to move every time.", wrong: "Not quite. Try insert at index 0 in the picture above." },
+    ],
+  },
+  {
+    id: "py-stackuse", title: "When a stack helps",
+    lede: "Use a stack when the newest thing must be finished first.",
+    goals: ["See the pattern: look at the top, then push or pop", "Use a stack to turn an order around"],
+    blocks: [
+      { type: "text", html: `
+        <h2>The pattern</h2>
+        <p>Many stack problems look like this. You go through the items one by one. For every item you look at the <b>top</b> and decide: does this item <b>finish</b> the top? Then pop. If not, push.</p>
+        <p>An example: a robot gets the steps L (left) and R (right). A step to the left takes back a step to the right, if they come directly after each other, and the other way around.</p>` },
+      { type: "viz", kind: "stackpat", title: "R R L L L R: what is left?" },
+      { type: "text", html: `
+        <h2>Turn an order around</h2>
+        <p>To write 6 in binary, divide by 2 again and again and keep the remainders: 6 / 2 = 3 rest <b>0</b>, 3 / 2 = 1 rest <b>1</b>, 1 / 2 = 0 rest <b>1</b>. The remainders come out in the wrong order: 0, 1, 1. A stack turns them around: 6 is <b>110</b>.</p>` },
+      { type: "try", key: "t1", q: `<p><code>binary(n)</code> returns the binary number of <code>n</code> as a text. n is 1 or bigger.</p><p>Example: <code>binary(6)</code> is <b>"110"</b>.</p>`, code:
+`def binary(n):
+    stack = []
+    while n > 0:
+        # push the remainder, then halve n
+        break              # delete this line when your loop works
+    text = ""
+    # pop everything and add it to text
+    return text
+`, checks: [['binary(6)', '"110"'], ['binary(1)', '"1"'], ['binary(8)', '"1000"'], ['binary(13)', '"1101"'], ['binary(255)', '"11111111"']],
+        hint: "n % 2 is the remainder and n // 2 is the half. In the second part, loop as long as the stack is not empty. pop() gives you a number, so change it with str(...) before you add it to the text." },
+      { type: "text", html: `
+        <h2>Lab 8: Stacks</h2>
+        <p>The first part of the course's notebook is about stacks: <a href="https://github.com/noswolf/DSA_SIIE/blob/main/2026/labs/L08/DSA_Lab_8_student.ipynb" target="_blank" rel="noopener">DSA_Lab_8_student.ipynb</a>. You finish an <code>ArrayStack</code> class, check brackets, and build a stack from nodes.</p>
+        <ul><li><b>Lab 8-2, brackets:</b> before you write code, take <code>([)]</code> and <code>([])</code> and play them on paper with the pattern above. What do you push? When do you pop?</li>
+        <li><b>Lab 8-3:</b> look again at the picture "Push at the head".</li></ul>` },
+      { type: "quiz", key: "q1", q: "Which one is <b>not</b> a job for a stack?", options: ["Undo in a drawing app", "People who wait for a bus", "The Back button of a browser"], answer: 1, why: "The first person who came should go first. This is a queue: the next module.", wrong: "Not quite. In which one should the <b>oldest</b> go first?" },
+    ],
+  },
+  /* end of Module 10 */
+  /* ===================== Module 11: Queues ===================== */
+  {
+    id: "py-queue", title: "What is a queue?",
+    lede: "People stand in a line. Who comes first is served first.",
+    goals: ["Enqueue and dequeue", "Know what FIFO means", "See why a simple list is slow"],
+    blocks: [
+      { type: "play", kind: "queue", title: "A line in front of a shop", missions: [
+        { t: "Dequeue once. How many people have to move?", ok: (r) => r.op === "deq" && r.st.mv > 0 },
+        { t: "Fill all 7 places, then dequeue.", ok: (r) => r.op === "deq" && r.st.mv === 6 },
+        { t: "Dequeue from an empty queue.", ok: (r) => r.st.empty } ] },
+      { type: "text", html: `
+        <p>The first one in is the first one out: <b>F</b>irst <b>I</b>n, <b>F</b>irst <b>O</b>ut, or <b>FIFO</b>.</p>
+        <div class="tw"><table class="t"><thead><tr><th></th><th>Stack</th><th>Queue</th></tr></thead><tbody>
+          <tr><td>Goes in</td><td>push, at the top</td><td><b>enqueue</b>, at the back</td></tr>
+          <tr><td>Comes out</td><td>pop, at the top</td><td><b>dequeue</b>, at the front</td></tr>
+          <tr><td>Who is next?</td><td>the newest</td><td>the <b>oldest</b></td></tr>
+          <tr><td>Look only</td><td>top()</td><td><b>first()</b></td></tr></tbody></table></div>
+        <p>Queues are everywhere: files that wait for a printer, messages that wait to be sent, people who wait for a ticket.</p>
+        <h2>The problem</h2>
+        <p>In the picture, everybody moves up after a dequeue. This is what <code>pop(0)</code> does in a Python list: <b>O(N)</b>. Real people move up. But a computer can do it better: let everybody stay, and only remember <b>who is first</b>. That is the next page.</p>` },
+      { type: "quiz", key: "q1", q: "enqueue A, enqueue B, dequeue, enqueue C, dequeue. Who is still in the queue?", options: ["A", "B", "C", "Nobody"], answer: 2, why: "A came first and left first. Then B left. C is still there.", wrong: "Not quite. Who came first? This one leaves first." },
+      { type: "quiz", key: "q2", q: "Which one is a queue?", options: ["A pile of books", "Cars in front of a red light", "Undo in a text editor"], answer: 1, why: "The first car in the line drives first.", wrong: "Not quite. Where does the oldest one go first?" },
+    ],
+  },
+  {
+    id: "py-ring", title: "A queue in a ring",
+    lede: "Nobody moves. Only two small numbers move: front and rear. And after the last place comes place 0 again.",
+    goals: ["Use front and rear", "Go around with %", "Tell full from empty"],
+    blocks: [
+      { type: "text", html: `
+        <p>First idea: people stay in their places, and <b>front</b> goes one place further after every dequeue. That is fast. But the places at the beginning become empty, and nobody uses them again.</p>` },
+      { type: "viz", kind: "frontwaste", title: "Fast, but it wastes places" },
+      { type: "text", html: `<p>Second idea: after the last place, go on at place 0. The array becomes a <b>ring</b>. This is a <b>circular queue</b>.</p>` },
+      { type: "play", kind: "queue", opt: { ring: 1 }, title: "Around and around", missions: [
+        { t: "Bring <b>rear</b> back to place 0.", ok: (r) => r.op === "enq" && r.st.wrap },
+        { t: "Fill the ring. What is special about front and rear?", ok: (r) => r.st.full },
+        { t: "Make it empty. Look at front and rear again.", ok: (r) => r.op === "deq" && !r.S.a.some(Boolean) } ] },
+      { type: "text", html: `
+        <h2>One step in the ring</h2>
+        <p>The ring has N places, from 0 to N - 1. The next place is <code>(place + 1) % N</code>. The <code>%</code> only matters at the end: for N = 6, (5 + 1) % 6 = 0.</p>
+        <h2>Full or empty?</h2>
+        <p><b>front</b> is the place of the first person. <b>rear</b> is the next <b>free</b> place. In both cases they are at the same place. So a circular queue also counts its <b>size</b>: 0 is empty, N is full.</p>` },
+      { type: "try", key: "t1", q: `<p><code>seat(front, k, n)</code>: the ring has <code>n</code> places, and the first person stands at index <code>front</code>. At which index does the person stand who has <code>k</code> people in front of them?</p><p>Example: n is 6 and front is 4. The people stand at 4, 5, 0, 1 … So <code>seat(4, 2, 6)</code> is <b>0</b>.</p>`, code:
+`def seat(front, k, n):
+    return front + k       # this can be bigger than the last index
+`, checks: [['seat(4, 2, 6)', '0'], ['seat(4, 0, 6)', '4'], ['seat(4, 1, 6)', '5'], ['seat(0, 3, 6)', '3'], ['seat(9, 5, 10)', '4']],
+        hint: "front + k is right as long as it is smaller than n. After the last place you start at 0 again. Which operator makes 6 into 0, and 7 into 1, when n is 6?" },
+      { type: "quiz", key: "q1", q: "A ring has 5 places. rear is 4, and there is a free place. After one enqueue, where is rear?", options: ["5", "0", "4"], answer: 1, why: "(4 + 1) % 5 = 0.", wrong: "Not quite. Which indexes does a ring with 5 places have?" },
+      { type: "quiz", key: "q2", q: "front is 2 and rear is 2. Is the queue empty?", options: ["Yes, always", "No, never", "You cannot know without the size"], answer: 2, why: "It can be empty or full. That is why the queue counts its size.", wrong: "Not quite. Fill the ring in the picture and look at front and rear." },
+    ],
+  },
+  {
+    id: "py-queueuse", title: "A queue in Python",
+    lede: "Python has a ready queue with two fast ends. It is called deque.",
+    goals: ["Use deque", "Send somebody to the back again", "Know where Lab 8 continues"],
+    blocks: [
+      { type: "text", html: `
+        <p><b>deque</b> (say "deck") means <b>d</b>ouble-<b>e</b>nded <b>que</b>ue. Adding and taking away is O(1) at both ends.</p>
+        <div class="tw"><table class="t"><thead><tr><th>Queue</th><th>deque</th></tr></thead><tbody>
+          <tr><td>make an empty queue</td><td><code>line = deque()</code></td></tr>
+          <tr><td>make a queue from a list</td><td><code>line = deque(names)</code></td></tr>
+          <tr><td>enqueue x</td><td><code>line.append(x)</code></td></tr>
+          <tr><td>dequeue</td><td><code>line.popleft()</code></td></tr>
+          <tr><td>first</td><td><code>line[0]</code></td></tr>
+          <tr><td>size</td><td><code>len(line)</code></td></tr></tbody></table></div>` },
+      { type: "run", title: "Three people, one goes to the back", note: "<code>from collections import deque</code> means: take <code>deque</code> out of the module <code>collections</code>. Write this line at the top of your file.", code:
+`from collections import deque
+
+line = deque(["Ann", "Bob", "Cat"])
+line.append("Dan")
+print(line.popleft(), "is served")
+
+# Bob forgot the money and goes to the back
+person = line.popleft()
+line.append(person)
+print(list(line))` },
+      { type: "text", html: `<p>"Take the first one, do something, put them at the back again" is a pattern you will see often: players who take turns, programs that share one processor.</p>` },
+      { type: "try", key: "t1", q: `<p><code>served(names, k)</code>: the people in <code>names</code> stand in a queue. Serve <code>k</code> people and return their names in a list. If the queue is empty, stop.</p><p>Example: <code>served(["Ann", "Bob", "Cat"], 2)</code> is <b>["Ann", "Bob"]</b>.</p>`, code:
+`from collections import deque
+
+def served(names, k):
+    line = deque(names)
+    result = []
+    for i in range(k):
+        # is there still somebody? Then dequeue and write down the name
+        pass
+    return result
+`, checks: [['served(["Ann", "Bob", "Cat"], 2)', '["Ann", "Bob"]'], ['served(["Ann"], 3)', '["Ann"]'], ['served([], 1)', '[]'], ['served(["A", "B"], 0)', '[]']],
+        hint: "line.popleft() gives you the first person and takes them out at the same time. On an empty deque it crashes, so ask first: if len(line) > 0." },
+      { type: "text", html: `
+        <h2>Lab 8: Queues</h2>
+        <p>The second part of the course's notebook is about queues: <a href="https://github.com/noswolf/DSA_SIIE/blob/main/2026/labs/L08/DSA_Lab_8_student.ipynb" target="_blank" rel="noopener">DSA_Lab_8_student.ipynb</a>. You write <code>dequeue()</code> for a queue with <code>_front</code>, <code>_rear</code> and <code>_size</code>.</p>
+        <ul><li>Play a dequeue in the ring picture before you write it. Which of the three numbers change?</li><li><b>Watch out:</b> in the notebook, <code>_rear</code> is the place of the <b>last</b> person, not the next free place.</li><li>What must happen when the queue is empty? Read the comment in the notebook.</li><li>The challenge is a queue from nodes and a printer: <a href="https://github.com/noswolf/DSA_SIIE/blob/main/2026/labs/L08/DSA_Lab_8_challenge.ipynb" target="_blank" rel="noopener">DSA_Lab_8_challenge.ipynb</a>.</li></ul>` },
+      { type: "quiz", key: "q1", q: "Why is <code>line.popleft()</code> better than <code>names.pop(0)</code>?", options: ["It is shorter", "popleft is O(1), pop(0) is O(N)", "pop(0) takes the last item"], answer: 1, why: "In a list all other items move up. A deque does not need this.", wrong: "Not quite. What happens to the other items after pop(0)?" },
+    ],
+  },
+  /* end of Module 11 */
+  /* ===================== Module 12: Trees ===================== */
+  {
+    id: "py-treewords", title: "The words for trees",
+    lede: "Folders inside folders, a family, the parts of a book: many things look like a tree.",
+    goals: ["Name the parts of a tree", "Count depth and height", "Know what a binary tree is"],
+    blocks: [
+      { type: "play", kind: "treewords", title: "Choose a node and a word", missions: [
+        { t: "Find a node without siblings.", ok: (r) => r.op === "siblings" && r.a.node === "A" },
+        { t: "Which node has the most descendants?", ok: (r) => r.op === "descendants" && r.a.node === "A" },
+        { t: "Find a node with depth 3.", ok: (r) => r.op === "depth" && ["H", "I"].includes(r.a.node) } ] },
+      { type: "text", html: `
+        <div class="tw"><table class="t"><thead><tr><th>Word</th><th>Meaning</th></tr></thead><tbody>
+          <tr><td><b>root</b></td><td>the node at the top</td></tr>
+          <tr><td><b>child</b>, <b>parent</b></td><td>the node one line below, the node one line above</td></tr>
+          <tr><td><b>leaf</b></td><td>a node without children</td></tr>
+          <tr><td><b>siblings</b></td><td>nodes with the same parent</td></tr>
+          <tr><td><b>ancestors</b>, <b>descendants</b></td><td>all nodes on the way up, all nodes below</td></tr>
+          <tr><td><b>depth</b></td><td>how many lines from the root down to this node</td></tr>
+          <tr><td><b>height</b></td><td>how many lines on the longest way down</td></tr></tbody></table></div>
+        <p>In computer science, trees grow <b>down</b>: the root is at the top. A tree has no circles, and there is exactly one way from the root to every node.</p>
+        <p>In a <b>binary tree</b>, every node has <b>at most two</b> children: a left one and a right one. Left and right are not the same: a node can have only a right child.</p>
+        <h2>How many nodes fit?</h2>
+        <p>Every level can have two times as many nodes as the level above.</p>
+        <div class="tw"><table class="t"><thead><tr><th>Depth</th><th>Nodes on this level, at most</th><th>All together</th></tr></thead><tbody>
+          <tr><td>0</td><td>1</td><td>1</td></tr><tr><td>1</td><td>2</td><td>3</td></tr><tr><td>2</td><td>4</td><td>7</td></tr><tr><td>3</td><td>8</td><td>15</td></tr><tr><td>d</td><td>2<sup>d</sup></td><td>2<sup>d+1</sup> - 1</td></tr></tbody></table></div>
+        <details class="more"><summary>Height: count the lines or the levels?</summary><p>Books do it in both ways. On this website, <b>height</b> counts the <b>lines</b> on the longest way down. A tree with only a root has height 0 and 1 level. If a question is not clear, ask which one it means.</p></details>` },
+      { type: "quiz", key: "q1", q: "What is a leaf?", options: ["A node without a parent", "A node without children", "A node with one child"], answer: 1, why: "A leaf is at the end of a way down. The node without a parent is the root.", wrong: "Not quite. Press leaves in the picture." },
+      { type: "quiz", key: "q2", q: "A binary tree has 3 levels (depth 0, 1 and 2). How many nodes can it have at most?", options: ["3", "6", "7", "8"], answer: 2, why: "1 + 2 + 4 = 7.", wrong: "Not quite. Add the nodes of all three levels." },
+    ],
+  },
+  {
+    id: "py-treenodes", title: "A tree in Python",
+    lede: "A linked-list node has one arrow. A tree node has two.",
+    goals: ["Build a tree from nodes", "See that every side is a tree too", "Solve a problem with recursion"],
+    blocks: [
+      { type: "run", title: "Build a small tree", steps: true, note: "The leaves come first, then the node above them. <code>None</code> means: no child.", code:
+`class Node:
+    def __init__(self, value, left=None, right=None):
+        self.value = value
+        self.left = left
+        self.right = right
+
+b = Node("B")
+c = Node("C")
+root = Node("A", b, c)
+print(root.value)
+print(root.left.value)
+print(root.right.left)` },
+      { type: "text", html: `
+        <h2>The trick for trees</h2>
+        <p>Look at the root. On its left there is a tree. On its right there is a tree. Both are <b>smaller</b> than the whole. Does this sound familiar? A smaller problem of the same kind: <b>recursion</b> (Module 8).</p>
+        <p>So, how many nodes does a tree have? <b>1</b> for the root, plus the nodes on the left, plus the nodes on the right. And an empty tree has 0. That is all.</p>` },
+      { type: "viz", kind: "treecount", title: "Every node asks its two sides" },
+      { type: "run", title: "Count the nodes", note: "The function never looks at the whole tree. Every node trusts the answers of its two sides.", code:
+`class Node:
+    def __init__(self, value, left=None, right=None):
+        self.value = value
+        self.left = left
+        self.right = right
+
+def size(node):
+    if node is None:           # base case: an empty tree
+        return 0
+    return 1 + size(node.left) + size(node.right)
+
+root = Node("A", Node("B", Node("D")), Node("C"))
+print(size(root))` },
+      { type: "text", html: `
+        <p>Many tree functions have this shape. Only three things change:</p>
+        <div class="tw"><table class="t"><thead><tr><th>Ask yourself</th><th>For "how many nodes?"</th></tr></thead><tbody>
+          <tr><td>What is the answer for an <b>empty</b> tree?</td><td>0</td></tr>
+          <tr><td>What do I ask my <b>two sides</b>?</td><td>how many nodes do you have?</td></tr>
+          <tr><td>How do I put the answers <b>together</b>?</td><td>left + right + 1 for me</td></tr></tbody></table></div>` },
+      { type: "try", key: "t1", q: `<p><code>total(node)</code> returns the sum of all values in the tree. An empty tree has the sum 0.</p><p>The test builds the tree <code>Node(5, Node(3), Node(8))</code>, and the answer is <b>16</b>.</p>`, code:
+`class Node:
+    def __init__(self, value, left=None, right=None):
+        self.value = value
+        self.left = left
+        self.right = right
+
+def total(node):
+    if node is None:
+        return 0
+    return node.value      # and what about the two sides?
+`, checks: [['total(Node(5, Node(3), Node(8)))', '16'], ['total(Node(4))', '4'], ['total(None)', '0'], ['total(Node(1, None, Node(2, None, Node(3))))', '6']],
+        hint: "Use the three questions. The empty tree is done already. What do you ask the left side? The same question: total(node.left). Ask the right side too, and add all three numbers." },
+      { type: "quiz", key: "q1", q: "What happens if you forget <code>if node is None</code>?", options: ["The leaves are counted twice", "A leaf asks its missing child: AttributeError, because None has no .left", "Nothing, Python stops by itself"], answer: 1, why: "Every leaf calls the function with None. Without the base case, None.left crashes.", wrong: "Not quite. With which value does a leaf call the function for its left side?" },
+    ],
+  },
+  {
+    id: "py-traverse", title: "Visit every node",
+    lede: "A list has one natural order. A tree has many. Three of them have a name.",
+    goals: ["Walk in pre-order, in-order and post-order", "Know what each one is good for"],
+    blocks: [
+      { type: "play", kind: "tree", title: "Same tree, three orders", missions: [
+        { t: "Play all three on the same tree. Where does the root <b>A</b> stand in each one?", ok: (r) => r.op === "post" },
+        { t: "Make a new tree. Write its in-order on paper first, then check.", ok: (r) => r.op === "in" && r.st.out !== "DBHEIAFCG" } ] },
+      { type: "text", html: `
+        <p>All three walk the same way: down on the left first, then on the right. The name only tells you <b>when you write down the node itself</b>.</p>
+        <div class="tw"><table class="t"><thead><tr><th>Order</th><th>When?</th><th>Good for</th></tr></thead><tbody>
+          <tr><td><b>Pre</b>-order</td><td><b>node</b>, left, right</td><td>the table of contents of a book: chapter first, then its parts</td></tr>
+          <tr><td><b>In</b>-order</td><td>left, <b>node</b>, right</td><td>sorted output of a binary search tree (Module 13)</td></tr>
+          <tr><td><b>Post</b>-order</td><td>left, right, <b>node</b></td><td>the size of a folder: first the folders inside, then the folder itself</td></tr></tbody></table></div>
+        <p>Together they are called <b>depth-first</b>: go as deep as you can before you go to the other side. Every node is visited once: <b>O(N)</b>.</p>
+        <details class="more"><summary>A trick for paper</summary><p>Draw a line around the whole tree, starting on the left of the root. You pass every node on its left side, its bottom and its right side. Write the node down when you pass its <b>left</b> side: pre-order. Its <b>bottom</b>: in-order. Its <b>right</b> side: post-order.</p></details>` },
+      { type: "quiz", key: "q1", q: "A tree: root 5, left child 3, right child 8. What is the <b>post-order</b>?", options: ["5 3 8", "3 5 8", "3 8 5"], answer: 2, why: "Left (3), right (8), and the node itself (5) last.", wrong: "Not quite. In post-order the node comes after both sides." },
+      { type: "quiz", key: "q2", q: "Which node comes <b>first</b> in the in-order of every tree?", options: ["The root", "The node you reach when you go left, left, left …", "The smallest leaf"], answer: 1, why: "In-order always finishes the left side first. So it starts at the node that has no left side any more.", wrong: "Not quite. Press In-order and watch how it starts." },
+      { type: "quiz", key: "q3", q: "You want to delete a folder with everything inside. You may only delete an <b>empty</b> folder. Which order?", options: ["Pre-order", "In-order", "Post-order"], answer: 2, why: "First everything inside, then the folder itself.", wrong: "Not quite. What must be gone before you can delete the folder?" },
+    ],
+  },
+  {
+    id: "py-levels", title: "Level by level",
+    lede: "Another way: first the root, then all its children, then all grandchildren. For this you need a queue.",
+    goals: ["Walk level by level", "See why a queue is right", "Start the course's Lab 9"],
+    blocks: [
+      { type: "play", kind: "tree", opt: { ops: ["level", "pre"] }, title: "Breadth-first: the queue remembers who is next", missions: [
+        { t: "Watch the queue. Can it hold nodes of two levels at the same time?", ok: (r) => r.op === "level" },
+        { t: "Compare with pre-order. Which nodes are in another place?", ok: (r) => r.op === "pre" } ] },
+      { type: "text", html: `
+        <p>This walk is called <b>breadth-first</b>. The children go to the <b>back</b> of the queue, so all nodes of this level are finished first. With a stack instead of a queue, you would go deep.</p>` },
+      { type: "run", title: "Level by level in Python", note: "No recursion here: a loop and a queue. <code>deque</code> is from Module 11.", code:
+`from collections import deque
+
+class Node:
+    def __init__(self, value, left=None, right=None):
+        self.value = value
+        self.left = left
+        self.right = right
+
+root = Node("A", Node("B", Node("D"), Node("E")), Node("C"))
+
+line = deque([root])
+while line:
+    node = line.popleft()
+    print(node.value)
+    if node.left is not None:
+        line.append(node.left)
+    if node.right is not None:
+        line.append(node.right)` },
+      { type: "try", key: "t1", q: `<p><code>widest(root)</code> returns how many nodes stand on the <b>fullest</b> level. An empty tree has 0.</p><p>The start of every round is a special moment: the queue holds <b>exactly one level</b>. The inner loop takes this whole level out and puts the next one in.</p>`, code:
+`from collections import deque
+
+class Node:
+    def __init__(self, value, left=None, right=None):
+        self.value = value
+        self.left = left
+        self.right = right
+
+def widest(root):
+    if root is None:
+        return 0
+    best = 0
+    line = deque([root])
+    while line:
+        # here the queue holds exactly one level. Remember the biggest size
+        for i in range(len(line)):
+            node = line.popleft()
+            if node.left is not None:
+                line.append(node.left)
+            if node.right is not None:
+                line.append(node.right)
+    return best
+`, checks: [['widest(Node(1, Node(2), Node(3)))', '2'], ['widest(Node(1))', '1'], ['widest(None)', '0'], ['widest(Node(1, Node(2, Node(4), Node(5)), Node(3, None, Node(6))))', '3'], ['widest(Node(1, None, Node(2, None, Node(3))))', '1']],
+        hint: "You only need one or two lines at the comment. How many nodes are in the queue at this moment? That is len(line). Is this more than best? Then it is the new best." },
+      { type: "text", html: `
+        <h2>Lab 9: Trees</h2>
+        <p>In the course's notebook you build a tree from lists and from nodes, and write the three traversals: <a href="https://github.com/noswolf/DSA_SIIE/blob/main/2026/labs/L09/DSA_Lab_9_student.ipynb" target="_blank" rel="noopener">DSA_Lab_9_student.ipynb</a>.</p>
+        <ul><li>Its nodes have <code>_key</code>, <code>_leftChild</code> and <code>_rightChild</code>. Here they are called <code>value</code>, <code>left</code> and <code>right</code>.</li>
+        <li>The traversals print. Use the three questions of "A tree in Python": what do you do for an empty tree?</li>
+        <li>The last task uses the tree of the lecture. Check your output with the picture above.</li></ul>` },
+      { type: "quiz", key: "q1", q: "The queue holds [C, D, E]. C has the children F and G. What is in the queue after C is visited?", options: ["F, G, D, E", "D, E, F, G", "D, E"], answer: 1, why: "C leaves at the front. F and G join at the back.", wrong: "Not quite. Where do new people stand in a line?" },
+    ],
+  },
+  /* end of Module 12 */
+  /* ===================== Module 13: Binary Search Trees ===================== */
+  {
+    id: "py-bst", title: "A tree with an order",
+    lede: "Binary search needs a sorted list. A binary search tree has the same idea built in.",
+    goals: ["Know the rule: left smaller, right bigger", "Search by going left or right", "Find the smallest and the biggest"],
+    blocks: [
+      { type: "play", kind: "bst", opt: { ops: ["find", "min", "max"] }, title: "Search: one side is always thrown away", missions: [
+        { t: "Find a number with only <b>1</b> look.", ok: (r) => r.op === "find" && r.st.f && r.st.c === 1 },
+        { t: "Search for a number that is not there. Where does it end?", ok: (r) => r.op === "find" && !r.st.f },
+        { t: "Find the smallest number. Do you have to look at all of them?", ok: (r) => r.op === "min" } ] },
+      { type: "text", html: `
+        <p>The rule of a <b>binary search tree</b> (BST), for <b>every</b> node:</p>
+        <ul><li>everything on its left side is <b>smaller</b>,</li><li>everything on its right side is <b>bigger</b>.</li></ul>
+        <p>Not only the children: the <b>whole side</b>. Look at the tree below.</p>` },
+      { type: "viz", kind: "bstrule", title: "Is it a BST?" },
+      { type: "try", key: "t1", q: `<p>One step of the search. <code>where_next(value, target)</code>: you stand on a node with this <code>value</code> and look for <code>target</code>. Return <code>"left"</code>, <code>"right"</code>, or <code>"here"</code> if you found it.</p>`, code:
+`def where_next(value, target):
+    return "left"
+`, checks: [['where_next(50, 60)', '"right"'], ['where_next(50, 20)', '"left"'], ['where_next(50, 50)', '"here"'], ['where_next(-5, -9)', '"left"']],
+        hint: "There are three answers, so you need if, elif and else. Ask first if the two are equal. Then: is target smaller than value? The smaller numbers are on the left." },
+      { type: "text", html: `
+        <details class="more"><summary>Why is in-order sorted?</summary><p>In-order writes down the left side (all smaller), then the node, then the right side (all bigger). Every side does the same. So the numbers come out from small to big. Try it with the tree in the picture on paper.</p></details>` },
+      { type: "quiz", key: "q1", q: "You look for 35 in the tree above (root 50, then 30 and 70, then 20, 40, 60, 80). Which nodes do you look at?", options: ["50, 30, 40", "50, 30, 20", "50, 70, 60", "all 7"], answer: 0, why: "35 < 50: left. 35 > 30: right. 35 < 40: left, but there is nothing. So 35 is not in the tree.", wrong: "Not quite. Type 35 into the picture and press Search." },
+      { type: "quiz", key: "q2", q: "Where is the <b>biggest</b> number of a BST?", options: ["At the root", "Go right until there is no right child", "It is always a leaf"], answer: 1, why: "On the right everything is bigger. The last one can still have a <b>left</b> child, so it is not always a leaf.", wrong: "Not quite. Press Biggest in the picture." },
+    ],
+  },
+  {
+    id: "py-bstinsert", title: "Insert",
+    lede: "Search for the number. Where the search falls out of the tree, there is its place.",
+    goals: ["Find the empty place", "See that a new node is always a leaf", "Know that the order of inserting matters"],
+    blocks: [
+      { type: "play", kind: "bst", opt: { ops: ["add", "clear"], def: 65 }, title: "Every number finds its place", missions: [
+        { t: "Insert 65. Whose child is it?", ok: (r) => r.op === "add" && r.a.number === 65 },
+        { t: "Start with an empty tree and build one with 7 numbers and height 2.", ok: (r) => r.op === "add" && r.st.size === 7 && r.st.h === 2 },
+        { t: "Now build a tree with 4 numbers and height 3.", ok: (r) => r.op === "add" && r.st.size === 4 && r.st.h === 3 } ] },
+      { type: "text", html: `
+        <p>The old nodes never move. The new node is always a <b>leaf</b>. The first number you insert becomes the root and stays there.</p>
+        <p>So the <b>order</b> of inserting makes the shape. 20, 10, 30 gives a tree with 2 levels. 10, 20, 30 gives a line with 3 levels. The numbers are the same.</p>
+        <details class="more"><summary>What about equal numbers?</summary><p>You need a rule. The course slides put an equal key on the <b>right</b> side. The pictures on this website keep every number only once.</p></details>` },
+      { type: "quiz", key: "q1", q: "You insert 50, 20, 80, 60 into an empty tree. Where is 60?", options: ["Left child of 80", "Right child of 50", "Right child of 20", "Left child of 50"], answer: 0, why: "60 > 50: right, there is 80. 60 < 80: left. This place is free.", wrong: "Not quite. Empty the tree in the picture and insert the four numbers." },
+      { type: "quiz", key: "q2", q: "Which order gives the <b>lowest</b> tree?", options: ["1, 2, 3, 4, 5, 6, 7", "4, 2, 6, 1, 3, 5, 7", "7, 6, 5, 4, 3, 2, 1"], answer: 1, why: "The middle number comes first, then the middle of each half. This fills every level.", wrong: "Not quite. Which number should be the root, so that both sides are equally big?" },
+    ],
+  },
+  {
+    id: "py-bstdelete", title: "Delete",
+    lede: "Taking a node out is easy when it has no children. With two children, somebody must take its place.",
+    goals: ["Tell the three cases apart", "Find the successor", "Check the order after a delete"],
+    blocks: [
+      { type: "play", kind: "bst", opt: { ops: ["del", "add"], vals: [50, 30, 70, 20, 40, 60, 80, 65], def: 60 }, title: "Three cases", missions: [
+        { t: "Delete a node with <b>no</b> child.", ok: (r) => r.op === "del" && r.st.kase === 0 },
+        { t: "Delete a node with <b>one</b> child.", ok: (r) => r.op === "del" && r.st.kase === 1 },
+        { t: "Delete a node with <b>two</b> children. Who takes its place?", ok: (r) => r.op === "del" && r.st.kase === 2 } ] },
+      { type: "text", html: `
+        <div class="tw"><table class="t"><thead><tr><th>The node has</th><th>What to do</th></tr></thead><tbody>
+          <tr><td><b>no</b> child</td><td>cut it off</td></tr>
+          <tr><td><b>one</b> child</td><td>the child takes its place, with everything below it</td></tr>
+          <tr><td><b>two</b> children</td><td>copy the <b>successor</b> into this place, then delete the successor where it was</td></tr></tbody></table></div>
+        <h2>Who is the successor?</h2>
+        <p>It is the next bigger number: <b>the smallest number on the right side</b>. Go right once, then left as far as you can.</p>
+        <p>Why does this one fit? It is bigger than everything on the left. And it is smaller than everything else on the right. No other number on the right side can say that.</p>
+        <details class="more"><summary>Is it hard to delete the successor?</summary><p>No. It has no left child, because otherwise that child would be smaller. So it has no child or one child: an easy case.</p></details>` },
+      { type: "try", key: "t1", q: `<p>Which case is it? <code>children(node)</code> returns how many children the node has: 0, 1 or 2.</p>`, code:
+`class Node:
+    def __init__(self, value, left=None, right=None):
+        self.value = value
+        self.left = left
+        self.right = right
+
+def children(node):
+    count = 0
+    return count
+`, checks: [['children(Node(5))', '0'], ['children(Node(5, Node(3)))', '1'], ['children(Node(5, None, Node(8)))', '1'], ['children(Node(5, Node(3), Node(8)))', '2']],
+        hint: "Two questions, one after the other: is there a left child? Then count one. Is there a right child? Then count one more. Use two ifs, not if and elif, because both can be true." },
+      { type: "quiz", key: "q1", q: "A BST has the root 50. On its left side is 30. On its right side are 70, 60, 80 and 65. You delete 50. Which number becomes the root?", options: ["70", "60", "65", "80"], answer: 1, why: "60 is the smallest number on the right side: go right to 70, then left to 60.", wrong: "Not quite. Go right once. Then go left as far as you can." },
+    ],
+  },
+  {
+    id: "py-bstspeed", title: "How fast is it?",
+    lede: "The work depends on the height of the tree, not on the number of nodes. A bad tree is just a list.",
+    goals: ["Compare a full tree with a line", "Choose between array, hash table and tree"],
+    blocks: [
+      { type: "play", kind: "bst", opt: { ops: ["line", "find", "add", "clear"], def: 50 }, title: "Make a bad tree", missions: [
+        { t: "Insert sorted numbers. What does the tree look like?", ok: (r) => r.op === "line" },
+        { t: "Now search for 50 in this tree. How many looks?", ok: (r) => r.op === "find" && r.st.f && r.st.c >= 5 } ] },
+      { type: "text", html: `
+        <p>Search, insert and delete all walk down <b>one</b> way. So they cost O(<b>height</b>).</p>
+        <div class="tw"><table class="t"><thead><tr><th>Nodes</th><th>Looks in a full tree</th><th>Looks in a line</th></tr></thead><tbody>
+          <tr><td>7</td><td>3 at most</td><td>7 at most</td></tr><tr><td>1,023</td><td>10</td><td>1,023</td></tr><tr><td>about 1 million</td><td>20</td><td>1 million</td></tr>
+          <tr><td>Big-O</td><td><b>O(log N)</b></td><td><b>O(N)</b></td></tr></tbody></table></div>
+        <p>There are trees that repair their shape after every insert, so they never become a line: <b>AVL trees</b>, <b>red-black trees</b> and <b>splay trees</b>. Now you know what these names mean.</p>
+        <h2>Array, hash table or tree?</h2>
+        <div class="tw"><table class="t"><thead><tr><th></th><th>Sorted array</th><th>Hash table</th><th>BST (good shape)</th></tr></thead><tbody>
+          <tr><td>Search</td><td>O(log N)</td><td><b>O(1)</b> on average</td><td>O(log N)</td></tr>
+          <tr><td>Insert, delete</td><td>O(N): move items</td><td><b>O(1)</b> on average</td><td>O(log N)</td></tr>
+          <tr><td>Everything in order</td><td>it is sorted already</td><td>no order</td><td>in-order walk, O(N)</td></tr>
+          <tr><td>Smallest, next bigger</td><td>easy</td><td>look at everything</td><td>O(log N)</td></tr></tbody></table></div>
+        <h2>Lab 10: Binary search trees</h2>
+        <p>In the course's notebook you write the methods of a BST: <a href="https://github.com/noswolf/DSA_SIIE/blob/main/2026/labs/L10/DSA_Lab_10_student.ipynb" target="_blank" rel="noopener">DSA_Lab_10_student.ipynb</a>.</p>
+        <ul><li>Insert is <b>recursive</b> there. For every node: is the place free? Then put the new node there. If not, call the same method for the child.</li>
+        <li>Every node has a <code>_key</code> and a <code>_value</code>. Compare the <b>keys</b>.</li><li>Do not forget <code>_size</code>.</li><li>Delete is the challenge. Play all three cases in the picture first.</li></ul>` },
+      { type: "quiz", key: "q1", q: "A full BST has 1,000 nodes, about 10 levels. How many looks does a search need at most?", options: ["10", "100", "500", "1,000"], answer: 0, why: "One look on every level.", wrong: "Not quite. On how many nodes of one level do you stand?" },
+      { type: "quiz", key: "q2", q: "You need the phone number of a name, millions of times. You never need them in order. What is the best choice?", options: ["Sorted array", "Hash table (dict)", "BST"], answer: 1, why: "Search is O(1) on average, and the order does not matter here.", wrong: "Not quite. Look at the row \"Search\" in the table." },
+    ],
+  },
+  /* end of Module 13 */
+  /* ===================== Module 14: Graphs ===================== */
+  {
+    id: "py-graph", title: "What is a graph?",
+    lede: "Cities and roads. People and friendships. Web pages and links. Things, and lines between things.",
+    goals: ["Name the parts of a graph", "Store a graph in two ways", "Choose one of them"],
+    blocks: [
+      { type: "play", kind: "graphrep", title: "Draw lines, and watch both tables", missions: [
+        { t: "Add a line. How many cells change in the matrix?", ok: (r) => r.op === "add" },
+        { t: "Switch to arrows (directed). Add a line again. How many cells change now?", ok: (r) => r.op === "add" && r.st.dir } ] },
+      { type: "text", html: `
+        <div class="tw"><table class="t"><thead><tr><th>Word</th><th>Meaning</th></tr></thead><tbody>
+          <tr><td><b>node</b> (or vertex)</td><td>a thing: a city, a person</td></tr>
+          <tr><td><b>edge</b></td><td>a line between two nodes</td></tr>
+          <tr><td><b>undirected</b></td><td>the line goes both ways, like a friendship</td></tr>
+          <tr><td><b>directed</b></td><td>the line is an arrow, like a one-way street</td></tr>
+          <tr><td><b>weight</b></td><td>a number on the line, for example kilometres</td></tr>
+          <tr><td><b>path</b></td><td>a way along the lines from one node to another</td></tr>
+          <tr><td><b>cycle</b></td><td>a path that comes back to its start</td></tr></tbody></table></div>
+        <p>A tree is a graph too: one without cycles, where everything is connected.</p>
+        <h2>Two ways to store it</h2>
+        <div class="tw"><table class="t"><thead><tr><th></th><th>Adjacency matrix</th><th>Adjacency list</th></tr></thead><tbody>
+          <tr><td>What is it?</td><td>a table: 1 = line, 0 = no line</td><td>every node has a list of its neighbours</td></tr>
+          <tr><td>Memory, N nodes and E lines</td><td>O(N²), even with few lines</td><td><b>O(N + E)</b></td></tr>
+          <tr><td>Is there a line from A to B?</td><td><b>O(1)</b></td><td>look through the list of A</td></tr>
+          <tr><td>All neighbours of A</td><td>O(N): look at the whole row</td><td><b>only the neighbours</b></td></tr></tbody></table></div>
+        <p>Most real graphs have few lines: you do not know all people in the world. So the list is used more often.</p>` },
+      { type: "run", title: "An adjacency list is a dictionary", note: "Key: the node. Value: the list of its neighbours. You know both from Modules 2 and 7.", code:
+`graph = {
+    "Ann": ["Bob", "Cat"],
+    "Bob": ["Ann"],
+    "Cat": ["Ann", "Dan"],
+    "Dan": ["Cat"],
+}
+print(graph["Ann"])
+for person in graph:
+    print(person, "has", len(graph[person]), "friends")` },
+      { type: "try", key: "t1", q: `<p><code>second_friends(graph, person)</code> returns the friends of the friends of <code>person</code>, sorted. The person and their own friends are <b>not</b> in the list.</p><p>In the graph from above, the answer for Ann is <b>["Dan"]</b>.</p>`, code:
+`g = {"Ann": ["Bob", "Cat"], "Bob": ["Ann"], "Cat": ["Ann", "Dan"], "Dan": ["Cat", "Eve"], "Eve": ["Dan"]}
+
+def second_friends(graph, person):
+    found = set()
+    for friend in graph[person]:
+        for other in graph[friend]:
+            found.add(other)     # too many! who must not be in here?
+    return sorted(found)
+`, checks: [['second_friends(g, "Ann")', '["Dan"]'], ['second_friends(g, "Bob")', '["Cat"]'], ['second_friends(g, "Cat")', '["Bob", "Eve"]'], ['second_friends(g, "Eve")', '["Cat"]']],
+        hint: "Put an if in front of found.add(other). Two questions must be answered with yes: other is not the person, and other is not one of the person's own friends (is it in graph[person]?)." },
+      { type: "quiz", key: "q1", q: "A social network has 1 million people. Everybody has about 200 friends. Which one do you take?", options: ["Matrix", "List"], answer: 1, why: "A matrix has 1 million × 1 million cells, and nearly all of them are 0.", wrong: "Not quite. How many cells does the matrix have?" },
+    ],
+  },
+  {
+    id: "py-bfs", title: "Breadth-first search (BFS)",
+    lede: "Throw a stone into water. The ring gets bigger and bigger. BFS visits a graph like this.",
+    goals: ["Use a queue to visit the nearest nodes first", "Remember who was visited", "Know why BFS finds the fewest steps"],
+    blocks: [
+      { type: "play", kind: "graph", opt: { ops: ["bfs"] }, title: "First all neighbours, then their neighbours", missions: [
+        { t: "Start at A. Say who is next before you press Next.", ok: (r) => r.op === "bfs" && r.st.s === "A" },
+        { t: "Start at another node. Is the order different?", ok: (r) => r.op === "bfs" && r.st.s !== "A" } ] },
+      { type: "text", html: `
+        <p>You know this walk: it is the level-by-level walk of a tree. Only one thing is new. A graph can have <b>cycles</b>, so you can meet the same node again. That is why you need a list of the nodes you have seen: <b>visited</b>.</p>
+        <p>Because BFS goes ring by ring, it reaches every node with the <b>fewest lines</b>. That is useful: "how many clicks from this page to that page?"</p>
+        <details class="more"><summary>When do I mark a node as visited?</summary><p>When it goes <b>into</b> the queue. If you wait until it comes out, two neighbours can put the same node in, and it is visited twice.</p></details>` },
+      { type: "quiz", key: "q1", q: "What happens in a graph with a cycle if you do not remember the visited nodes?", options: ["Some nodes are missing", "The program never ends", "Nothing"], answer: 1, why: "A puts B into the queue, B puts A into the queue, A puts B …", wrong: "Not quite. A and B are neighbours. Play it." },
+      { type: "quiz", key: "q2", q: "The lines are A-B, A-C, B-D, C-D, D-E. You start at A. In how many rings (steps) do you reach E?", options: ["2", "3", "4"], answer: 1, why: "Ring 1: B and C. Ring 2: D. Ring 3: E.", wrong: "Not quite. Draw it, and write the ring number next to every node." },
+    ],
+  },
+  {
+    id: "py-dfs", title: "Depth-first search (DFS)",
+    lede: "You are in a maze. Go on as far as you can. At a dead end, go back to the last crossing and try another way.",
+    goals: ["Go deep, then go back", "See the stack behind it", "Choose BFS or DFS"],
+    blocks: [
+      { type: "play", kind: "graph", opt: { ops: ["dfs", "bfs"] }, title: "As deep as possible", missions: [
+        { t: "Play DFS from A. Where does it go back for the first time?", ok: (r) => r.op === "dfs" && r.st.s === "A" },
+        { t: "Play BFS from the same node. Which nodes come earlier now?", ok: (r) => r.op === "bfs" && r.st.s === "A" } ] },
+      { type: "text", html: `
+        <p>DFS needs a <b>stack</b>: the newest crossing is the first one you go back to. With recursion you do not write the stack yourself. Python's call stack does it for you (Module 8).</p>
+        <p>In <b>ordered</b> DFS, you visit the neighbours in the order of the alphabet. So everybody gets the same answer.</p>
+        <div class="tw"><table class="t"><thead><tr><th></th><th>BFS</th><th>DFS</th></tr></thead><tbody>
+          <tr><td>Remembers with</td><td>a queue</td><td>a stack, or recursion</td></tr>
+          <tr><td>Goes</td><td>ring by ring</td><td>one way to its end</td></tr>
+          <tr><td>Good for</td><td>the fewest steps</td><td>mazes, finding cycles, "can I get there at all?"</td></tr>
+          <tr><td>Work</td><td colspan="2">O(N + E): every node once, every line once or twice</td></tr></tbody></table></div>` },
+      { type: "quiz", key: "q1", q: "The lines are A-B, A-C, B-D. Ordered DFS from A. What is the order?", options: ["A B C D", "A B D C", "A C B D"], answer: 1, why: "From A to B, and from there on to D. Then back to A, and C.", wrong: "Not quite. After B, does DFS go deeper or to the side?" },
+      { type: "quiz", key: "q2", q: "You want the smallest number of train changes between two cities. BFS or DFS?", options: ["BFS", "DFS"], answer: 0, why: "BFS goes ring by ring, so the first time it reaches the city is with the fewest lines.", wrong: "Not quite. DFS finds a way, but it can be a long one." },
+    ],
+  },
+  {
+    id: "py-dijkstra", title: "Dijkstra: the shortest way",
+    lede: "Now the lines have numbers. The way with the fewest lines is not always the shortest one.",
+    goals: ["Keep a table of the best distances", "Always take the nearest node next", "Start the course's Lab 11"],
+    blocks: [
+      { type: "play", kind: "graph", opt: { ops: ["dij"] }, title: "The table gets better and better", missions: [
+        { t: "Start at A. Find a node whose number gets smaller later.", ok: (r) => r.op === "dij" && r.st.s === "A" },
+        { t: "Start at F. Is the distance to A the same as from A to F?", ok: (r) => r.op === "dij" && r.st.s === "F" } ] },
+      { type: "text", html: `
+        <p>Dijkstra (say "dike-stra") keeps a table: the shortest way to every node <b>that we know so far</b>. At the start it is 0 for the first node and ∞ for all others. ∞ means: no way known yet.</p>
+        <ol><li>Take the node with the <b>smallest</b> number that is not finished yet. Its number is final.</li>
+        <li>Look at its neighbours. Is the way <b>over this node</b> shorter than the number in the table? Then write the new number.</li>
+        <li>Again, until all nodes are finished.</li></ol>
+        <details class="more"><summary>Why is the smallest number final?</summary><p>Every other way would first go to a node that is farther away already, and then go on. Lines never make a way shorter, so it cannot get better. This is also why Dijkstra does <b>not</b> work with negative weights.</p></details>` },
+      { type: "try", key: "t1", q: `<p>Step 1 of Dijkstra. <code>nearest(table, done)</code> returns the name of the node with the smallest number that is <b>not</b> in <code>done</code>.</p><p>Example: <code>nearest({"A": 0, "B": 4, "C": 1}, ["A"])</code> is <b>"C"</b>.</p>`, code:
+`def nearest(table, done):
+    best = None
+    for node in table:
+        # skip the finished ones, then compare table[node] with table[best]
+        pass
+    return best
+`, checks: [['nearest({"A": 0, "B": 4, "C": 1}, ["A"])', '"C"'], ['nearest({"A": 0, "B": 4, "C": 1}, ["A", "C"])', '"B"'], ['nearest({"A": 0, "B": 4}, [])', '"A"'], ['nearest({"X": 7}, [])', '"X"']],
+        hint: "Two questions. Is the node in done? Then go on with the next one. Is best still None, or is table[node] smaller than table[best]? Then this node is the new best. Ask for None first, because table[None] crashes." },
+      { type: "text", html: `
+        <h2>Lab 11: Graphs</h2>
+        <p>In the course's notebook you write DFS and BFS: <a href="https://github.com/noswolf/DSA_SIIE/blob/main/2026/labs/L11/DSA_Lab_11_student.ipynb" target="_blank" rel="noopener">DSA_Lab_11_student.ipynb</a>. Dijkstra is the challenge: <a href="https://github.com/noswolf/DSA_SIIE/blob/main/2026/labs/L11/DSA_Lab_11_challenge.ipynb" target="_blank" rel="noopener">DSA_Lab_11_challenge.ipynb</a>.</p>
+        <ul><li>There every node is an object with a <code>name</code> and a dictionary <code>neighbors</code>.</li>
+        <li>You get the queue and the stack ready to use. Look at the names of their methods first.</li>
+        <li>Draw the graph of the notebook and write the order on paper. Then compare it with your output.</li></ul>` },
+      { type: "quiz", key: "q1", q: "The table says C = 1 and D = 9. C is taken now, and the line from C to D has the weight 7. What is the new number of D?", options: ["9", "8", "7"], answer: 1, why: "Over C the way is 1 + 7 = 8, and 8 is smaller than 9.", wrong: "Not quite. How long is the whole way from the start over C to D?" },
+    ],
+  },
+  /* end of Module 14 */
 ];
 
 /* ---------- collection explorer ---------- */
@@ -1837,7 +3353,7 @@ function stDiff(p, c) {
   return d;
 }
 
-function stepView(host, rec, code, fullOut) {
+function stepView(host, rec, code, fullOut, onEdit) { // onEdit: one bar under the picture (Back, slider, Next)
   const steps = rec.steps, last = steps.length - 1, lines = code.split("\n");
   steps[last].out = fullOut.length;
   const names = steps[last].classes.map((c) => c.name);
@@ -1905,7 +3421,7 @@ function stepView(host, rec, code, fullOut) {
       else say.push("It has no name yet.");
       say.push("The mold is ready for the next box.");
     };
-    if (i === 0) return { t: "Start", h: `There is nothing yet. The arrow shows the line that runs next. Press <b>Step</b> <span class="st-key">${Site.RUN_ICON.step}</span>.` };
+    if (i === 0) return { t: "Start", h: `There is nothing yet. The arrow shows the line that runs next. Press ${onEdit ? "<b>Next</b>" : `<b>Step</b> <span class="st-key">${Site.RUN_ICON.step}</span>`}.` };
     if (ev.k === "error") {
       const abs = /abstract class (\w+)/.exec(ev.err || "");
       return { t: "Python stops here", bad: true, h: (abs ? `<b>${esc(abs[1])}</b> is only a plan. Its factory cannot make boxes. ` : "") + `<span class="st-err">${esc(ev.err)}</span>` };
@@ -1966,14 +3482,16 @@ function stepView(host, rec, code, fullOut) {
   };
 
   host.innerHTML = `<div class="st vz" tabindex="-1">
-    ${Site.runBar("line", '<span class="st-count"></span>')}
+    ${onEdit ? '<div class="st-head"><span class="vz-k st-count"></span></div>' : Site.runBar("line", '<span class="st-count"></span>')}
     <div class="st-say" aria-live="polite"></div>
     <div class="st-grid">
       <div class="st-left"><pre class="st-code" data-nohl>${lines.map((l, i) => `<span class="ln" data-l="${i + 1}"><i>${i + 1}</i><span>${Site.hlPy(l) || " "}</span></span>`).join("")}</pre>
         <div class="st-outbox"><p class="st-h">Output</p><pre class="st-out" data-nohl></pre></div></div>
       <div class="st-join" hidden></div>
       <div class="st-scene"></div>
-    </div></div>`;
+    </div>${onEdit ? `<div class="vz-nav ps-nav st-nav"><button type="button" class="btn" data-a="back"></button>
+      <div class="ps-mid"><div class="vz-dots"><button type="button" class="btn ps-play" data-a="run"></button><input type="range" class="ps-range" min="0" max="${last}" value="0" data-a="at" aria-label="Go to a step"><span class="ps-of"></span></div></div>
+      <button type="button" class="btn primary" data-a="step" data-s="go"></button></div>` : ""}</div>`;
   // In the Sandbox the code and the output sit in their own boxes, on the right.
   const root = host.closest(".lay-split") || host, q = (s) => $(s, root);
   if (root !== host) { $('[data-at="code"]', root).prepend(q(".st-code")); $('[data-at="out"]', root).append(q(".st-out")); }
@@ -1984,7 +3502,11 @@ function stepView(host, rec, code, fullOut) {
     const move = fwd && !reduced.matches ? " new" : "";
     q(".st-say").innerHTML = `<b class="st-t${s.bad ? " bad" : ""}">${s.t}</b><p>${s.h}</p>`;
     q(".st-count").textContent = `Step ${k} of ${last}`;
-    Site.paintRunBar(host, { playing: !!timer, started: k > 0, over: k === last, what: "code" });
+    if (onEdit) {
+      q('[data-a="back"]').textContent = k ? "← Back" : "Edit code"; q('[data-a="step"]').textContent = k === last ? "Start again ↺" : "Next →";
+      q('[data-a="run"]').innerHTML = `${Site.RUN_ICON[timer ? "pause" : "play"]} ${timer ? "Pause" : "Play"}`;
+      q('[data-a="at"]').value = k; q(".ps-of").textContent = `${k} / ${last}`; q(".st-say").setAttribute("aria-live", timer ? "off" : "polite");
+    } else Site.paintRunBar(host, { playing: !!timer, started: k > 0, over: k === last, what: "code" });
     root.querySelectorAll(".st-code .ln").forEach((l) => {
       const n = +l.dataset.l;
       l.classList.toggle("on", n === c.line); l.classList.toggle("bad", n === c.line && !!s.bad);
@@ -2034,15 +3556,17 @@ function stepView(host, rec, code, fullOut) {
   };
   const stop = () => { clearInterval(timer); timer = null; };
   const go = (n) => { const to = Math.max(0, Math.min(last, n)); if (to === k) return; const fwd = to === k + 1; k = to; if (k === last) stop(); draw(fwd); };
-  const play = () => { stop(); timer = setInterval(() => { if (!host.isConnected || !$(".st", host)) { stop(); return; } go(k + 1); }, ST_DELAY[+q('[data-a="speed"]').value]); draw(false); };
+  const play = () => { stop(); timer = setInterval(() => { if (!host.isConnected || !$(".st", host)) { stop(); return; } go(k + 1); }, ST_DELAY[onEdit ? 3 : +q('[data-a="speed"]').value]); draw(false); };
   host.onclick = (e) => {
     const b = e.target.closest("button[data-a]"); if (!b || b.disabled) return;
     const a = b.dataset.a;
+    if (onEdit && a === "back" && !k) { onEdit(); return; }
+    if (onEdit && a === "step" && k === last) { go(0); return; }
     if (a === "run") { if (timer) { stop(); draw(false); } else { if (k === last) { k = 0; draw(false); } play(); go(k + 1); } }
     else { stop(); if (a === "step") go(k + 1); else if (a === "back") go(k - 1); else go(0); }
     if (b.disabled) { const f = q('[data-a="step"]:not(:disabled),[data-a="back"]:not(:disabled)'); if (f) f.focus(); }
   };
-  host.oninput = (e) => { if (e.target.dataset.a === "speed" && timer) play(); };
+  host.oninput = (e) => { if (e.target.dataset.a === "at") { stop(); go(+e.target.value); draw(false); } else if (e.target.dataset.a === "speed" && timer) play(); };
   host.onkeydown = (e) => {
     if (e.target.matches("input") || (e.key !== "ArrowRight" && e.key !== "ArrowLeft")) return;
     e.preventDefault(); if (timer) { stop(); draw(false); } go(k + (e.key === "ArrowRight" ? 1 : -1));
@@ -2267,11 +3791,11 @@ function vzNames(stage, st, V) {
   draw();
 }
 
-/* Arrays: rows of places. A row = { cap, v: [value or null for a free place], idx, addr: [..], hl: [indexes], mv: "r" | "l" | "d", old, sep: true = places that are not side by side } */
+/* Arrays: rows of places. A row = { cap, v: [value or null for a free place], idx, addr: [..], hl: [indexes], mv: "r" | "l" | "d", out: [indexes thrown away], old, line: true = the caption stands on the left, sep: true = places that are not side by side } */
 function vzArray(stage, st, V) {
-  const row = (r) => `<div class="va-row${r.old ? " old" : ""}"><p class="vm-cap">${r.cap}</p><div class="va-cells${r.sep ? " sep" : ""}">${r.v.map((x, i) => {
+  const row = (r) => `<div class="va-row${r.old ? " old" : ""}${r.line ? " line" : ""}"><p class="vm-cap">${r.cap}</p><div class="va-cells${r.sep ? " sep" : ""}">${r.v.map((x, i) => {
     const on = (r.hl || []).includes(i), free = x === null;
-    return `<div class="va-col">${r.idx === false ? "" : `<span class="va-i">${i}</span>`}<span class="va-c${on ? " hl" : ""}${free ? " free" : ""}${on && r.mv ? " mv-" + r.mv : ""}">${free ? "" : esc(String(x))}</span>${r.addr ? `<span class="va-a">${r.addr[i]}</span>` : ""}</div>`;
+    return `<div class="va-col">${r.idx === false ? "" : `<span class="va-i">${i}</span>`}<span class="va-c${on ? " hl" : ""}${free ? " free" : ""}${(r.out || []).includes(i) ? " out" : ""}${on && r.mv ? " mv-" + r.mv : ""}">${free ? "" : esc(String(x))}</span>${r.addr ? `<span class="va-a">${r.addr[i]}</span>` : ""}</div>`;
   }).join("")}</div></div>`;
   const pic = `<div>${st.rows.map(row).join("")}${st.count ? `<p class="vz-count">${st.count}</p>` : ""}</div>`;
   let code = V.code, on = st.on;
@@ -2339,6 +3863,210 @@ VIZ.arraygrow = {
   ],
   draw: vzArray,
 };
+VIZ.linsearch = {
+  steps: [
+    { t: "Find 12", rows: [{ cap: "data", v: [23, 8, 45, 12, 31], addr: ["", "", "", "", ""] }], count: "looks = <b>0</b>",
+      say: "Five items, in no order. We look for the target <b>12</b>, starting at index 0." },
+    { t: "Index 0", rows: [{ cap: "data", v: [23, 8, 45, 12, 31], addr: ["", "", "", "", ""], hl: [0] }], count: "looks = <b>1</b>",
+      say: "23 is not 12. Go to the next item." },
+    { t: "Index 1", rows: [{ cap: "data", v: [23, 8, 45, 12, 31], addr: ["", "", "", "", ""], hl: [1], out: [0] }], count: "looks = <b>2</b>",
+      say: "8 is not 12. Go on." },
+    { t: "Index 2", rows: [{ cap: "data", v: [23, 8, 45, 12, 31], addr: ["", "", "", "", ""], hl: [2], out: [0, 1] }], count: "looks = <b>3</b>",
+      say: "45 is not 12. Go on." },
+    { t: "Index 3: found", rows: [{ cap: "data", v: [23, 8, 45, 12, 31], addr: ["", "", "", "", ""], hl: [3], out: [0, 1, 2] }], count: "looks = <b>4</b>",
+      say: "12 is the target. Stop here: the answer is index <b>3</b>. Nobody looks at 31." },
+    { t: "Now find 50", rows: [{ cap: "data", v: [23, 8, 45, 12, 31], addr: ["", "", "", "", ""], out: [0, 1, 2, 3, 4] }], count: "looks = <b>5</b>",
+      say: "50 is not in the list. We only know this after we have looked at <b>all 5</b> items. This is the worst case: N looks." },
+  ],
+  draw: vzArray,
+};
+VIZ.binsearch = {
+  steps: [
+    { t: "Find 45", rows: [{ cap: "data", v: [8, 12, 19, 23, 31, 38, 45, 50, 56, 62], addr: ["low", "", "", "", "", "", "", "", "", "high"] }], count: "looks = <b>0</b>",
+      say: "The items are in order. The target 45 can be anywhere, so <code>low</code> is 0 and <code>high</code> is 9." },
+    { t: "Look in the middle", rows: [{ cap: "data", v: [8, 12, 19, 23, 31, 38, 45, 50, 56, 62], addr: ["low", "", "", "", "mid", "", "", "", "", "high"], hl: [4] }], count: "looks = <b>1</b>",
+      say: "The middle of 0 and 9 is 4 (4.5, rounded down). The item there is 31. The target 45 is <b>bigger</b>." },
+    { t: "Throw away the left part", rows: [{ cap: "data", v: [8, 12, 19, 23, 31, 38, 45, 50, 56, 62], addr: ["", "", "", "", "", "low", "", "", "", "high"], out: [0, 1, 2, 3, 4] }], count: "looks = <b>1</b>",
+      say: "31 and everything on its left is too small. So <code>low</code> becomes <code>mid + 1</code> = 5. One look, and only 5 items are left." },
+    { t: "Look in the middle again", rows: [{ cap: "data", v: [8, 12, 19, 23, 31, 38, 45, 50, 56, 62], addr: ["", "", "", "", "", "low", "", "mid", "", "high"], hl: [7], out: [0, 1, 2, 3, 4] }], count: "looks = <b>2</b>",
+      say: "The middle of 5 and 9 is 7. The item is 50. The target 45 is <b>smaller</b>, so <code>high</code> becomes <code>mid - 1</code> = 6." },
+    { t: "Two items left", rows: [{ cap: "data", v: [8, 12, 19, 23, 31, 38, 45, 50, 56, 62], addr: ["", "", "", "", "", "low<br>mid", "high", "", "", ""], hl: [5], out: [0, 1, 2, 3, 4, 7, 8, 9] }], count: "looks = <b>3</b>",
+      say: "The middle of 5 and 6 is 5 (5.5, rounded down). The item is 38. 45 is bigger, so <code>low</code> becomes 6." },
+    { t: "Found", rows: [{ cap: "data", v: [8, 12, 19, 23, 31, 38, 45, 50, 56, 62], addr: ["", "", "", "", "", "", "low<br>mid<br>high", "", "", ""], hl: [6], out: [0, 1, 2, 3, 4, 5, 7, 8, 9] }], count: "looks = <b>4</b>",
+      say: "<code>low</code>, <code>mid</code> and <code>high</code> are all 6. The item is 45: found at index <b>6</b>. Linear search needs 7 looks here." },
+    { t: "Now find 20", rows: [{ cap: "data", v: [8, 12, 19, 23, 31, 38, 45, 50, 56, 62], addr: ["low", "", "", "", "mid", "", "", "", "", "high"], hl: [4] }], count: "looks = <b>1</b>",
+      say: "Start again with all 10 items. 20 is smaller than 31, so <code>high</code> becomes 3." },
+    { t: "20 is bigger than 12", rows: [{ cap: "data", v: [8, 12, 19, 23, 31, 38, 45, 50, 56, 62], addr: ["low", "mid", "", "high", "", "", "", "", "", ""], hl: [1], out: [4, 5, 6, 7, 8, 9] }], count: "looks = <b>2</b>",
+      say: "The middle of 0 and 3 is 1. The item is 12, so <code>low</code> becomes 2." },
+    { t: "20 is bigger than 19", rows: [{ cap: "data", v: [8, 12, 19, 23, 31, 38, 45, 50, 56, 62], addr: ["", "", "low<br>mid", "high", "", "", "", "", "", ""], hl: [2], out: [0, 1, 4, 5, 6, 7, 8, 9] }], count: "looks = <b>3</b>",
+      say: "The middle of 2 and 3 is 2. The item is 19, so <code>low</code> becomes 3." },
+    { t: "20 is smaller than 23", rows: [{ cap: "data", v: [8, 12, 19, 23, 31, 38, 45, 50, 56, 62], addr: ["", "", "", "low<br>mid<br>high", "", "", "", "", "", ""], hl: [3], out: [0, 1, 2, 4, 5, 6, 7, 8, 9] }], count: "looks = <b>4</b>",
+      say: "One item is left: 23. 20 is smaller, so <code>high</code> becomes 2." },
+    { t: "Not found", rows: [{ cap: "data", v: [8, 12, 19, 23, 31, 38, 45, 50, 56, 62], addr: ["", "", "high", "low", "", "", "", "", "", ""], out: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] }], count: "looks = <b>4</b>",
+      say: "Now <code>low</code> (3) is bigger than <code>high</code> (2). No items are left, so 20 is <b>not in the list</b>. Only 4 looks, not 10." },
+  ],
+  draw: vzArray,
+};
+VIZ.hashing = {
+  steps: [
+    { t: "Seven empty buckets", rows: [{ cap: "7 buckets, bucket number on top", v: [null, null, null, null, null, null, null] }], count: "bucket = key % <b>7</b>",
+      say: "The table has 7 buckets, so N is 7. Each dashed box is a free bucket." },
+    { t: "Put in 50", rows: [{ cap: "7 buckets, bucket number on top", v: [null, 50, null, null, null, null, null], hl: [1], mv: "d" }], count: "50 % 7 = <b>1</b>",
+      say: "50 divided by 7 is 7, and 1 is left. So 50 goes into bucket 1." },
+    { t: "Put in 24", rows: [{ cap: "7 buckets, bucket number on top", v: [null, 50, null, 24, null, null, null], hl: [3], mv: "d" }], count: "24 % 7 = <b>3</b>",
+      say: "24 = 3 × 7 + 3. It goes into bucket 3. The keys do not stand in order of size, and that is fine." },
+    { t: "Put in 37", rows: [{ cap: "7 buckets, bucket number on top", v: [null, 50, 37, 24, null, null, null], hl: [2], mv: "d" }], count: "37 % 7 = <b>2</b>",
+      say: "37 = 5 × 7 + 2. It goes into bucket 2." },
+    { t: "Put in 12", rows: [{ cap: "7 buckets, bucket number on top", v: [null, 50, 37, 24, null, 12, null], hl: [5], mv: "d" }], count: "12 % 7 = <b>5</b>",
+      say: "12 = 1 × 7 + 5. It goes into bucket 5." },
+    { t: "Find 37", rows: [{ cap: "7 buckets, bucket number on top", v: [null, 50, 37, 24, null, 12, null], hl: [2] }], count: "37 % 7 = <b>2</b>, looks = <b>1</b>",
+      say: "Do not search from bucket 0. Do the same calculation again and go straight to bucket 2. 37 is there: found with <b>one look</b>." },
+    { t: "Find 18", rows: [{ cap: "7 buckets, bucket number on top", v: [null, 50, 37, 24, null, 12, null], hl: [4] }], count: "18 % 7 = <b>4</b>, looks = <b>1</b>",
+      say: "Bucket 4 is empty. So 18 is not in the table. One look again. The number of keys does not matter: this is <b>O(1)</b>." },
+  ],
+  draw: vzArray,
+};
+VIZ.probing = {
+  steps: [
+    { t: "Put in 15", rows: [{ cap: "7 buckets, bucket number on top", v: [null, 15, null, null, null, null, null], hl: [1], mv: "d" }], count: "15 % 7 = <b>1</b>",
+      say: "Bucket 1 is free. No problem." },
+    { t: "Put in 22: collision", rows: [{ cap: "7 buckets, bucket number on top", v: [null, 15, null, null, null, null, null], hl: [1] }], count: "22 % 7 = <b>1</b>",
+      say: "22 also gets bucket 1, but 15 is already there. This is a <b>collision</b>." },
+    { t: "Walk to the next bucket", rows: [{ cap: "7 buckets, bucket number on top", v: [null, 15, 22, null, null, null, null], hl: [2], mv: "d" }], count: "22: bucket 1 is taken, bucket <b>2</b> is free",
+      say: "Try the next bucket. Bucket 2 is free, so 22 goes there." },
+    { t: "Put in 37", rows: [{ cap: "7 buckets, bucket number on top", v: [null, 15, 22, 37, null, null, null], hl: [3], mv: "d" }], count: "37: bucket 2 is taken, bucket <b>3</b> is free",
+      say: "37 % 7 is 2. But 22 sits in bucket 2 now, so 37 has to walk too. One collision makes the next one." },
+    { t: "Put in 6", rows: [{ cap: "7 buckets, bucket number on top", v: [null, 15, 22, 37, null, null, 6], hl: [6], mv: "d" }], count: "6 % 7 = <b>6</b>",
+      say: "Bucket 6 is free. It is the last bucket." },
+    { t: "Put in 13: go around", rows: [{ cap: "7 buckets, bucket number on top", v: [13, 15, 22, 37, null, null, 6], hl: [0], mv: "d" }], count: "13: bucket 6 is taken, bucket <b>0</b> is free",
+      say: "13 % 7 is 6, and 6 is taken. After the last bucket comes bucket 0. It is free, so 13 goes there." },
+    { t: "Find 37", rows: [{ cap: "7 buckets, bucket number on top", v: [13, 15, 22, 37, null, null, 6], hl: [3] }], count: "looks = <b>2</b>: buckets 2, 3",
+      say: "Start at bucket 37 % 7 = 2. There is 22, not 37. Go to the next bucket: found." },
+    { t: "Find 8: start at bucket 1", rows: [{ cap: "7 buckets, bucket number on top", v: [13, 15, 22, 37, null, null, 6], hl: [1] }], count: "looks = <b>1</b>: bucket 1",
+      say: "8 % 7 is 1. Bucket 1 holds 15. This does not mean that 8 is missing: it may have walked on. Go to the next bucket." },
+    { t: "Find 8: stop at an empty bucket", rows: [{ cap: "7 buckets, bucket number on top", v: [13, 15, 22, 37, null, null, 6], hl: [4] }], count: "looks = <b>4</b>: buckets 1, 2, 3, 4",
+      say: "22 and 37 are not 8. Then bucket 4 is <b>empty</b>. If 8 were in the table, it would be in this bucket or in one before it. So 8 is not in the table, and you can stop." },
+  ],
+  draw: vzArray,
+};
+VIZ.chaining = {
+  steps: [
+    { t: "Put in 12 and 30", rows: [
+        { cap: "bucket 0", line: true, idx: false, v: [30], hl: [0], mv: "d" },
+        { cap: "bucket 1", line: true, idx: false, v: [null] },
+        { cap: "bucket 2", line: true, idx: false, v: [12] },
+        { cap: "bucket 3", line: true, idx: false, v: [null] },
+        { cap: "bucket 4", line: true, idx: false, v: [null] }
+      ], count: "12 % 5 = <b>2</b>, 30 % 5 = <b>0</b>",
+      say: "Each bucket has its own list. 12 goes into the list of bucket 2, 30 into the list of bucket 0." },
+    { t: "Put in 7: collision", rows: [
+        { cap: "bucket 0", line: true, idx: false, v: [30] },
+        { cap: "bucket 1", line: true, idx: false, v: [null] },
+        { cap: "bucket 2", line: true, idx: false, v: [12, 7], hl: [1], mv: "d" },
+        { cap: "bucket 3", line: true, idx: false, v: [null] },
+        { cap: "bucket 4", line: true, idx: false, v: [null] }
+      ], count: "7 % 5 = <b>2</b>",
+      say: "Bucket 2 already holds 12. That is fine: add 7 to the end of the same list." },
+    { t: "Put in 22 and 19", rows: [
+        { cap: "bucket 0", line: true, idx: false, v: [30] },
+        { cap: "bucket 1", line: true, idx: false, v: [null] },
+        { cap: "bucket 2", line: true, idx: false, v: [12, 7, 22], hl: [2], mv: "d" },
+        { cap: "bucket 3", line: true, idx: false, v: [null] },
+        { cap: "bucket 4", line: true, idx: false, v: [19] }
+      ], count: "22 % 5 = <b>2</b>, 19 % 5 = <b>4</b>",
+      say: "22 also belongs to bucket 2. The list has 3 keys now. 19 goes into bucket 4." },
+    { t: "Find 22", rows: [
+        { cap: "bucket 0", line: true, idx: false, v: [30] },
+        { cap: "bucket 1", line: true, idx: false, v: [null] },
+        { cap: "bucket 2", line: true, idx: false, v: [12, 7, 22], hl: [2] },
+        { cap: "bucket 3", line: true, idx: false, v: [null] },
+        { cap: "bucket 4", line: true, idx: false, v: [19] }
+      ], count: "looks = <b>3</b>: 12, 7, 22",
+      say: "22 % 5 is 2. Look <b>only</b> in bucket 2, one key after the other. The other buckets do not matter." },
+    { t: "Find 9", rows: [
+        { cap: "bucket 0", line: true, idx: false, v: [30] },
+        { cap: "bucket 1", line: true, idx: false, v: [null] },
+        { cap: "bucket 2", line: true, idx: false, v: [12, 7, 22] },
+        { cap: "bucket 3", line: true, idx: false, v: [null] },
+        { cap: "bucket 4", line: true, idx: false, v: [19], hl: [0] }
+      ], count: "looks = <b>1</b>: 19",
+      say: "9 % 5 is 4. Bucket 4 holds only 19. So 9 is not in the table." },
+    { t: "Short lists are fast", rows: [
+        { cap: "bucket 0", line: true, idx: false, v: [30] },
+        { cap: "bucket 1", line: true, idx: false, v: [null] },
+        { cap: "bucket 2", line: true, idx: false, v: [12, 7, 22] },
+        { cap: "bucket 3", line: true, idx: false, v: [null] },
+        { cap: "bucket 4", line: true, idx: false, v: [19] }
+      ], count: "5 keys in 5 buckets",
+      say: "With a good hash function and enough buckets, every list is short, so a search is <b>O(1)</b> on average. If all keys land in one bucket, it is a linear search again." },
+  ],
+  draw: vzArray,
+};
+VIZ.swapcups = {
+  code: ["# wrong", "nums[0] = nums[1]", "nums[1] = nums[0]", "", "# right", "cup = nums[0]", "nums[0] = nums[1]", "nums[1] = cup"],
+  steps: [
+    { t: "Two items", rows: [{ cap: "nums", v: [5, 8], hl: [] }, { cap: "cup", v: [null], idx: false }], on: [0], say: "We want [8, 5]. First try it without a cup." },
+    { t: "Wrong: line 1", rows: [{ cap: "nums", v: [8, 8], hl: [0] }, { cap: "cup", v: [null], idx: false }], on: [1], say: "Place 0 gets the 8. The 5 is <b>gone</b>. Nobody kept it." },
+    { t: "Wrong: line 2", rows: [{ cap: "nums", v: [8, 8], hl: [1] }, { cap: "cup", v: [null], idx: false }], on: [2], say: "Place 1 gets what is in place 0: the 8 again. Two times 8." },
+    { t: "Right: keep the 5", rows: [{ cap: "nums", v: [5, 8], hl: [0] }, { cap: "cup", v: [5], idx: false }], on: [5], say: "Now with a cup. First put the 5 into the cup." },
+    { t: "Right: move the 8", rows: [{ cap: "nums", v: [8, 8], hl: [0] }, { cap: "cup", v: [5], idx: false }], on: [6], say: "Place 0 gets the 8. This time the 5 is safe in the cup." },
+    { t: "Right: from the cup", rows: [{ cap: "nums", v: [8, 5], hl: [1] }, { cap: "cup", v: [5], idx: false }], on: [7], say: "Place 1 gets the 5 from the cup. Swapped!" },
+  ],
+  draw: vzArray,
+};
+VIZ.stackpat = {
+  steps: [
+    { t: "Start", rows: [{ cap: "steps", v: ["R", "R", "L", "L", "L", "R"] }, { cap: "stack (the top is on the right)", v: [null, null, null], idx: false }], say: "The stack is empty. Go through the steps from left to right." },
+    { t: "R: push", rows: [{ cap: "steps", v: ["R", "R", "L", "L", "L", "R"], hl: [0] }, { cap: "stack (the top is on the right)", v: ["R", null, null], idx: false, hl: [0] }], say: "The stack is empty: <b>push</b>." },
+    { t: "R: push", rows: [{ cap: "steps", v: ["R", "R", "L", "L", "L", "R"], hl: [1] }, { cap: "stack (the top is on the right)", v: ["R", "R", null], idx: false, hl: [1] }], say: "The top is also R. Nothing to take back: <b>push</b>." },
+    { t: "L: pop", rows: [{ cap: "steps", v: ["R", "R", "L", "L", "L", "R"], hl: [2] }, { cap: "stack (the top is on the right)", v: ["R", null, null], idx: false, hl: [0] }], say: "The top is the opposite of <b>L</b>. They take each other back: <b>pop</b>, and do not push." },
+    { t: "L: pop", rows: [{ cap: "steps", v: ["R", "R", "L", "L", "L", "R"], hl: [3] }, { cap: "stack (the top is on the right)", v: [null, null, null], idx: false, hl: [] }], say: "The top is the opposite of <b>L</b>. They take each other back: <b>pop</b>, and do not push." },
+    { t: "L: push", rows: [{ cap: "steps", v: ["R", "R", "L", "L", "L", "R"], hl: [4] }, { cap: "stack (the top is on the right)", v: ["L", null, null], idx: false, hl: [0] }], say: "The stack is empty: <b>push</b>." },
+    { t: "R: pop", rows: [{ cap: "steps", v: ["R", "R", "L", "L", "L", "R"], hl: [5] }, { cap: "stack (the top is on the right)", v: [null, null, null], idx: false, hl: [] }], say: "The top is the opposite of <b>R</b>: pop. The stack is empty at the end, so the robot is back where it started." },
+  ],
+  draw: vzArray,
+};
+VIZ.frontwaste = {
+  steps: [
+    { t: "Four people", rows: [{ cap: "places", v: ["Ann", "Bob", "Cat", "Dan", null], hl: [0] }], count: "front = <b>0</b>, next free place = <b>4</b>", say: "Four people wait. front is 0, and the next free place is 4." },
+    { t: "Dequeue", rows: [{ cap: "places", v: [null, "Bob", "Cat", "Dan", null], hl: [1] }], count: "front = <b>1</b>, next free place = <b>4</b>", say: "Ann leaves. Nobody moves. Only front goes from 0 to 1. Fast: O(1)." },
+    { t: "Dequeue again", rows: [{ cap: "places", v: [null, null, "Cat", "Dan", null], hl: [2] }], count: "front = <b>2</b>, next free place = <b>4</b>", say: "Bob leaves. front is 2 now." },
+    { t: "Enqueue Eve", rows: [{ cap: "places", v: [null, null, "Cat", "Dan", "Eve"], hl: [2] }], count: "front = <b>2</b>, next free place = <b>none</b>", say: "Eve takes the last place." },
+    { t: "Fay has no place", rows: [{ cap: "places", v: [null, null, "Cat", "Dan", "Eve"], hl: [2] }], count: "front = <b>2</b>, next free place = <b>none</b>", say: "Fay wants to join. The end of the array is reached. But places 0 and 1 are <b>free</b>! What a waste." },
+  ],
+  draw: vzArray,
+};
+/* Small tree pictures. st.n = [id, x (0-100), row, text, style, note], st.e = [parent, child, style] */
+function vzTree(stage, st) {
+  const W = 340, R = 19, X = (v) => 26 + (v / 100) * (W - 52), Y = (r) => 34 + r * 66, at = {};
+  st.n.forEach((n) => { at[n[0]] = n; });
+  const H = Y(Math.max(...st.n.map((n) => n[2]))) + 44;
+  const look = { hl: ["var(--hl)", "var(--accent)"], ok: ["var(--ok-soft)", "var(--ok)"], bad: ["var(--bad-soft)", "var(--bad)"], gone: ["var(--panel)", "var(--line)"] };
+  const lines = st.e.map(([a, b]) => `<line x1="${X(at[a][1])}" y1="${Y(at[a][2]) + R}" x2="${X(at[b][1])}" y2="${Y(at[b][2]) - R}" stroke="var(--muted)" stroke-width="2"/>`).join("");
+  const dots = st.n.map(([, x, r, t, s, note]) => { const [f, b] = look[s] || ["var(--panel)", "var(--accent)"];
+    return `<circle cx="${X(x)}" cy="${Y(r)}" r="${R}" fill="${f}" stroke="${b}" stroke-width="2"/><text x="${X(x)}" y="${Y(r) + 5}" text-anchor="middle" font-size="14" font-weight="600" fill="var(--ink)">${t}</text>`
+      + (note ? `<text x="${X(x)}" y="${Y(r) + R + 17}" text-anchor="middle" font-size="13" font-weight="600" fill="${b}">${note}</text>` : ""); }).join("");
+  stage.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="A tree" style="display:block;width:100%;max-width:420px;margin:0 auto">${lines}${dots}</svg>`;
+}
+{
+  const E = [["A", "B"], ["A", "C"], ["B", "D"]];
+  const T = (d, b, c, a, nd = "", nb = "", nc = "", na = "") => ({ n: [["A", 55, 0, "A", a, na], ["B", 30, 1, "B", b, nb], ["C", 80, 1, "C", c, nc], ["D", 10, 2, "D", d, nd]], e: E });
+  VIZ.treecount = { draw: vzTree, steps: [
+    { t: "Ask the root", ...T("", "", "", "hl"), say: "How many nodes do you have? A does not know. A asks B and C." },
+    { t: "B asks too", ...T("", "hl", "", "hl"), say: "B asks its left side, D. On its right side is nothing: that is 0." },
+    { t: "D answers", ...T("ok", "hl", "", "hl", "1"), say: "D has no children: 1 + 0 + 0 = <b>1</b>." },
+    { t: "B answers", ...T("ok", "ok", "", "hl", "1", "2"), say: "B: 1 for me, 1 from D, 0 from the right = <b>2</b>." },
+    { t: "C answers", ...T("ok", "ok", "ok", "hl", "1", "2", "1"), say: "C has no children: <b>1</b>." },
+    { t: "A knows it", ...T("ok", "ok", "ok", "ok", "1", "2", "1", "4"), say: "A: 1 for me, 2 from the left, 1 from the right = <b>4</b>. Every node only used the answers of its own two sides." },
+  ] };
+  const B = (x, s, r = "", l = "", o = "") => ({ n: [["50", 55, 0, "50", r], ["30", 28, 1, "30", l], ["70", 82, 1, "70", o], ["20", 10, 2, "20", o], ["x", 44, 2, x, s]], e: [["50", "30"], ["50", "70"], ["30", "20"], ["30", "x"]] });
+  VIZ.bstrule = { draw: vzTree, steps: [
+    { t: "Look at 30", ...B("60", "hl", "", "hl"), say: "The children of 30 are 20 and 60. 20 is smaller and 60 is bigger. That is fine." },
+    { t: "Look at 50", ...B("60", "bad", "hl"), say: "But 60 is on the <b>left side of 50</b>, and 60 is bigger than 50. So this is <b>not</b> a BST." },
+    { t: "What goes wrong?", ...B("60", "gone", "hl", "", ""), say: "Search for 60: at 50 you go right, to 70. You never find the 60, although it is there." },
+    { t: "Now it is right", ...B("40", "ok", "ok", "ok", "ok"), say: "With 40 in this place, every node is right: 40 is bigger than 30 <b>and</b> smaller than 50." },
+  ] };
+}
 VIZ.classattr = {
   code: ["class Dog:", "    legs = 4", "", "    def __init__(self, name):", "        self.name = name", "", "a = Dog(\"Buddy\")", "b = Dog(\"Max\")", "print(a.legs)", "a.legs = 3", "print(a.legs, b.legs)"],
   steps: [
@@ -2927,10 +4655,13 @@ function errTipHtml(err) {
 }
 const ST_WAIT = `<p class="st-wait muted">Press Run, then Step <span class="st-key">${Site.RUN_ICON.step}</span>. You see each line run, and what it does.</p>`;
 // Returns { get, set }: read the code, or put other code in the box (the Sandbox uses both).
+// opts.oneBar: the step view has one bar under the picture (pages from Module 5; older pages and the Sandbox keep the run bar).
 function codeBox(host, code, opts) {
+  const wait = opts.oneBar ? '<p class="st-wait muted">Press <b>Run</b>. Then <b>Next</b> shows your code line by line.</p>' : ST_WAIT;
+  host.classList.toggle("onebar", !!opts.oneBar);
   host.innerHTML = `<div class="code"><textarea spellcheck="false" autocomplete="off" aria-label="Python code" rows="${Math.max(3, code.split("\n").length + 1)}"></textarea>
-    <div class="bar"><button type="button" class="btn primary" data-run>${opts.checks ? "Run and check" : "Run"}</button>${opts.steps ? '<button type="button" class="btn" data-edit>← Edit code</button>' : ""}${opts.noReset ? "" : '<button type="button" class="btn ghost" data-reset>Reset code</button>'}<span class="st pystat"></span></div>
-    <pre class="out"><span class="muted">Press ${opts.checks ? "Run and check" : "Run"}. What your code prints shows here.</span></pre><div class="graphs"></div></div>${opts.steps ? `<div class="st-host">${ST_WAIT}</div>` : ""}${opts.checks ? '<ul class="res"></ul>' : ""}`;
+    <div class="bar"><button type="button" class="btn primary" data-run>${opts.checks ? "Run and check" : "Run"}</button>${opts.steps && !opts.oneBar ? '<button type="button" class="btn" data-edit>← Edit code</button>' : ""}${opts.noReset ? "" : '<button type="button" class="btn ghost" data-reset>Reset code</button>'}<span class="st pystat"></span></div>
+    <pre class="out"><span class="muted">Press ${opts.checks ? "Run and check" : "Run"}. What your code prints shows here.</span></pre><div class="graphs"></div></div>${opts.steps ? `<div class="st-host">${wait}</div>` : ""}${opts.checks ? '<ul class="res"></ul>' : ""}`;
   // opts.frame: the page shape around the pieces. Each piece moves to its place (data-at).
   if (opts.frame) {
     const move = [["pic", $(".st-host", host)], ["code", $(".code", host)], ["out", $(".out", host)], ["out", $(".graphs", host)]];
@@ -2951,17 +4682,18 @@ function codeBox(host, code, opts) {
   const edit = $("[data-edit]", host);
   const stopSteps = () => {
     const f = $(".st-host", host); if (f._stop) f._stop();
-    host.classList.remove("stepping"); f.innerHTML = ST_WAIT;
+    host.classList.remove("stepping"); f.innerHTML = wait;
     host.querySelectorAll(".st-code,.st-out").forEach((x) => x.remove());
   };
-  if (edit) edit.addEventListener("click", () => { stopSteps(); fit(); ta.focus(); });
+  const goEdit = () => { stopSteps(); fit(); ta.focus(); };
+  if (edit) edit.addEventListener("click", goEdit);
   $("[data-run]", host).addEventListener("click", async () => {
     const out = $(".out", host);
     out.innerHTML = '<span class="muted">Running…</span>';
     const r = await runner.run(ta.value, opts.checks || [], opts.steps);
     out.innerHTML = (r.out ? esc(r.out) : "") + (r.err ? `<span class="err">${esc(r.err)}</span>${errTipHtml(r.err)}` : "") || (r.pics && r.pics.length ? '<span class="muted">(nothing printed · the graph is below)</span>' : '<span class="muted">(nothing printed)</span>');
     if (opts.steps) {
-      if (r.steps) { stepView($(".st-host", host), r.steps, ta.value, r.out || ""); host.classList.add("stepping"); const b = $('[data-a="step"]', host); if (b) b.focus({ preventScroll: true }); host.scrollIntoView({ block: opts.frame ? "start" : "nearest" }); }
+      if (r.steps) { stepView($(".st-host", host), r.steps, ta.value, r.out || "", opts.oneBar && goEdit); host.classList.add("stepping"); const b = $('[data-a="step"]', host); if (b) b.focus({ preventScroll: true }); host.scrollIntoView({ block: opts.frame ? "start" : "nearest" }); }
     }
     const gr = $(".graphs", host); gr.innerHTML = (r.pics || []).map((b) => `<img alt="The graph your code drew" src="data:image/png;base64,${b}">`).join("");
     if (opts.checks) {
@@ -3058,6 +4790,10 @@ function renderPage(pg) {
       const c = card("Explore", "", `<h3>How fast do the steps grow?</h3><div class="host"></div>`, "plain");
       body.appendChild(c); makeGrowth($(".host", c)); continue;
     }
+    if (b.type === "play") { // the interactive pictures are in play.js
+      const c = card("Play with it", "", `<h3>${esc(b.title)}</h3><div class="host"></div>`, "plain");
+      body.appendChild(c); makePlay($(".host", c), b); continue;
+    }
     if (b.type === "viz") {
       const c = card("Picture it", "", `<h3>${esc(b.title)}</h3><div class="host"></div>`, "plain");
       body.appendChild(c); makeViz($(".host", c), b.kind); continue;
@@ -3076,7 +4812,7 @@ function renderPage(pg) {
     }
     if (b.type === "run") {
       const c = card("Example", "", `<h3>${esc(b.title)}</h3><p>${b.note || ""}</p><div class="host"></div>`, "plain");
-      body.appendChild(c); codeBox($(".host", c), b.code, { steps: b.steps }); continue;
+      body.appendChild(c); codeBox($(".host", c), b.code, { steps: b.steps, oneBar: b.steps && step.module >= 5 }); continue;
     }
     if (b.type === "try") {
       const k = pg.id + ":" + b.key, isDone = !!s[b.key];

@@ -255,7 +255,7 @@ Use two index variables, one for each list. Only the list you took from moves on
 
 `prices` holds the price of one gold coin on each day. You buy one coin on one day and sell it on a **later** day.
 
-Return the biggest profit you can make. If you cannot make a profit, return `0`.
+Return the biggest profit you can make. If you cannot make a profit, return `0`. An empty list gives `0` too.
 
 ```python
 def best_profit(prices):

@@ -1,0 +1,25 @@
+"""
+Lab 09, Problem 1 - Add Them Up
+
+Write the body of the function below. Save this file as lab09_p1.py.
+- Do NOT use input(). The test file calls your function for you.
+- Do NOT print the answer. Use `return` to send it back.
+
+Check your work (the test file must be in the same folder):
+    python test_lab09.py 1
+"""
+
+
+class Node:
+    """One node: a value and an arrow to the next node. Do not change this class."""
+
+    def __init__(self, value, next=None):
+        self.value = value
+        self.next = next
+
+
+def add_up(head):
+    """Return the sum of all values.
+
+    add_up((3 -> 1 -> 2)) -> 6
+    """

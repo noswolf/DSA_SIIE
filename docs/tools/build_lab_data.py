@@ -305,7 +305,7 @@ def load_cases(folder, lab):
 
 
 # Labs that use .py files only: the website shows no Colab notebook for them, even if labNN.ipynb is there.
-NO_NOTEBOOK = {"lab04", "lab05"}
+NO_NOTEBOOK = {"lab04", "lab05", "lab06", "lab07", "lab08", "lab09", "lab10", "lab11", "lab12", "lab13", "lab14"}
 
 
 def find_labs():

@@ -17,7 +17,7 @@
 (function () {
   "use strict";
   const ROOT = window.SITE_ROOT || "";
-  const CFG = window.SITE_CONFIG || { openModules: 0, modules: [] };
+  const CFG = window.SITE_CONFIG || { modules: [] };
   const LABS = (window.LAB_DATA && window.LAB_DATA.labs) || {};
   const SID_KEY = "site:sid";
 
@@ -31,14 +31,43 @@
   function sid() {
     let v = "";
     try { v = sessionStorage.getItem(SID_KEY) || ""; } catch (e) { v = window.__sid || ""; }
+    if (v === TEACHER && !teacherKeyOk()) v = ""; // the word alone is not enough: the key comes from the password
     return v || (NEED_ID ? "" : "guest");
   }
   function setSid(v) { try { sessionStorage.setItem(SID_KEY, v); } catch (e) { window.__sid = v; } moveLab04(); }
   function validSid(v) { return /^\d{8}$/.test(v); }
-  // Teacher mode: the "I'm a teacher" button on the ID page. No ID needed, every module is open. (No password: there is nothing secret here.)
+  // Teacher mode: the "I'm a teacher" button on the ID page. No ID needed, but a password. Every module is open.
   const TEACHER = "teacher";
   const isTeacher = () => sid() === TEACHER;
-  function signOut() { try { sessionStorage.removeItem(SID_KEY); } catch (e) { window.__sid = ""; } location.href = ROOT + "index.html"; }
+  // Only a hash of a hash is here, never the password. How to change it: CLAUDE.md, "Teacher password".
+  // The password makes a key (PBKDF2). The key stays in this tab, and every page checks it against TEACHER_HASH.
+  const TEACHER_HASH = "3cfee3b940c9b6da1afb5fcbe69d82b3";
+  const TKEY = "site:tkey";
+  const mix = (text, seed) => {
+    let a = 0xdeadbeef ^ seed, b = 0x41c6ce57 ^ seed;
+    for (const ch of text) { a = Math.imul(a ^ ch.charCodeAt(0), 2654435761); b = Math.imul(b ^ ch.charCodeAt(0), 1597334677); }
+    a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909);
+    b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909);
+    return (b >>> 0).toString(16).padStart(8, "0") + (a >>> 0).toString(16).padStart(8, "0");
+  };
+  const keyOk = (k) => !!k && mix(k, 1) + mix(k, 2) === TEACHER_HASH;
+  function teacherKeyOk() {
+    let k = "";
+    try { k = sessionStorage.getItem(TKEY) || ""; } catch (e) { k = window.__tkey || ""; }
+    return keyOk(k);
+  }
+  // Right password: keep the key in this tab and say true.
+  async function checkTeacher(password) {
+    try {
+      const enc = new TextEncoder(), k = await crypto.subtle.importKey("raw", enc.encode(password), "PBKDF2", false, ["deriveBits"]);
+      const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt: enc.encode("dsa-siie-teacher"), iterations: 200000 }, k, 256);
+      const key = [...new Uint8Array(bits)].map((b) => b.toString(16).padStart(2, "0")).join("");
+      if (!keyOk(key)) return false;
+      try { sessionStorage.setItem(TKEY, key); } catch (e) { window.__tkey = key; }
+      return true;
+    } catch (e) { return false; }
+  }
+  function signOut() { try { sessionStorage.removeItem(SID_KEY); sessionStorage.removeItem(TKEY); } catch (e) { window.__sid = ""; window.__tkey = ""; } location.href = ROOT + "index.html"; }
   // Call at the top of every page except the ID page. Returns false (and leaves) when there is no ID yet.
   function requireSid() {
     if (sid()) return true;
@@ -79,9 +108,14 @@
     else STEPS.push({ module: w.n, kind: s.kind, lab: s.lab, problems: s.problems }); // eslint-disable-line
   }));
   const moduleOf = (n) => CFG.modules.find((w) => w.n === n);
-  const isOpen = (module) => isTeacher() || module <= CFG.openModules;
-  // Teacher mode only: a label on a module that is still locked for students.
-  const lockedNote = (module) => isTeacher() && module > CFG.openModules ? `<span class="t-lock">🔒 Students cannot open this yet</span>` : "";
+  // Each module in site-config.js has its own show: "open" | "locked" (grey, with a lock) | "hidden" (students do not see it).
+  const showOf = (module) => (moduleOf(module) || {}).show || "locked";
+  const isOpen = (module) => isTeacher() || showOf(module) === "open";
+  // The modules this person sees on the Roadmap and in Results.
+  const modules = () => CFG.modules.filter((w) => isTeacher() || showOf(w.n) !== "hidden");
+  // Teacher mode only: a label on a module that students cannot open.
+  const lockedNote = (module) => !isTeacher() || showOf(module) === "open" ? ""
+    : `<span class="t-lock">${showOf(module) === "hidden" ? "Hidden from students" : "🔒 Students cannot open this yet"}</span>`;
   // Lessons are numbered in the order of the roadmap (ids such as "lesson-mod" have no number in them).
   const lessonNum = (id) => STEPS.filter((s) => s.kind === "lesson").findIndex((s) => s.id === id) + 1;
   function exists(st) { return st.kind === "lesson" || st.kind === "guide" || !!LABS[st.lab]; }
@@ -172,6 +206,7 @@
 @media (prefers-color-scheme: dark){.site-go{background:#2fa564;color:#0b1a11!important}.site-go.off{background:var(--soft);color:var(--muted)!important}}
 .site-who{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);white-space:nowrap}
 .site-who b{font-family:var(--mono);color:var(--ink)}
+.side .site-who:not(.id){flex-wrap:wrap;gap:2px 8px}
 /* The ID is big, so a TA who walks by can read it. In the left menu it is a card. */
 .site-who.id b{font-size:20px;letter-spacing:.04em}
 .side .site-who.id{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:0 8px;padding:8px 12px 10px;border:2px solid var(--accent);border-radius:12px;background:var(--panel)}
@@ -590,7 +625,9 @@ html[data-goals="text"] .site-goals li:not(.h)::before{content:counter(g) ".";di
   function nextBar(here, opts = {}) {
     injectCss();
     const i = find(here);
-    const nxt = STEPS[i + 1];
+    // The next step this student can open. A closed module in between is skipped. None left: the next locked module, to say that it opens later.
+    const after = STEPS.slice(i + 1);
+    const nxt = after.find((s) => isOpen(s.module)) || after.find((s) => showOf(s.module) !== "hidden");
     const why = opts.why ? `<span class="why">${opts.why}</span>` : '<span class="why"></span>';
     // Grey Back button: opts.back = {href, title}, or else the step before this one (or the roadmap).
     const back = opts.back || prevStep(here);
@@ -691,7 +728,7 @@ html[data-goals="text"] .site-goals li:not(.h)::before{content:counter(g) ".";di
 
   // Where the grey Back button goes by default: the step before this one, or the roadmap.
   function prevStep(here) {
-    const before = STEPS[find(here) - 1];
+    const before = STEPS.slice(0, Math.max(0, find(here))).reverse().find((s) => isOpen(s.module));
     return before && exists(before) ? { href: url(before), title: label(before) } : { href: ROOT + "index.html", title: "Roadmap" };
   }
 
@@ -705,7 +742,7 @@ html[data-goals="text"] .site-goals li:not(.h)::before{content:counter(g) ".";di
   function lockedPage(st) {
     injectCss();
     const w = moduleOf(st.module);
-    return `<div class="site-lock"><p class="kicker">Module ${st.module}${w ? " · " + w.title : ""}</p><h1>🔒 Not open yet</h1>
+    return `<div class="site-lock"><p class="kicker">Module ${st.module}${w && w.show !== "hidden" ? " · " + w.title : ""}</p><h1>🔒 Not open yet</h1>
       <p>Module ${st.module} opens before its class. Finish the open modules first.</p>
       <p><a class="site-go" style="margin:0 auto" href="${ROOT}index.html">Back to the roadmap →</a></p></div>`;
   }
@@ -846,7 +883,8 @@ html[data-goals="text"] .site-goals li:not(.h)::before{content:counter(g) ".";di
         // At the bottom of the menu: go to the next module (grey with a lock while it is not open) or back to the one before.
         ul.querySelectorAll(".nav-mod").forEach((x) => x.remove());
         const firstOf = (m) => STEPS.find((st) => st.module === m && exists(st));
-        const nextM = CFG.modules.find((x) => x.n === n + 1), prevM = CFG.modules.find((x) => x.n === n - 1);
+        const later = modules().filter((x) => x.n > n), nextM = later.find((x) => isOpen(x.n)) || later[0];
+        const prevM = modules().filter((x) => x.n < n && isOpen(x.n)).pop();
         let mh = "";
         if (nextM && firstOf(nextM.n)) {
           const open = isOpen(nextM.n);
@@ -882,7 +920,7 @@ html[data-goals="text"] .site-goals li:not(.h)::before{content:counter(g) ".";di
   }
   // The module the menu should open on pages that are not a step (Sandbox, About).
   // The Sandbox and About are not steps, so the menu keeps the module of the last step page the student had open.
-  function nowModule() { const k = get("ui", "lastModule"); if (k && k >= 1 && k <= CFG.modules.length && (isTeacher() || isOpen(k))) return k; const c = current(); return c ? c.module : Math.max(1, Math.min(isTeacher() ? CFG.modules.length : CFG.openModules, CFG.modules.length)); }
+  function nowModule() { const k = get("ui", "lastModule"); if (moduleOf(k) && isOpen(k)) return k; const c = current(), last = CFG.modules.filter((w) => isOpen(w.n)).pop(); return c ? c.module : last ? last.n : 1; }
   // How-to box that is open on the first visit and folded after that (the student can open it again).
   function howTo(id, title, html) {
     injectCss();
@@ -1183,8 +1221,8 @@ html[data-goals="text"] .site-goals li:not(.h)::before{content:counter(g) ".";di
   };
 
   window.Site = {
-    ROOT, CFG, LABS, STEPS, sid, setSid, validSid, isTeacher, TEACHER, signOut, clearMyWork, ask, requireSid, get, set,
-    moduleOf, isOpen, lockedNote, exists, same, find, url, label, labNo, lessonNum, guideNum, guideTitle, inClass, skipped, taCheck, challenge, challengeWord, counted, flowNeeded, flowNo, flowProblems,
+    ROOT, CFG, LABS, STEPS, sid, setSid, validSid, isTeacher, checkTeacher, TEACHER, signOut, clearMyWork, ask, requireSid, get, set,
+    moduleOf, modules, isOpen, lockedNote, exists, same, find, url, label, labNo, lessonNum, guideNum, guideTitle, inClass, skipped, taCheck, challenge, challengeWord, counted, flowNeeded, flowNo, flowProblems,
     lessonDone, guideDone, flowDone, flowCount, pyResults, pyPassed, stepDone, current, dueDate, pyStatus,
     nextBar, clearBox, backBtn, prevStep, sideNav, initSide, lockedPage, whoHtml, injectCss, problemList, starsText,
     download, runBar, paintRunBar, RUN_ICON, goals, progress, setProgress, foldNav, nowModule, howTo, hlPy, errorTip,

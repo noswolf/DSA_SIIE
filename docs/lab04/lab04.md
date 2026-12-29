@@ -256,7 +256,24 @@ The library does not copy the book's data. It keeps the `Book` objects in `self.
 
 <details><summary>Hint 2 — the steps</summary>
 
-The library keeps a list of `Book` objects. Each method loops over that list and asks the books. Let the `Book` decide if it can be borrowed.
+1. `titles_after(year)`: start with an empty list, loop over `self.books`, and keep what fits.
+2. `borrow(title)`: loop over `self.books` and look for the book whose title is `title`. Found it? Then let **this book** do the borrowing.
+3. When may you say "there is no such book"? Only after the whole loop.
+
+</details>
+
+<details><summary>Hint 3 — why are there two borrow()?</summary>
+
+There are two methods with the same name, but they are in **two different classes**:
+
+| Method | Who does it? | What does it know? |
+|---|---|---|
+| `Book.borrow()` | one book | only itself: "am I available?" |
+| `Library.borrow(title)` | the library | all books. It has to find the right one first |
+
+The name before the dot decides which one runs. `lib.borrow("Dune")` asks the library. If `book` is one book from `self.books`, then `book.borrow()` asks this book, and it answers `True` or `False`.
+
+So the library does not need to change `available` itself. It finds the book, calls the book's own `borrow()`, and gives the answer back.
 
 </details>
 
